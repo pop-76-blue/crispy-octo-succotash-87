@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Practice A — Lessons 1–7 — SCH3U</title>
+<link rel="stylesheet" href="../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .mc-lesson { margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); font-weight: 700; color: var(--accent-dark); }
+  .mc-q { padding: 12px 14px; margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mc-q.right { border-color: #1c6e5e; background: #eaf6f1; }
+  .mc-q.wrong { border-color: #a03030; background: #fbeaea; }
+  .mc-prompt { margin-bottom: 8px; }
+  .mc-opt { display: block; padding: 3px 0; cursor: pointer; font-size: 14.5px; }
+  .mc-hint { color: var(--ink-soft); font-size: 13px; }
+  .mc-opt input { margin-right: 6px; accent-color: var(--accent); }
+  .mc-why { font-size: 13px; color: var(--accent-dark); margin-top: 6px; font-weight: 600; }
+  .mc-q.wrong .mc-why { color: #a03030; }
+  .score-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 2px solid var(--accent); padding: 14px 18px; margin: 30px -24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .score-total { font-weight: 700; font-size: 16px; color: var(--accent-dark); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../index.html">Study Hub</a>
+  <a href="index.html">SCH3U — Chemistry</a>
+  <span class="crumb-current">Test Practice A</span>
+</div>
+
+<div class="wrap">
+  <h1>Test Practice (Version A) — Lessons 1 through 7</h1>
+  <p class="subtitle">56 multiple-choice questions covering everything through Lesson 7. Self-checking.</p>
+
+  <div class="callout">
+    One combined practice test covering Lessons 1–7. It is a practice set, not the actual test — the
+    questions will differ. Do it in one sitting without notes first, then press <strong>Check My Answers</strong>
+    and read the explanation for anything you missed. Version B has different questions, including
+    select-all-that-apply.
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="score-bar">
+    <div>
+      <button class="op-btn" id="checkBtn" type="button" style="background:var(--accent); color:#fff; border-color:var(--accent-dark);">Check My Answers</button>
+      <button class="op-btn" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="score-total" id="scoreEl"></div>
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Test Practice A — Lessons 1–7</div>
+
+<script src="../../shared/mc-quiz.js"></script>
+<script>
+  const L1 = 'Lesson 1 — Measurement', L2 = 'Lesson 2 — Nomenclature', L3 = 'Lesson 3 — Isotopes & Half-Life',
+        L4 = 'Lesson 4 — Periodic Trends', L5 = 'Lesson 5 — Bonding & Lewis Structures', L6 = 'Lesson 6 — VSEPR & Polarity',
+        L7 = 'Lesson 7 — IMF & Crystal Structures';
+
+  const questions = [
+    // Lesson 1
+    { lesson: L1, q: 'How many significant digits are in 0.00450?', options: ['2', '3', '4', '5'], answer: 1, why: 'Leading zeros do not count; 4, 5 and the trailing 0 (after a decimal point) do.' },
+    { lesson: L1, q: 'What is 12.11 + 0.3 + 4.256, rounded correctly?', options: ['16.666', '16.67', '16.7', '17'], answer: 2, why: 'Round to the fewest decimal places (0.3 has 1).' },
+    { lesson: L1, q: 'What is 4.50 × 2.0, rounded correctly?', options: ['9', '9.0', '9.00', '9.000'], answer: 1, why: '2.0 has 2 sig figs, the fewest, so the answer has 2.' },
+    { lesson: L1, q: 'A set of measurements are very close to each other but far from the accepted value. The data is:', options: ['accurate but not precise', 'precise but not accurate', 'both accurate and precise', 'neither accurate nor precise'], answer: 1, why: 'Close together = precise; far from the true value = not accurate.' },
+    { lesson: L1, q: 'The accepted value is 20.0 g and a student measures 19.0 g. What is the percent error?', options: ['0.05%', '1.0%', '5.0%', '5.3%'], answer: 2, why: '|20.0 − 19.0| ÷ 20.0 × 100 = 5.0%.' },
+    { lesson: L1, q: 'Convert 3500 mm to metres.', options: ['0.35 m', '3.5 m', '35 m', '350 m'], answer: 1, why: '1 m = 1000 mm, so divide by 1000.' },
+    { lesson: L1, q: 'Which of these is NOT a sign of a chemical change?', options: ['A gas is produced', 'A precipitate forms', 'Ice melts into water', 'A new odour appears'], answer: 2, why: 'Melting is a physical change — no new substance is made.' },
+
+    // Lesson 2
+    { lesson: L2, q: 'What is the name of Fe₂O₃?', options: ['iron oxide', 'iron(II) oxide', 'iron(III) oxide', 'diiron trioxide'], answer: 2, why: '3 O²⁻ = 6−, shared by 2 Fe, so each Fe is 3+.' },
+    { lesson: L2, q: 'What is the formula for calcium nitrate?', options: ['CaNO₃', 'Ca(NO₃)₂', 'Ca₂NO₃', 'Ca₃N₂'], answer: 1, why: 'Ca²⁺ needs two NO₃⁻; brackets show two polyatomic ions.' },
+    { lesson: L2, q: 'What is the name of SF₆?', options: ['sulfur fluoride', 'sulfur hexafluoride', 'monosulfur hexafluoride', 'sulfur(VI) fluorine'], answer: 1, why: 'Two nonmetals use prefixes; "mono-" is dropped on the first element.' },
+    { lesson: L2, q: 'What is the name of CuSO₄ · 5H₂O?', options: ['copper(I) sulfate pentahydrate', 'copper(II) sulfate pentahydrate', 'copper sulfide hydrate', 'copper(II) sulfite pentahydrate'], answer: 1, why: 'Sulfate is 2−, so Cu is 2+; five waters = pentahydrate.' },
+    { lesson: L2, q: 'What is the name of H₂SO₃(aq)?', options: ['sulfuric acid', 'sulfurous acid', 'hydrosulfuric acid', 'persulfuric acid'], answer: 1, why: '-ite becomes -ous acid; sulfite → sulfurous acid.' },
+    { lesson: L2, q: 'What is the name of the ion ClO₂⁻?', options: ['hypochlorite', 'chlorite', 'chlorate', 'perchlorate'], answer: 1, why: 'ClO₃⁻ is chlorate; one fewer oxygen is chlorite.' },
+    { lesson: L2, q: 'What is the formula for tin(IV) chloride?', options: ['SnCl', 'SnCl₂', 'SnCl₄', 'Sn₄Cl'], answer: 2, why: 'Sn⁴⁺ needs four Cl⁻.' },
+    { lesson: L2, q: 'What is the name of HBr(aq)?', options: ['hydrogen bromide acid', 'bromic acid', 'hydrobromic acid', 'bromous acid'], answer: 2, why: 'Binary acid: hydro- + stem + -ic acid.' },
+
+    // Lesson 3
+    { lesson: L3, q: 'How many neutrons are in chlorine-37 (atomic number 17)?', options: ['17', '20', '37', '54'], answer: 1, why: '37 − 17 = 20.' },
+    { lesson: L3, q: 'Isotopes of the same element differ in their number of:', options: ['protons', 'electrons (in a neutral atom)', 'neutrons', 'valence shells'], answer: 2, why: 'Same protons, different neutrons, so different mass.' },
+    { lesson: L3, q: 'An element has isotopes of mass 10.0 u (20% abundance) and 11.0 u (80%). What is its average atomic mass?', options: ['10.2 u', '10.5 u', '10.8 u', '11.0 u'], answer: 2, why: '(10.0 × 0.20) + (11.0 × 0.80) = 10.8.' },
+    { lesson: L3, q: 'An 80 g sample has a half-life of 3 hours. How much remains after 9 hours?', options: ['40 g', '20 g', '10 g', '5 g'], answer: 2, why: '9 h = 3 half-lives: 80 → 40 → 20 → 10 g.' },
+    { lesson: L3, q: 'Which type of radiation can be stopped by a sheet of paper?', options: ['alpha', 'beta', 'gamma', 'all of them'], answer: 0, why: 'Alpha is the heaviest and least penetrating.' },
+    { lesson: L3, q: 'Half-life is best defined as the time for:', options: ['a sample to fully decay', 'half of a radioactive sample to decay', 'a sample to double in mass', 'an atom to gain a neutron'], answer: 1, why: 'It is a constant for each isotope.' },
+
+    // Lesson 4
+    { lesson: L4, q: 'Which has the largest atomic radius?', options: ['Na', 'Mg', 'Al', 'Cl'], answer: 0, why: 'Radius decreases across a period; Na is farthest left.' },
+    { lesson: L4, q: 'Which has the highest first ionization energy?', options: ['Li', 'Na', 'K', 'Rb'], answer: 0, why: 'Ionization energy decreases down a group; Li is at the top.' },
+    { lesson: L4, q: 'Which has the highest electronegativity?', options: ['I', 'Br', 'Cl', 'F'], answer: 3, why: 'Fluorine is the most electronegative element.' },
+    { lesson: L4, q: 'Compared with a neutral chlorine atom, a chloride ion (Cl⁻) is:', options: ['smaller', 'larger', 'the same size', 'impossible to compare'], answer: 1, why: 'Same nuclear charge, one more electron: more repulsion, larger radius.' },
+    { lesson: L4, q: 'Ionization energy decreases down a group mainly because:', options: ['nuclear charge decreases', 'valence electrons are farther away and more shielded', 'atoms gain more protons than electrons', 'noble gases interfere'], answer: 1, why: 'More shells means more shielding and distance.' },
+    { lesson: L4, q: 'The halogens are found in group:', options: ['1', '2', '17', '18'], answer: 2, why: 'Group 18 is the noble gases.' },
+
+    // Lesson 5
+    { lesson: L5, q: 'What is the total number of valence electrons (TVE) in NH₃?', options: ['5', '6', '8', '10'], answer: 2, why: '5 (N) + 3 × 1 (H) = 8.' },
+    { lesson: L5, q: 'What is the TVE for the sulfate ion, SO₄²⁻?', options: ['30', '32', '34', '24'], answer: 1, why: '6 + 4(6) + 2 (charge) = 32.' },
+    { lesson: L5, q: 'A nitrogen atom in a structure has 3 bonds and 1 lone pair. Its formal charge is:', options: ['−1', '0', '+1', '+2'], answer: 1, why: '5 − 2 (lone pair e⁻) − 3 (bonds) = 0.' },
+    { lesson: L5, q: 'In which molecule does the central atom have fewer than 8 electrons?', options: ['CH₄', 'NH₃', 'H₂O', 'BF₃'], answer: 3, why: 'Boron is an octet exception.' },
+    { lesson: L5, q: 'An ionic bond forms through:', options: ['sharing of electrons', 'transfer of electrons', 'sharing of protons', 'attraction between neutrons'], answer: 1, why: 'A metal gives electrons to a nonmetal.' },
+    { lesson: L5, q: 'Resonance structures of an ion differ in:', options: ['the arrangement of atoms', 'the placement of electrons/double bonds', 'the number of protons', 'the total charge'], answer: 1, why: 'Atoms stay put; only electron placement changes.' },
+
+    // Lesson 6
+    { lesson: L6, q: 'A central atom with 3 bonding pairs and 1 lone pair has what shape?', options: ['trigonal planar', 'bent', 'trigonal pyramidal', 'tetrahedral'], answer: 2, why: 'Four domains with one lone pair: trigonal pyramidal (e.g. NH₃).' },
+    { lesson: L6, q: 'A central atom with 4 bonding pairs and no lone pairs has a bond angle of about:', options: ['90°', '109.5°', '120°', '180°'], answer: 1, why: 'Tetrahedral, e.g. CH₄.' },
+    { lesson: L6, q: 'What is the approximate bond angle in H₂O?', options: ['104.5°', '109.5°', '120°', '180°'], answer: 0, why: 'Two lone pairs compress the angle below 109.5°.' },
+    { lesson: L6, q: 'A bond between two atoms with an electronegativity difference of 0.8 is:', options: ['nonpolar covalent', 'polar covalent', 'ionic', 'metallic'], answer: 1, why: 'Between about 0.4 and 1.7 is polar covalent.' },
+    { lesson: L6, q: 'Which molecule is nonpolar?', options: ['H₂O', 'NH₃', 'HCl', 'CO₂'], answer: 3, why: 'Linear and symmetric, so the bond dipoles cancel.' },
+    { lesson: L6, q: 'A central atom with 2 bonding pairs and 2 lone pairs has what shape?', options: ['linear', 'bent', 'trigonal planar', 'tetrahedral'], answer: 1, why: 'Four domains with two lone pairs: bent (e.g. H₂O).' },
+    { lesson: L6, q: 'BF₃ is trigonal planar with no lone pairs on B. Its bond angle is:', options: ['90°', '109.5°', '120°', '180°'], answer: 2, why: 'Three domains in a plane spread to 120°.' },
+
+    { lesson: L7, q: 'Which is the only IMF present between nonpolar molecules?', options: ['hydrogen bonding', 'dipole-dipole', 'London dispersion', 'ion-dipole'], answer: 2, why: 'London dispersion is present in all molecules and is the only one in nonpolar ones.' },
+    { lesson: L7, q: 'What is the strongest IMF in HF?', options: ['London dispersion', 'dipole-dipole', 'hydrogen bonding', 'ionic bonding'], answer: 2, why: 'H is bonded directly to F, one of N, O, F.' },
+    { lesson: L7, q: 'Which lists the IMFs from weakest to strongest?', options: ['hydrogen bonding, dipole-dipole, London', 'London, dipole-dipole, hydrogen bonding', 'dipole-dipole, London, hydrogen bonding', 'London, hydrogen bonding, dipole-dipole'], answer: 1, why: 'London < dipole-dipole < hydrogen bonding.' },
+    { lesson: L7, q: 'Which substance has the highest boiling point?', options: ['CH₄', 'H₂S', 'H₂O', 'Ar'], answer: 2, why: 'Water can hydrogen bond; the others cannot.' },
+    { lesson: L7, q: 'I₂ is a solid at room temperature but Cl₂ is a gas. The best explanation is:', options: ['I₂ is polar', 'I₂ has more electrons, so stronger London forces', 'Cl₂ forms hydrogen bonds', 'Cl₂ has stronger covalent bonds'], answer: 1, why: 'More electrons and a larger size give stronger dispersion forces.' },
+    { lesson: L7, q: 'For hydrogen bonding, H must be bonded directly to:', options: ['C, S or P', 'N, O or F', 'Cl, Br or I', 'any nonmetal'], answer: 1, why: 'These small, very electronegative atoms make a strongly polar bond with H.' },
+    { lesson: L7, q: 'What is the strongest IMF in HCl?', options: ['London dispersion', 'dipole-dipole', 'hydrogen bonding', 'metallic bonding'], answer: 1, why: 'HCl is polar, but Cl is not N, O or F, so no hydrogen bonding.' },
+    { lesson: L7, q: 'Which of these is NOT an intermolecular force?', options: ['London dispersion', 'dipole-dipole', 'covalent bond', 'hydrogen bonding'], answer: 2, why: 'A covalent bond is intramolecular — it holds atoms within a molecule.' },
+    { lesson: L7, q: 'Adhesion is the attraction between:', options: ['identical molecules', 'unlike molecules (e.g. water and glass)', 'ions in a crystal', 'electrons and nuclei'], answer: 1, why: 'Cohesion is attraction between like molecules.' },
+    { lesson: L7, q: 'Water has a high surface tension mainly because of:', options: ['strong cohesion from hydrogen bonding', 'weak London forces', 'ionic bonds', 'its low density'], answer: 0, why: 'Strong attraction between water molecules forms a skin-like surface.' },
+    { lesson: L7, q: 'A solid is very hard, has a very high melting point and does not conduct electricity. It is made of atoms joined by covalent bonds throughout. Its crystal type is:', options: ['ionic', 'molecular', 'metallic', 'covalent network'], answer: 3, why: 'SiO₂ and diamond are examples.' },
+    { lesson: L7, q: 'Which crystal type conducts electricity as a solid?', options: ['ionic', 'molecular', 'metallic', 'covalent network'], answer: 2, why: 'Delocalized electrons are free to move.' },
+    { lesson: L7, q: 'An ionic solid is brittle and conducts electricity only when:', options: ['solid', 'molten or dissolved', 'cooled', 'compressed'], answer: 1, why: 'Ions must be free to move to carry charge.' },
+    { lesson: L7, q: 'Ice (H₂O solid) is which crystal type?', options: ['ionic', 'molecular', 'metallic', 'covalent network'], answer: 1, why: 'Molecules held together by IMFs (hydrogen bonding).' },
+    { lesson: L7, q: 'Graphite conducts electricity because:', options: ['it contains free ions', 'it has delocalized electrons within its layers', 'its atoms are tetrahedral', 'it is a metal'], answer: 1, why: 'Each carbon has an extra electron that moves freely along the sheet.' },
+    { lesson: L7, q: 'Diamond and graphite are both pure carbon with different structures. They are called:', options: ['isotopes', 'isomers', 'allotropes', 'ions'], answer: 2, why: 'Allotropes are different structural forms of the same element.' },
+  ];
+
+  initMCQuiz({ container: 'quiz', questions, scoreEl: 'scoreEl', checkBtn: 'checkBtn', resetBtn: 'resetBtn' });
+</script>
+</body>
+</html>
