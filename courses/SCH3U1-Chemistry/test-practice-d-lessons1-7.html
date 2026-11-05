@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Practice D — Lessons 1–7 — SCH3U</title>
+<link rel="stylesheet" href="../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .mc-lesson { margin: 28px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); font-weight: 700; color: var(--accent-dark); }
+  .mc-q { padding: 12px 14px; margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mc-q.right { border-color: #1c6e5e; background: #eaf6f1; }
+  .mc-q.wrong { border-color: #a03030; background: #fbeaea; }
+  .mc-prompt { margin-bottom: 8px; }
+  .mc-hint { color: var(--ink-soft); font-size: 13px; }
+  .mc-opt { display: block; padding: 3px 0; cursor: pointer; font-size: 14.5px; }
+  .mc-opt input { margin-right: 6px; accent-color: var(--accent); }
+  .mc-why { font-size: 13px; color: var(--accent-dark); margin-top: 6px; font-weight: 600; }
+  .mc-q.wrong .mc-why { color: #a03030; }
+  .score-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 2px solid var(--accent); padding: 14px 18px; margin: 30px -24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .score-total { font-weight: 700; font-size: 16px; color: var(--accent-dark); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../index.html">Study Hub</a>
+  <a href="index.html">SCH3U — Chemistry</a>
+  <span class="crumb-current">Test Practice D</span>
+</div>
+
+<div class="wrap">
+  <h1>Test Practice (Version D) — Lessons 1 through 7</h1>
+  <p class="subtitle">35 new multiple-choice questions covering Lessons 1–7. Self-checking.</p>
+
+  <div class="callout">
+    Another practice test with <strong>different questions</strong> from the other versions. Each question has
+    one correct answer. Do it without notes first, then press <strong>Check My Answers</strong> and read the
+    explanation for anything you missed. Practice set only, not the actual test.
+  </div>
+
+  <div id="quiz"></div>
+
+  <div class="score-bar">
+    <div>
+      <button class="op-btn" id="checkBtn" type="button" style="background:var(--accent); color:#fff; border-color:var(--accent-dark);">Check My Answers</button>
+      <button class="op-btn" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="score-total" id="scoreEl"></div>
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Test Practice D — Lessons 1–7</div>
+
+<script src="../../shared/mc-quiz.js"></script>
+<script>
+  const L1 = 'Lesson 1 — Measurement', L2 = 'Lesson 2 — Nomenclature', L3 = 'Lesson 3 — Isotopes & Half-Life',
+        L4 = 'Lesson 4 — Periodic Trends', L5 = 'Lesson 5 — Bonding & Lewis Structures', L6 = 'Lesson 6 — VSEPR & Polarity',
+        L7 = 'Lesson 7 — IMF & Crystal Structures';
+
+  const questions = [
+    { lesson: L1, q: "How many significant digits are in 100.0?", options: ["1", "2", "3", "4"], answer: 3, why: "The decimal point makes the trailing zeros significant." },
+    { lesson: L1, q: "What is 3.2 × 1.25, rounded correctly?", options: ["4", "4.0", "4.00", "4.000"], answer: 1, why: "3.2 has 2 sig figs, the fewest." },
+    { lesson: L1, q: "What is 0.256 + 12.1, rounded correctly?", options: ["12.4", "12.36", "12.356", "12"], answer: 0, why: "Round to the fewest decimal places (12.1 has 1)." },
+    { lesson: L1, q: "Three measurements are 5.01 g, 5.02 g and 5.00 g, but the accepted value is 7.50 g. The data is:", options: ["accurate but not precise", "precise but not accurate", "both accurate and precise", "neither accurate nor precise"], answer: 1, why: "Tightly grouped but far from the true value." },
+    { lesson: L1, q: "Convert 250 cm to metres.", options: ["0.25 m", "2.5 m", "25 m", "2500 m"], answer: 1, why: "100 cm = 1 m." },
+    { lesson: L2, q: "What is the name of CoCl₃?", options: ["cobalt chloride", "cobalt(II) chloride", "cobalt(III) chloride", "tricobalt chloride"], answer: 2, why: "3 Cl⁻ = 3−, so Co is 3+." },
+    { lesson: L2, q: "What is the formula for ammonium sulfate?", options: ["NH₄SO₄", "(NH₄)₂SO₄", "NH₄(SO₄)₂", "(NH₄)₂S"], answer: 1, why: "Two NH₄⁺ balance one SO₄²⁻." },
+    { lesson: L2, q: "What is the name of N₂O₃?", options: ["nitrogen oxide", "dinitrogen trioxide", "trinitrogen dioxide", "dinitrogen oxide"], answer: 1, why: "Prefixes give the number of atoms: 2 N and 3 O." },
+    { lesson: L2, q: "What is the name of H₂CO₃(aq)?", options: ["hydrocarbonic acid", "carbonic acid", "carbonous acid", "percarbonic acid"], answer: 1, why: "Carbonate (-ate) becomes carbonic acid." },
+    { lesson: L2, q: "What is the formula for copper(II) sulfate pentahydrate?", options: ["CuSO₄ · 5H₂O", "Cu₂SO₄ · 5H₂O", "CuSO₃ · 5H₂O", "CuSO₄ · H₅O"], answer: 0, why: "Cu²⁺ and SO₄²⁻ balance one-to-one; 5 waters." },
+    { lesson: L3, q: "An atom has atomic number 15 and mass number 31. How many neutrons does it have?", options: ["15", "16", "31", "46"], answer: 1, why: "31 − 15 = 16." },
+    { lesson: L3, q: "Chlorine has isotopes of mass 35.0 u (75% abundance) and 37.0 u (25%). What is its average atomic mass?", options: ["35.0 u", "35.5 u", "36.0 u", "37.0 u"], answer: 1, why: "(35.0 × 0.75) + (37.0 × 0.25) = 35.5." },
+    { lesson: L3, q: "A 160 g sample has a half-life of 4 days. How much remains after 12 days?", options: ["40 g", "30 g", "20 g", "10 g"], answer: 2, why: "12 days = 3 half-lives: 160 → 80 → 40 → 20 g." },
+    { lesson: L3, q: "Which type of radiation is a helium nucleus?", options: ["alpha", "beta", "gamma", "neutron"], answer: 0, why: "Alpha particles are 2 protons and 2 neutrons." },
+    { lesson: L3, q: "What fraction of a radioactive sample remains after 4 half-lives?", options: ["1/4", "1/8", "1/16", "1/32"], answer: 2, why: "(1/2)⁴ = 1/16." },
+    { lesson: L4, q: "Which has the largest atomic radius?", options: ["F", "Cl", "Br", "I"], answer: 3, why: "Radius increases down a group." },
+    { lesson: L4, q: "Which has the highest first ionization energy?", options: ["Na", "Mg", "Si", "Cl"], answer: 3, why: "Ionization energy increases across a period." },
+    { lesson: L4, q: "Compared with a neutral sulfur atom, a sulfide ion (S²⁻) is:", options: ["smaller", "larger", "the same size", "impossible to compare"], answer: 1, why: "Gaining electrons increases repulsion, so anions are larger." },
+    { lesson: L4, q: "Which has the lowest electronegativity?", options: ["F", "O", "N", "Na"], answer: 3, why: "Metals on the far left have low electronegativity." },
+    { lesson: L4, q: "What is the name of the group 2 elements?", options: ["alkali metals", "alkaline earth metals", "halogens", "noble gases"], answer: 1, why: "Group 1 is the alkali metals." },
+    { lesson: L5, q: "What is the TVE for the chlorate ion, ClO₃⁻?", options: ["24", "25", "26", "28"], answer: 2, why: "7 + 3(6) + 1 (charge) = 26." },
+    { lesson: L5, q: "What is the TVE for C₂H₄?", options: ["10", "12", "14", "16"], answer: 1, why: "2(4) + 4(1) = 12." },
+    { lesson: L5, q: "A nitrogen atom has 4 bonds and no lone pairs. Its formal charge is:", options: ["−1", "0", "+1", "+2"], answer: 2, why: "5 − 0 − 4 = +1." },
+    { lesson: L5, q: "Which of these compounds contains covalent bonds?", options: ["NaCl", "MgO", "CH₄", "K₂S"], answer: 2, why: "CH₄ is made of two nonmetals; the rest are metal–nonmetal (ionic)." },
+    { lesson: L5, q: "Pairs of electrons that are not involved in bonding are called:", options: ["bonding pairs", "lone pairs", "octet pairs", "resonance pairs"], answer: 1, why: "Lone pairs sit on one atom." },
+    { lesson: L6, q: "A central atom has 2 bonding pairs and no lone pairs. What shape is it?", options: ["linear", "bent", "trigonal planar", "tetrahedral"], answer: 0, why: "Two domains spread to 180°." },
+    { lesson: L6, q: "Why is the bond angle in NH₃ less than 109.5°?", options: ["a lone pair repels the bonding pairs more strongly", "N is larger than C", "the N–H bonds are ionic", "NH₃ is linear"], answer: 0, why: "The lone pair takes up more space and compresses the angle." },
+    { lesson: L6, q: "Two atoms have an electronegativity difference of 0.2. The bond is:", options: ["nonpolar covalent", "polar covalent", "ionic", "metallic"], answer: 0, why: "Below about 0.4 is nonpolar covalent." },
+    { lesson: L6, q: "Which of these molecules is polar?", options: ["CH₄", "BF₃", "CO₂", "H₂O"], answer: 3, why: "The bent shape and lone pairs on O leave a net dipole." },
+    { lesson: L6, q: "What is the shape of CH₄?", options: ["square planar", "trigonal pyramidal", "tetrahedral", "bent"], answer: 2, why: "Four bonding pairs and no lone pairs." },
+    { lesson: L7, q: "What is the strongest IMF in methanol, CH₃OH (which has an O–H group)?", options: ["London dispersion", "dipole-dipole", "hydrogen bonding", "ionic bonding"], answer: 2, why: "H is bonded directly to O." },
+    { lesson: L7, q: "Which has the highest boiling point?", options: ["CH₄", "C₂H₆", "C₃H₈", "C₄H₁₀"], answer: 3, why: "The largest molecule has the strongest London dispersion forces." },
+    { lesson: L7, q: "What crystal type is NaCl?", options: ["ionic", "molecular", "metallic", "covalent network"], answer: 0, why: "Cations and anions held by ionic bonds." },
+    { lesson: L7, q: "Surface tension is best described as:", options: ["a fluid's resistance to flow", "the energy needed to stretch the surface of a liquid", "the attraction between unlike molecules", "the boiling point of a liquid"], answer: 1, why: "Strong cohesion gives a skin-like surface." },
+    { lesson: L7, q: "Which describes diamond?", options: ["soft and conductive", "hard and nonconducting", "brittle and ionic", "malleable and shiny"], answer: 1, why: "A covalent network of tetrahedral carbon." },
+  ];
+
+  initMCQuiz({ container: 'quiz', questions, scoreEl: 'scoreEl', checkBtn: 'checkBtn', resetBtn: 'resetBtn' });
+</script>
+</body>
+</html>
