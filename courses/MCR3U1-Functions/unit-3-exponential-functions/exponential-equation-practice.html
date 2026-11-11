@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unlimited Practice: Exponential Equations — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">Unlimited Equation Practice</span>
+  </div>
+  <div class="wrap">
+    <h1>Unlimited Practice: Exponential Equations</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 3 &middot; Section 3.1</p>
+
+    <div class="callout">Unlimited practice solving exponential equations. Pick a type, solve on paper, then reveal the solution step by step.
+    Every equation is built to have an exact answer, so you can always check by substituting back.</div>
+    <div class="panel">
+      <div class="choice-row" id="types"></div>
+      <div class="problem-box" id="prob">Choose a type above.</div>
+      <div id="stepsArea"></div>
+      <button class="choice-btn" id="nextBtn" disabled>Show next step</button>
+      <button class="choice-btn" id="newBtn" disabled>New problem</button>
+      <p class="progress-label" id="count" style="margin-top:0.8rem;"></p>
+    </div>
+    <div class="callout"><strong>Try this:</strong> Do three of each type without revealing anything, checking each answer by substitution.
+    Then do five mixed problems as a timed round. Notice which type slows you down.</div>
+<div class="panel"><h2>More practice elsewhere</h2><ul><li><a href="https://www.jensenmath.ca/new-home-page-1-1-2" target="_blank" rel="noopener">Jensen Math — Grade 11 (MCR3U)</a></li><li><a href="https://cemc.uwaterloo.ca/resources/courseware/grade-9-10-11-mathematics" target="_blank" rel="noopener">CEMC Grade 9/10/11 Courseware</a></li></ul></div>
+  </div>
+<script>
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
+const num = v => v < 0 ? '−' + (-v) : String(v);
+const frac = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? num(n) : `${num(n)}/${d}`; };
+const sup = (b, e) => `${b}<sup>${e}</sup>`;
+function lin(p, q) { let s = p === 1 ? 'x' : p === -1 ? '−x' : `${num(p)}x`; if (q > 0) s += ` + ${q}`; else if (q < 0) s += ` − ${-q}`; return s; }
+const val = (b, r) => r >= 0 ? String(Math.pow(b, r)) : `1/${Math.pow(b, -r)}`;
+const nz = (lo, hi) => { let v = 0; while (v === 0) v = lo + Math.floor(Math.random() * (hi - lo + 1)); return v; };
+
+function mkSame() {
+  const b = pick([2, 3, 5]), p = nz(-3, 3), q = nz(-5, 5), r = nz(-3, 4), xr = [r - q, p];
+  return { type: 'Same base', prob: `Solve ${sup(b, lin(p, q))} = ${val(b, r)}`, ans: xr[0] / xr[1],
+    steps: [['Write the right side as a power of ' + b, `${val(b, r)} = ${sup(b, num(r))}`], ['Same base, so equate exponents', `${lin(p, q)} = ${num(r)}`],
+            ['Solve', `${p === 1 ? '' : p === -1 ? '−' : num(p)}x = ${num(r - q)}, so x = ${frac(r - q, p)}`, true]],
+    chk: x => Math.pow(b, p * x + q) - Math.pow(b, r) };
+}
+function mkConvert() {
+  const k = pick([2, 3, 5]), [u, v] = pick([[2, 1], [3, 1], [3, 2]]), B = Math.pow(k, u), R = Math.pow(k, v);
+  let a, bb, c, d, den;
+  do { a = nz(-3, 3); bb = nz(-4, 4); c = nz(-3, 3); d = nz(-4, 4); den = u * a - v * c; } while (den === 0);
+  const nume = v * d - u * bb;
+  return { type: 'Convert the bases', prob: `Solve ${sup(B, lin(a, bb))} = ${sup(R, lin(c, d))}`, ans: nume / den,
+    steps: [['Write both bases as powers of ' + k, `${B} = ${sup(k, u)} and ${R} = ${sup(k, v)}`],
+            ['Rewrite (power of a power: multiply exponents)', `${sup(k, `${u}(${lin(a, bb)})`)} = ${sup(k, `${v}(${lin(c, d)})`)}`],
+            ['Equate exponents', `${u}(${lin(a, bb)}) = ${v}(${lin(c, d)})`],
+            ['Expand and collect x-terms', `${num(u * a)}x ${u * bb < 0 ? '−' : '+'} ${Math.abs(u * bb)} = ${num(v * c)}x ${v * d < 0 ? '−' : '+'} ${Math.abs(v * d)}, so ${num(den)}x = ${num(nume)}`],
+            ['Solve', `x = ${frac(nume, den)}`, true]],
+    chk: x => Math.pow(k, u * (a * x + bb)) - Math.pow(k, v * (c * x + d)) };
+}
+function mkFactor() {
+  const b = pick([2, 3, 4, 5]), a = pick([1, 2, 3]), s = pick([0, 1, 2, 3]), sub = pick([false, true]);
+  const k = sub ? Math.pow(b, a) - 1 : Math.pow(b, a) + 1, N = Math.pow(b, s) * k;
+  return { type: 'Common factor', prob: `Solve ${sup(b, 'x + ' + a)} ${sub ? '−' : '+'} ${sup(b, 'x')} = ${N}`, ans: s,
+    steps: [['Split the power', `${sup(b, 'x + ' + a)} = ${sup(b, 'x')} · ${sup(b, a)} = ${Math.pow(b, a)}(${sup(b, 'x')})`],
+            ['Factor out ' + sup(b, 'x'), `${sup(b, 'x')}(${Math.pow(b, a)} ${sub ? '−' : '+'} 1) = ${N}, so ${k}(${sup(b, 'x')}) = ${N}`],
+            ['Isolate the power', `${sup(b, 'x')} = ${N / k} = ${sup(b, s)}`], ['Equate exponents', `x = ${s}`, true]],
+    chk: x => Math.pow(b, x + a) + (sub ? -1 : 1) * Math.pow(b, x) - N };
+}
+function mkCoeff() {
+  const co = pick([2, 3, 4, 5]), b = pick([2, 3, 5]), a = nz(-3, 3), s = pick([-2, -1, 0, 1, 2, 3]);
+  const N = co * Math.pow(b, s + a);
+  const Nstr = Number.isInteger(N) ? String(N) : frac(co, Math.pow(b, -(s + a)));
+  return { type: 'With a coefficient', prob: `Solve ${co}(${sup(b, lin(1, a))}) = ${Nstr}`, ans: s,
+    steps: [['Divide by ' + co + ' to isolate the power', `${sup(b, lin(1, a))} = ${val(b, s + a)} = ${sup(b, num(s + a))}`], ['Equate exponents', `${lin(1, a)} = ${num(s + a)}`],
+            ['Solve', `x = ${num(s)}`, true]],
+    chk: x => co * Math.pow(b, x + a) - N };
+}
+const makers = { 'Same base': mkSame, 'Convert the bases': mkConvert, 'Common factor': mkFactor, 'With a coefficient': mkCoeff };
+const make = t => t === 'Mixed' ? pick(Object.values(makers))() : makers[t]();
+let cur = null, idx = 0, kind = null, seen = 0;
+const row = document.getElementById('types'), nextBtn = document.getElementById('nextBtn'), newBtn = document.getElementById('newBtn');
+function load() {
+  cur = make(kind); idx = 0; seen++;
+  document.getElementById('prob').innerHTML = `<span style="font-weight:400">${cur.type}:</span> ` + cur.prob;
+  document.getElementById('stepsArea').innerHTML = cur.steps.map((s, n) => `<div class="step" id="st${n}"><span class="tag">${s[0]}</span><br><span class="${s[2] ? 'final' : ''}">${s[1]}</span></div>`).join('') +
+    `<div class="step" id="st${cur.steps.length}"><span class="tag">Always check</span><br>Substitute your answer back into the original equation. Both sides should match.</div>`;
+  nextBtn.disabled = false; nextBtn.textContent = 'Show next step'; newBtn.disabled = false;
+  document.getElementById('count').textContent = `Problems this session: ${seen}`;
+}
+['Same base', 'Convert the bases', 'Common factor', 'With a coefficient', 'Mixed'].forEach(t => {
+  const b = document.createElement('button'); b.className = 'choice-btn'; b.textContent = t;
+  b.addEventListener('click', () => { document.querySelectorAll('#types .choice-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); kind = t; load(); });
+  row.appendChild(b);
+});
+nextBtn.addEventListener('click', () => {
+  if (!cur) return; const total = cur.steps.length + 1;
+  if (idx < total) { document.getElementById('st' + idx).classList.add('shown'); idx++; }
+  if (idx >= total) { nextBtn.disabled = true; nextBtn.textContent = 'All steps shown'; }
+});
+newBtn.addEventListener('click', () => { if (kind) load(); });
+function selfTest(n) {
+  let bad = 0;
+  for (let i = 0; i < n; i++) for (const k of Object.keys(makers)) {
+    const p = makers[k](); const e = Math.abs(p.chk(p.ans)); const scale = Math.max(1, Math.abs(p.chk(p.ans + 1)), Math.abs(p.chk(p.ans - 1)));
+    if (!isFinite(e) || e > 1e-9 * scale) { bad++; console.log('BAD', k, p.prob, p.ans, e); }
+  }
+  return bad;
+}
+window.exponentialSelfTest = selfTest;
+</script>
+</body>
+</html>

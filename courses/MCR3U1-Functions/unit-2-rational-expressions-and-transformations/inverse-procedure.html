@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inverse of a Function — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">Inverse of a Function</span>
+  </div>
+  <div class="wrap">
+    <h1>Inverse of a Function</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 2 &middot; Section 2.7</p>
+
+    <div class="callout">The <strong>inverse</strong> of a function swaps its inputs and outputs. Domain and range trade places, and the graph reflects in the line <strong>y = x</strong>. Careful: f<sup>−1</sup>(x) is a name for the inverse, <em>not</em> 1/f(x).</div>
+    <div class="panel"><h2>Finding an inverse</h2><ol class="procedure-list"><li><strong>Write y = f(x).</strong></li><li><strong>Swap x and y.</strong></li><li><strong>Solve for y.</strong> You may need to complete the square or square both sides.</li><li><strong>Name it</strong> f<sup>−1</sup>(x), and carry over the domain and range: the inverse's domain is f's range, and its range is f's domain.</li><li><strong>Is the inverse a function?</strong> Only if f is one-to-one (passes the horizontal line test). If not, restrict f's domain to one side of its turning point.</li></ol></div>
+    
+    <div class="panel">
+      <h2>Worked examples</h2>
+      <p>Pick an example, then step through it one line at a time.</p>
+      <div class="choice-row" id="exChoices"></div>
+      <div id="problemBox" class="problem-box">Pick an example above.</div>
+      <div id="stepsArea"></div>
+      <button class="choice-btn" id="nextBtn" disabled>Show next step</button>
+    </div>
+    <div class="callout"><strong>Try this:</strong> Predict, before opening the example, the inverse of f(x) = 3x + 6 and the inverse of f(x) = x² + 2 restricted to x ≥ 0. Then check your swapped domain and range against the steps.</div>
+    <div class="panel"><h2>More practice elsewhere</h2><ul><li><a href="https://www.jensenmath.ca/new-home-page-1-1-2" target="_blank" rel="noopener">Jensen Math — Grade 11 (MCR3U)</a></li><li><a href="https://cemc.uwaterloo.ca/resources/courseware/grade-9-10-11-mathematics" target="_blank" rel="noopener">CEMC Grade 9/10/11 Courseware</a></li></ul></div>
+  </div>
+<script>
+const groups = [{"name": "Inverse of a relation", "problem": "R = {(3, 2), (−1, 4), (5, 0)}. Find its inverse I and state the domain and range of I.", "steps": [["Swap x and y in every pair", "I = {(2, 3), (4, −1), (0, 5)}", true], ["Domain of I = range of R", "R has y-values 2, 4, 0, so the domain of I is {0, 2, 4}"], ["Range of I = domain of R", "R has x-values 3, −1, 5, so the range of I is {−1, 3, 5}", true]]}, {"name": "f(x) = 2x − 3", "problem": "Find f<sup>−1</sup>(x) for f(x) = 2x − 3, graph both, and say whether the inverse is a function.", "steps": [["Step 1: write y = f(x)", "y = 2x − 3"], ["Step 2: swap x and y", "x = 2y − 3"], ["Step 3: solve for y", "x + 3 = 2y, so y = <span class=\"frac\"><span>x + 3</span><span>2</span></span>"], ["Step 4: name it", "f<sup>−1</sup>(x) = <span class=\"frac\"><span>x + 3</span><span>2</span></span>", true], ["Check with a point", "(2, 1) is on f. Swapping gives (1, 2), and f<sup>−1</sup>(1) = (1 + 3)/2 = 2 ✓"], ["Graph", "Plot f, then reflect it in the line y = x (or swap the coordinates of each point)."], ["Is the inverse a function?", "Yes. A line passes the horizontal line test, so f is one-to-one.", true]]}, {"name": "f(x) = x² − 4x + 3", "problem": "Find the inverse of f(x) = x² − 4x + 3 and say whether it is a function.", "steps": [["Swap x and y", "x = y² − 4y + 3"], ["Complete the square in y", "x = (y² − 4y + 4) − 4 + 3 = (y − 2)² − 1"], ["Solve for y", "x + 1 = (y − 2)², so y − 2 = ±√(x + 1)"], ["The inverse relation", "y = 2 ± √(x + 1)", true], ["Is it a function?", "No. For x = 3 it gives y = 4 and y = 0, two outputs for one input. The parabola fails the horizontal line test, so f is many-to-one.", true], ["Domain and range swap", "f has vertex (2, −1) and range y ≥ −1. So the inverse relation has domain x ≥ −1 and its turning point is (−1, 2)."]]}, {"name": "Restricting the domain", "problem": "Show two ways to restrict f(x) = x² − 4x + 3 so that its inverse is a function.", "steps": [["Why we restrict", "The inverse fails to be a function because f is many-to-one. Cut f down to one side of its vertex and it becomes one-to-one."], ["Option 1: x ≥ 2 (right half)", "f<sup>−1</sup>(x) = 2 + √(x + 1), with domain x ≥ −1 and range y ≥ 2", true], ["Option 2: x ≤ 2 (left half)", "f<sup>−1</sup>(x) = 2 − √(x + 1), with domain x ≥ −1 and range y ≤ 2", true], ["Note on your handout's wording", "The handout says to restrict the &ldquo;range&rdquo;. What you actually restrict is f's <em>inputs</em> (its domain). The inverse's range ends up restricted as a result."]]}, {"name": "f(x) = √(x − 1)", "problem": "Find the inverse of f(x) = √(x − 1) and state the domain and range of both functions.", "steps": [["Domain and range of f", "x − 1 ≥ 0, so domain x ≥ 1 and range y ≥ 0"], ["Swap x and y", "x = √(y − 1)"], ["Square both sides, then solve", "x² = y − 1, so y = x² + 1"], ["The inverse", "f<sup>−1</sup>(x) = x² + 1, <strong>but only for x ≥ 0</strong>", true], ["Why x ≥ 0", "The inverse's domain is f's range (y ≥ 0). Without that restriction x² + 1 would be a whole parabola, not the inverse of a square root."], ["Range of the inverse", "y ≥ 1 (f's domain)", true]]}, {"name": "Horizontal line test", "problem": "Which of these functions have an inverse that is a function: y = 2x − 3, y = x³ + 1, y = x², y = x³ − 3x?", "steps": [["The test", "If <em>any</em> horizontal line crosses the graph more than once, the function is many-to-one and its inverse is not a function. If no horizontal line does, it is one-to-one."], ["y = 2x − 3", "A line. One-to-one. <strong>Inverse is a function.</strong>", true], ["y = x³ + 1", "Always rising. One-to-one. <strong>Inverse is a function.</strong>", true], ["y = x²", "The line y = 4 crosses at x = 2 and x = −2. Many-to-one. <strong>Inverse is not a function</strong> (unless you restrict the domain).", true], ["y = x³ − 3x", "It rises, dips and rises again, so a line like y = 0 crosses three times. Many-to-one. <strong>Inverse is not a function.</strong>", true]]}];
+let current = null, idx = 0;
+const choices = document.getElementById('exChoices');
+const stepsArea = document.getElementById('stepsArea');
+const nextBtn = document.getElementById('nextBtn');
+const problemBox = document.getElementById('problemBox');
+groups.forEach((ex, i) => {
+  const b = document.createElement('button');
+  b.className = 'choice-btn'; b.textContent = ex.name;
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#exChoices .choice-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); load(i);
+  });
+  choices.appendChild(b);
+});
+function load(i) {
+  current = groups[i]; idx = 0;
+  problemBox.innerHTML = current.problem;
+  stepsArea.innerHTML = current.steps.map((s, n) =>
+    `<div class="step" id="st${n}"><span class="tag">${s[0]}</span><br><span class="${s[2] ? 'final' : ''}">${s[1]}</span></div>`).join('');
+  nextBtn.disabled = false; nextBtn.textContent = "Show next step";
+}
+nextBtn.addEventListener('click', () => {
+  if (!current) return;
+  if (idx < current.steps.length) { document.getElementById('st' + idx).classList.add('shown'); idx++; }
+  if (idx >= current.steps.length) { nextBtn.disabled = true; nextBtn.textContent = "All steps shown"; }
+});
+</script>
+</body>
+</html>

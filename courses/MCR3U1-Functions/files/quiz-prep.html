@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Prep: 2.7, 3.1 and 3.2 — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">Quiz Prep (2.7, 3.1, 3.2)</span>
+  </div>
+  <div class="wrap">
+    <h1>Quiz Prep: 2.7, 3.1 and 3.2</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 3 &middot; Upcoming quiz</p>
+
+    <div class="callout">Prep for the upcoming quiz on <strong>2.7 Inverse of a function, 3.1 and 3.2</strong>. Read the four cards, then work the questions and mark each “got it” or “retry”. Your marks are saved in this browser.<br><strong>More quiz prep:</strong> <a href="mock-quiz.html">Mock quiz</a> &middot; <a href="exponential-equation-practice.html">Unlimited equation practice</a> &middot; <a href="practice-3-1-3-2.html">Full practice set</a>.</div>
+    <div class="toc"><a href="#inverse">Inverse</a><a href="#graph">Exponential functions</a><a href="#equations">Equations</a><a href="#models">Growth and decay</a></div>
+    <div class="topic-card" id="inverse">
+      <h2>1. Inverse of a function (2.7)</h2>
+      <ol><li>Write y = f(x), swap x and y, solve for y.</li><li>The inverse's domain is f's range, and its range is f's domain.</li><li>The graph is a reflection in y = x: (x, y) becomes (y, x).</li><li>The inverse is a function only if f is one-to-one (horizontal line test). Otherwise restrict f's domain to one side of its turning point.</li></ol>
+      <div class="example">f(x) = 2x − 3 → x = 2y − 3 → f<sup>−1</sup>(x) = <span class="frac"><span>x + 3</span><span>2</span></span>. Careful: f<sup>−1</sup>(x) is not 1/f(x).</div>
+      <div class="go-deeper">Go deeper: <a href="../unit-2-rational-expressions-and-transformations/inverse-procedure.html">Inverse procedure &rarr;</a> &nbsp;|&nbsp; <a href="../unit-2-rational-expressions-and-transformations/inverse-explorer.html">Inverse explorer &rarr;</a></div>
+    </div>
+    <div class="topic-card" id="graph">
+      <h2>2. Exponential functions (3.1)</h2>
+      <ol><li>y = a·b<sup>x</sup>: a is the y-intercept, b is the base.</li><li>b &gt; 1: growth, increasing. 0 &lt; b &lt; 1: decay, decreasing.</li><li>Domain {x ∈ ℝ}, range {y ∈ ℝ | y &gt; 0}, horizontal asymptote y = 0, no x-intercept.</li></ol>
+      <div class="example">f(x) = 5(2)<sup>x</sup>: y-intercept (0, 5), increasing, f(3) = 40.</div>
+      <div class="go-deeper">Go deeper: <a href="exponential-explorer.html">Exponential explorer &rarr;</a></div>
+    </div>
+    <div class="topic-card" id="equations">
+      <h2>3. Solving exponential equations (3.1)</h2>
+      <ol><li>Isolate the power. Write both sides with the same base.</li><li>Use (b<sup>m</sup>)<sup>n</sup> = b<sup>mn</sup> and b<sup>−n</sup> = 1/b<sup>n</sup>. Equate the exponents and solve.</li><li>If terms are added or subtracted, factor out the common power first. Check your answer.</li></ol>
+      <div class="example">3<sup>x+2</sup> + 3<sup>x</sup> = 270 → 3<sup>x</sup>(10) = 270 → 3<sup>x</sup> = 27 → x = 3</div>
+      <div class="go-deeper">Go deeper: <a href="solving-exponential-equations.html">Equations procedure &rarr;</a> &nbsp;|&nbsp; <a href="exponential-equation-practice.html">Unlimited practice &rarr;</a></div>
+    </div>
+    <div class="topic-card" id="models">
+      <h2>4. Growth and decay models (3.1, 3.2)</h2>
+      <ol><li>Growth: P(n) = P<sub>0</sub>(1 + r)<sup>n</sup>. Decay: P(n) = P<sub>0</sub>(1 − r)<sup>n</sup>. Doubling: A<sub>0</sub>(2)<sup>t/d</sup>. Half-life: M<sub>0</sub>(½)<sup>t/h</sup>.</li><li>Match units: the rate and n (or d and t) must use the same time unit.</li><li>To find a value, substitute. To find a time, set the model equal to the target: same base if possible, otherwise a graph intersection or table.</li></ol>
+      <div class="example">$20 000 car, 12% a year: V(3) = 20 000(0.88)<sup>3</sup> ≈ $13 629.44</div>
+      <div class="go-deeper">Go deeper: <a href="growth-decay-modelling.html">Models procedure &rarr;</a></div>
+    </div>
+    <span class="progress-label" id="progressLabel"></span>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <div id="questionArea"></div>
+    <div class="callout"><strong>Try this:</strong> Cover the example in each card and redo it cold. Then do the questions in order without peeking, and use the procedure pages only for the ones you marked “retry”.</div>
+    <div class="panel"><h2>More practice elsewhere</h2><ul><li><a href="https://www.jensenmath.ca/new-home-page-1-1-2" target="_blank" rel="noopener">Jensen Math — Grade 11 (MCR3U)</a></li><li><a href="https://cemc.uwaterloo.ca/resources/courseware/grade-9-10-11-mathematics" target="_blank" rel="noopener">CEMC Grade 9/10/11 Courseware</a></li></ul></div>
+    <div class="reset-row"><button class="reset-btn" id="resetBtn">Clear my saved progress on this page</button></div>
+  </div>
+<script>
+const questions = [{"id": "e20", "section": "2.7 Inverse", "prompt": "Find the inverse of f(x) = 5x + 10.", "answer": "y = 5x + 10 → swap: x = 5y + 10 → y = (x − 10)/5. So f<sup>−1</sup>(x) = (x − 10)/5."}, {"id": "e21", "section": "2.7 Inverse", "prompt": "Find the inverse of {(1, 4), (2, 7), (3, 10)} and state its domain and range.", "answer": "Swap each pair: {(4, 1), (7, 2), (10, 3)}. Domain {4, 7, 10}, range {1, 2, 3}."}, {"id": "e22", "section": "2.7 Inverse", "prompt": "Is the inverse of g(x) = x² + 2 a function? How can you make it one?", "answer": "No: x = y² + 2 gives y = ±√(x − 2), two outputs. Restrict g to x ≥ 0 and the inverse is g<sup>−1</sup>(x) = √(x − 2), with domain x ≥ 2."}, {"id": "e23", "section": "2.7 Inverse", "prompt": "Find the inverse of f(x) = √(x + 3) and state the domain and range of both.", "answer": "f: domain x ≥ −3, range y ≥ 0. Swap: x = √(y + 3), so x² = y + 3 and f<sup>−1</sup>(x) = x² − 3, with domain x ≥ 0 and range y ≥ −3."}, {"id": "e24", "section": "2.7 Inverse", "prompt": "Does y = x³ have an inverse that is a function? Find it.", "answer": "Yes: it passes the horizontal line test (always increasing). Swap: x = y³, so y = ∛x. f<sup>−1</sup>(x) = ∛x."}, {"id": "e1", "section": "3.1 Exponential functions", "prompt": "For f(x) = 3<sup>x</sup>, state the y-intercept, x-intercept, domain, range, and whether it is increasing or decreasing.", "answer": "y-intercept (0, 1) (because 3<sup>0</sup> = 1). No x-intercept (3<sup>x</sup> is never 0). Domain {x ∈ ℝ}. Range {y ∈ ℝ | y &gt; 0}. Base 3 &gt; 1, so it is increasing."}, {"id": "e2", "section": "3.1 Exponential functions", "prompt": "g(x) = (½)<sup>x</sup>. Is it increasing or decreasing? State its domain, range and y-intercept.", "answer": "The base ½ is between 0 and 1, so g is <strong>decreasing</strong> (decay). Domain {x ∈ ℝ}, range {y ∈ ℝ | y &gt; 0}, y-intercept (0, 1)."}, {"id": "e3", "section": "3.1 Exponential functions", "prompt": "For f(x) = 5(2)<sup>x</sup>, state the y-intercept and find f(3).", "answer": "The y-intercept is the value of a: (0, 5). f(3) = 5(2)<sup>3</sup> = 5 × 8 = 40."}, {"id": "e4", "section": "3.1 Solving equations", "prompt": "Solve 2<sup>x+3</sup> = 32.", "answer": "32 = 2<sup>5</sup>, so x + 3 = 5 and x = 2."}, {"id": "e5", "section": "3.1 Solving equations", "prompt": "Solve 27<sup>x+1</sup> = 9<sup>x</sup>.", "answer": "3<sup>3(x+1)</sup> = 3<sup>2x</sup>, so 3x + 3 = 2x and x = −3. (Check: 27<sup>−2</sup> = 1/729 = 9<sup>−3</sup> ✓)"}, {"id": "e6", "section": "3.1 Solving equations", "prompt": "Solve 5<sup>x+2</sup> − 5<sup>x</sup> = 600.", "answer": "Factor: 5<sup>x</sup>(25 − 1) = 600, so 24(5<sup>x</sup>) = 600 and 5<sup>x</sup> = 25. Then x = 2."}, {"id": "e7", "section": "3.1 Solving equations", "prompt": "Solve 3(2<sup>x−1</sup>) = 48.", "answer": "Divide by 3: 2<sup>x−1</sup> = 16 = 2<sup>4</sup>, so x − 1 = 4 and x = 5."}, {"id": "e8", "section": "3.1 Solving equations", "prompt": "Solve (½)<sup>x+1</sup> = 8.", "answer": "(½)<sup>x+1</sup> = 2<sup>−(x+1)</sup> and 8 = 2<sup>3</sup>. So −(x + 1) = 3, which gives x = −4."}, {"id": "e9", "section": "3.1 and 3.2 Models", "prompt": "Bacteria triple every day, starting at 100. How many after 5 days?", "answer": "N(t) = 100(3)<sup>t</sup>. N(5) = 100 × 243 = 24,300."}, {"id": "e10", "section": "3.1 and 3.2 Models", "prompt": "$2 500 is invested at 4% a year. How much after 8 years?", "answer": "A(n) = 2500(1.04)<sup>n</sup>. A(8) = 2500(1.04)<sup>8</sup> ≈ $3,421.42."}, {"id": "e11", "section": "3.1 and 3.2 Models", "prompt": "A population of 800 grows 6% a year. Write the model and find the population after 10 years.", "answer": "P(n) = 800(1.06)<sup>n</sup>. P(10) = 800(1.06)<sup>10</sup> ≈ 1,433."}, {"id": "e12", "section": "3.1 and 3.2 Models", "prompt": "A culture of 50 organisms doubles every 3 hours. How many after 12 hours, and how long to reach 1 600?", "answer": "A(t) = 50(2)<sup>t/3</sup>. After 12 h: 50(2)<sup>4</sup> = 800. For 1 600: 2<sup>t/3</sup> = 32 = 2<sup>5</sup>, so t/3 = 5 and t = 15 hours."}, {"id": "e13", "section": "3.1 and 3.2 Models", "prompt": "In N(n) = 800(1 − 0.05)<sup>6</sup>, identify the initial amount, the decay rate and the number of decay periods, then evaluate.", "answer": "Initial amount 800, decay rate 5%, 6 periods. N = 800(0.95)<sup>6</sup> ≈ 588.07."}, {"id": "e14", "section": "3.1 and 3.2 Models", "prompt": "A $30 000 car depreciates 15% a year. What is it worth after 4 years, and how much value has it lost?", "answer": "V(4) = 30 000(0.85)<sup>4</sup> ≈ $15,660.19. Lost: 30 000 − 15,660.19 = $14,339.81."}, {"id": "e15", "section": "3.1 and 3.2 Models", "prompt": "A $20 000 car loses 12% of its value each year. Its value after 3 years?", "answer": "V(3) = 20 000(0.88)<sup>3</sup> ≈ $13,629.44."}, {"id": "e16", "section": "3.1 and 3.2 Models", "prompt": "A 640 mg sample has a half-life of 6 days. How much is left after 18 days? After 20 days?", "answer": "M(t) = 640(½)<sup>t/6</sup>. At 18 days: 640(½)<sup>3</sup> = 80 mg. At 20 days: 640(½)<sup>20/6</sup> ≈ 63.50 mg."}, {"id": "e17", "section": "3.1 and 3.2 Models", "prompt": "Each gel in front of a spotlight lets through 90% of the light: I = 100(0.9)<sup>n</sup>. Find I for n = 5, and how many gels cut the intensity below 50%.", "answer": "I(5) = 100(0.9)<sup>5</sup> ≈ 59.05%. For I &lt; 50: (0.9)<sup>n</sup> &lt; 0.5. A graph or table gives n ≈ 6.58, so you need 7 gels (6 gels leaves about 53%)."}, {"id": "e18", "section": "3.1 and 3.2 Models", "prompt": "A ball dropped from 3 m rebounds to 70% of its previous height each bounce. How high is the 5th bounce?", "answer": "H(n) = 3(0.7)<sup>n</sup>. H(5) = 3(0.7)<sup>5</sup> ≈ 0.50 m."}];
+const STORAGE_KEY = "mcr3u1_unit3_quiz_prep_marks";
+function loadMarks() { try { const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : {}; } catch (e) { return {}; } }
+function saveMarks(m) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(m)); } catch (e) {} }
+let marks = loadMarks();
+function updateProgress() {
+  const good = questions.filter(q => marks[q.id] === 'good').length;
+  document.getElementById('progressLabel').textContent = `${good} / ${questions.length} marked "got it"`;
+  document.getElementById('progressFill').style.width = `${(good / questions.length) * 100}%`;
+}
+const area = document.getElementById('questionArea');
+let section = null;
+questions.forEach(q => {
+  if (q.section !== section) { section = q.section; const h = document.createElement('h2'); h.className = 'section-title'; h.textContent = section; area.appendChild(h); }
+  const card = document.createElement('div');
+  card.className = 'q-card'; card.id = `card-${q.id}`;
+  card.innerHTML = `<div class="q-prompt">${q.prompt}</div>
+    <div class="q-controls">
+      <button class="reveal-btn" data-id="${q.id}">Show answer</button>
+      <button class="mark-btn good" data-id="${q.id}" data-mark="good">Got it</button>
+      <button class="mark-btn retry" data-id="${q.id}" data-mark="retry">Need to retry</button>
+    </div><div class="answer-box" id="ans-${q.id}">${q.answer}</div>`;
+  area.appendChild(card); applyMark(q.id);
+});
+function applyMark(id) {
+  const card = document.getElementById(`card-${id}`);
+  card.classList.remove('marked-good', 'marked-retry');
+  document.querySelectorAll(`button.mark-btn[data-id="${id}"]`).forEach(b => b.classList.remove('active'));
+  if (marks[id] === 'good') { card.classList.add('marked-good'); document.querySelector(`button.mark-btn.good[data-id="${id}"]`).classList.add('active'); }
+  else if (marks[id] === 'retry') { card.classList.add('marked-retry'); document.querySelector(`button.mark-btn.retry[data-id="${id}"]`).classList.add('active'); }
+}
+area.addEventListener('click', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  if (e.target.classList.contains('reveal-btn')) document.getElementById(`ans-${id}`).classList.toggle('shown');
+  if (e.target.classList.contains('mark-btn')) {
+    const mark = e.target.dataset.mark;
+    if (marks[id] === mark) delete marks[id]; else marks[id] = mark;
+    saveMarks(marks); applyMark(id); updateProgress();
+  }
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (confirm("Clear all saved marks for this practice set?")) { marks = {}; saveMarks(marks); questions.forEach(q => applyMark(q.id)); updateProgress(); }
+});
+updateProgress();
+</script>
+</body>
+</html>
