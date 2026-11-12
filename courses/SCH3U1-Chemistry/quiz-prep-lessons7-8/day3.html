@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 — Quiz Prep (Lessons 7 &amp; 8) — SCH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:4px; vertical-align:middle; }
+  .t7 { background:#dbeafe; color:#1e40af; } .t8 { background:#fde7c8; color:#8a4b00; }
+  table.ref-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  table.ref-table th, table.ref-table td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+  table.ref-table th { background: var(--accent-tint); color: var(--accent-dark); }
+  .day-nav { display:flex; justify-content:space-between; gap:10px; margin:26px 0 6px; flex-wrap:wrap; }
+  .day-nav a { text-decoration:none; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--accent-dark); }
+  .goals { margin:0; padding-left:20px; line-height:1.8; }
+  .practice-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .practice-item:last-child { border-bottom: none; }
+  .answer { display: none; margin-top: 6px; color: var(--accent-dark); font-weight: 600; }
+  .answer.shown { display: block; }
+  .mc-q { padding: 12px 14px; margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mc-q.right { border-color: #1c6e5e; background: #eaf6f1; }
+  .mc-q.wrong { border-color: #a03030; background: #fbeaea; }
+  .mc-prompt { margin-bottom: 8px; }
+  .mc-lesson { margin: 18px 0 8px; font-weight: 700; color: var(--accent-dark); }
+  .mc-hint { color: var(--ink-soft); font-size: 13px; }
+  .mc-opt { display: block; padding: 3px 0; cursor: pointer; font-size: 14.5px; }
+  .mc-opt input { margin-right: 6px; accent-color: var(--accent); }
+  .mc-why { font-size: 13px; color: var(--accent-dark); margin-top: 6px; font-weight: 600; }
+  .mc-q.wrong .mc-why { color: #a03030; }
+  .score-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 2px solid var(--accent); padding: 14px 18px; margin: 30px -24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .score-total { font-weight: 700; font-size: 16px; color: var(--accent-dark); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Study Hub</a>
+  <a href="../index.html">SCH3U — Chemistry</a>
+  <a href="index.html">Quiz Prep: Lessons 7 &amp; 8</a>
+  <span class="crumb-current">Day 3</span>
+</div>
+
+<div class="wrap">
+  <h1>Day 3 — Boiling points, water's properties & single displacement</h1>
+  <p class="subtitle">Use IMFs to predict properties, then learn when a single displacement reaction will actually happen.</p>
+
+  <div class="callout">
+    <strong>Today's goals</strong>
+    <ul class="goals">
+<li>Rank substances by boiling point using IMF type, then size</li>
+<li>Explain cohesion, adhesion, surface tension, capillary action and viscosity</li>
+<li>Use an activity series to decide if a single displacement reaction occurs</li>
+<li>Predict products of single displacement reactions</li>
+    </ul>
+    <span class="tag t7">L7</span> = Lesson 7 (IMF &amp; crystal structures) &nbsp; <span class="tag t8">L8</span> = Lesson 8 (chemical reactions)
+  </div>
+
+  <h2>Learn</h2>
+  <h3><span class="tag t7">L7</span> Predicting boiling points and understanding water</h3>
+  <div class="panel">
+    <strong>To rank mp/bp:</strong> (1) compare the <em>type</em> of strongest IMF (H-bonding &gt; dipole-dipole &gt;
+    London); (2) if the type is the same, the molecule with <strong>more electrons / larger size</strong> has stronger
+    forces. Watch out: a very large nonpolar molecule (like I₂, a solid) can outrank small molecules with stronger
+    <em>types</em> of IMF.
+  </div>
+  <table class="ref-table">
+    <tr><th>Property</th><th>Meaning</th><th>Link to IMF</th></tr>
+    <tr><td>Cohesion</td><td>Attraction between <em>like</em> molecules</td><td>Makes water form drops</td></tr>
+    <tr><td>Adhesion</td><td>Attraction between <em>unlike</em> molecules</td><td>Makes drops cling to surfaces</td></tr>
+    <tr><td>Surface tension</td><td>Energy needed to stretch a liquid's surface (per unit area)</td><td>Stronger forces &rarr; higher surface tension (water striders)</td></tr>
+    <tr><td>Capillary action</td><td>Liquid flowing in a narrow tube against gravity</td><td>Adhesion &gt; cohesion for water (curved meniscus)</td></tr>
+    <tr><td>Viscosity</td><td>Resistance to flow</td><td>Stronger forces &rarr; more viscous (glycerol &gt; water &gt; benzene)</td></tr>
+  </table>
+  <div class="callout">
+    Water extras: its density is highest at 4&deg;C, so <strong>ice floats</strong> (hydrogen bonds hold it in an open lattice),
+    and its high specific heat capacity moderates climate.
+  </div>
+
+  <h3><span class="tag t8">L8</span> Single displacement and the activity series</h3>
+  <p>One element takes the place of another in a compound: <strong>metal:</strong> A + BC &rarr; AC + B &nbsp;
+  <strong>nonmetal:</strong> D + BC &rarr; BD + C.</p>
+  <div class="callout">
+    <strong>The rule:</strong> the reaction only happens if the lone element is <strong>higher</strong> (more reactive)
+    on the activity series than the element it replaces. Always use the chart your teacher gave you — this is a typical version:
+  </div>
+  <table class="ref-table">
+    <tr><th>Metals (most &rarr; least reactive)</th><td>Li &gt; K &gt; Ba &gt; Ca &gt; Na &gt; Mg &gt; Al &gt; Zn &gt; Fe &gt; Ni &gt; Sn &gt; Pb &gt; <strong>H</strong> &gt; Cu &gt; Ag &gt; Au</td></tr>
+    <tr><th>Halogens</th><td>F₂ &gt; Cl₂ &gt; Br₂ &gt; I₂</td></tr>
+  </table>
+  <p>Examples: Zn + CuSO₄ &rarr; ZnSO₄ + Cu <strong>happens</strong> (Zn is above Cu). Cu + ZnSO₄ &rarr; <strong>no reaction</strong>
+  (Cu is below Zn). Cl₂ + 2 NaBr &rarr; 2 NaCl + Br₂ happens (Cl above Br). Metals above H also react with acids to release H₂.</p>
+
+  <h2>Warm-up recall (from earlier days)</h2>
+  <p>Answer each from memory <em>before</em> revealing. Getting it wrong here is useful — that is the point.</p>
+  <div class="panel"><div class="practice-item"><span>1. What two questions decide the strongest IMF?</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">1) Is the molecule polar? (No → London.) 2) If polar, is H bonded directly to N, O or F? (Yes → hydrogen bonding; no → dipole-dipole.)</div></div>
+<div class="practice-item"><span>2. State the pattern for each of the four basic reaction types.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">Synthesis A + B → AB; decomposition AB → A + B; single displacement A + BC → AC + B; double displacement AB + CD → AD + CB.</div></div>
+<div class="practice-item"><span>3. Why is hydrogen bonding stronger than ordinary dipole-dipole?</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">H bonded to N, O or F gives a much larger charge separation (very high EN of N, O, F), so the poles attract more strongly.</div></div></div>
+  <h2>Practice questions</h2>
+  <p>Answer all of them, then press <strong>Check My Answers</strong>. Read the explanation for every miss — then redo those questions tomorrow.</p>
+  <div id="quiz"></div>
+
+  <h2>Written practice</h2>
+  <p>Work these out on paper first, then reveal to check.</p>
+  <div class="panel"><div class="practice-item"><span>1. Predict the products, or write NR: (a) Mg + CuCl₂  (b) Ag + Cu(NO₃)₂  (c) Br₂ + NaCl</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">(a) Mg + CuCl₂ → MgCl₂ + Cu. (b) NR — Ag is below Cu. (c) NR — Br is below Cl.</div></div>
+<div class="practice-item"><span>2. Rank from lowest to highest boiling point: Kr, Ne, Ar. Explain.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">Ne < Ar < Kr. All nonpolar, so only London forces; more electrons (larger atoms) means stronger forces and a higher boiling point.</div></div>
+<div class="practice-item"><span>3. Explain why glycerol is far more viscous than benzene.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">Glycerol has several O–H groups and hydrogen bonds between molecules, so its IMFs are much stronger and it resists flow more.</div></div></div>
+
+  <div class="day-nav"><a href="day2.html">&larr; Day 2</a><a href="day4.html">Day 4 &rarr;</a></div>
+
+  <div class="score-bar">
+    <div>
+      <button class="op-btn" id="checkBtn" type="button" style="background:var(--accent); color:#fff; border-color:var(--accent-dark);">Check My Answers</button>
+      <button class="op-btn" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="score-total" id="scoreEl"></div>
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Quiz Prep (Lessons 7 &amp; 8) · Day 3 of 7</div>
+
+<script src="../../../shared/mc-quiz.js"></script>
+<script>
+  document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ans = btn.parentElement.querySelector('.answer');
+      ans.classList.toggle('shown');
+      btn.textContent = ans.classList.contains('shown') ? 'Hide' : 'Reveal';
+    });
+  });
+  const questions = [{"q": "<span class=\"tag t7\">L7</span> Which has the higher boiling point, H₂O or H₂S?", "options": ["H₂S", "H₂O", "they are equal", "cannot be determined"], "answer": 1, "why": "H₂O can hydrogen bond."}, {"q": "<span class=\"tag t7\">L7</span> Why does water have a high surface tension?", "options": ["strong cohesion from hydrogen bonding", "weak London forces", "it is ionic", "low density"], "answer": 0, "why": "Strong attraction between like molecules."}, {"q": "<span class=\"tag t7\">L7</span> Adhesion is the attraction between:", "options": ["identical molecules", "unlike molecules", "ions in a lattice", "atoms in a bond"], "answer": 1, "why": "Cohesion is attraction between like molecules."}, {"q": "<span class=\"tag t7\">L7</span> A liquid with stronger intermolecular forces will generally have:", "options": ["lower viscosity", "higher viscosity", "lower boiling point", "lower surface tension"], "answer": 1, "why": "Stronger forces resist flow more."}, {"q": "<span class=\"tag t7\">L7</span> Why does ice float on liquid water?", "options": ["ice is more dense", "hydrogen bonding holds ice in an open, less dense lattice", "ice has fewer molecules", "water repels ice"], "answer": 1, "why": "Water is densest at 4°C."}, {"q": "<span class=\"tag t8\">L8</span> Will Zn + CuSO₄ react?", "options": ["yes — Zn is above Cu on the activity series", "no — Zn is below Cu", "only if heated", "only in a gas"], "answer": 0, "why": "The lone element must be higher on the series."}, {"q": "<span class=\"tag t8\">L8</span> Will Cu + ZnCl₂ react?", "options": ["yes", "no reaction — Cu is below Zn", "yes, it forms Zn and CuCl₂", "only with acid"], "answer": 1, "why": "Cu is less reactive than Zn."}, {"q": "<span class=\"tag t8\">L8</span> Will Cl₂ + 2 NaBr react?", "options": ["yes, forming NaCl and Br₂", "no reaction", "yes, forming NaBr₂", "only if solid"], "answer": 0, "why": "Cl is above Br in the halogen series."}, {"q": "<span class=\"tag t8\">L8</span> A single displacement reaction has the pattern:", "options": ["A + B → AB", "AB → A + B", "A + BC → AC + B", "AB + CD → AD + CB"], "answer": 2, "why": "An element replaces another in a compound."}];
+  initMCQuiz({ container: 'quiz', questions, scoreEl: 'scoreEl', checkBtn: 'checkBtn', resetBtn: 'resetBtn' });
+</script>
+</body>
+</html>

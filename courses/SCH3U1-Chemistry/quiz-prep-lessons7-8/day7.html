@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 7 — Quiz Prep (Lessons 7 &amp; 8) — SCH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:4px; vertical-align:middle; }
+  .t7 { background:#dbeafe; color:#1e40af; } .t8 { background:#fde7c8; color:#8a4b00; }
+  table.ref-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  table.ref-table th, table.ref-table td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+  table.ref-table th { background: var(--accent-tint); color: var(--accent-dark); }
+  .day-nav { display:flex; justify-content:space-between; gap:10px; margin:26px 0 6px; flex-wrap:wrap; }
+  .day-nav a { text-decoration:none; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--accent-dark); }
+  .goals { margin:0; padding-left:20px; line-height:1.8; }
+  .practice-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .practice-item:last-child { border-bottom: none; }
+  .answer { display: none; margin-top: 6px; color: var(--accent-dark); font-weight: 600; }
+  .answer.shown { display: block; }
+  .mc-q { padding: 12px 14px; margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mc-q.right { border-color: #1c6e5e; background: #eaf6f1; }
+  .mc-q.wrong { border-color: #a03030; background: #fbeaea; }
+  .mc-prompt { margin-bottom: 8px; }
+  .mc-lesson { margin: 18px 0 8px; font-weight: 700; color: var(--accent-dark); }
+  .mc-hint { color: var(--ink-soft); font-size: 13px; }
+  .mc-opt { display: block; padding: 3px 0; cursor: pointer; font-size: 14.5px; }
+  .mc-opt input { margin-right: 6px; accent-color: var(--accent); }
+  .mc-why { font-size: 13px; color: var(--accent-dark); margin-top: 6px; font-weight: 600; }
+  .mc-q.wrong .mc-why { color: #a03030; }
+  .score-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 2px solid var(--accent); padding: 14px 18px; margin: 30px -24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .score-total { font-weight: 700; font-size: 16px; color: var(--accent-dark); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Study Hub</a>
+  <a href="../index.html">SCH3U — Chemistry</a>
+  <a href="index.html">Quiz Prep: Lessons 7 &amp; 8</a>
+  <span class="crumb-current">Day 7</span>
+</div>
+
+<div class="wrap">
+  <h1>Day 7 — Full practice run & exam-day plan</h1>
+  <p class="subtitle">A mixed 30-question run through both lessons, plus a checklist to find any weak spots before the quiz.</p>
+
+  <div class="callout">
+    <strong>Today's goals</strong>
+    <ul class="goals">
+<li>Complete a full mixed practice set without notes</li>
+<li>Sort your mistakes into 'concept' and 'careless'</li>
+<li>Use the checklist below to decide what to review tonight</li>
+<li>Know your plan for the quiz itself</li>
+    </ul>
+    <span class="tag t7">L7</span> = Lesson 7 (IMF &amp; crystal structures) &nbsp; <span class="tag t8">L8</span> = Lesson 8 (chemical reactions)
+  </div>
+
+  <h2>Learn</h2>
+  <div class="callout">
+    <strong>Do this today:</strong> (1) skim the one-page summary below for 5 minutes, (2) close everything and do the 30-question
+    run in one sitting, (3) check, and (4) for every miss decide: <em>concept</em> (I didn't know it — go back to that day's page) or
+    <em>careless</em> (I knew it — slow down and re-read).
+  </div>
+
+  <h3>One-page summary</h3>
+  <table class="ref-table">
+    <tr><th colspan="2"><span class="tag t7">L7</span> IMF &amp; crystal structures</th></tr>
+    <tr><td>Strongest IMF</td><td>Nonpolar &rarr; London. Polar &rarr; dipole-dipole. Polar with H on N/O/F &rarr; hydrogen bonding. Strength: London &lt; dipole-dipole &lt; H-bond.</td></tr>
+    <tr><td>Boiling point</td><td>Compare IMF type first; then more electrons / bigger size wins.</td></tr>
+    <tr><td>Water</td><td>Cohesion (like), adhesion (unlike), surface tension, capillary action, viscosity, ice floats.</td></tr>
+    <tr><td>Crystal types</td><td>Ionic (conducts molten/dissolved) · molecular (soft, low mp) · metallic (conducts solid, malleable) · covalent network (very hard, very high mp).</td></tr>
+    <tr><td>Carbon</td><td>Diamond (network, nonconductor) · graphite (layers, conducts) · graphene · fullerene · nanotube.</td></tr>
+  </table>
+  <table class="ref-table">
+    <tr><th colspan="2"><span class="tag t8">L8</span> Chemical reactions</th></tr>
+    <tr><td>Writing</td><td>Word &rarr; skeleton &rarr; balanced (coefficients only) with states; diatomics HOFBrINCl.</td></tr>
+    <tr><td>Types</td><td>Synthesis · decomposition · single displacement (activity series!) · double displacement · combustion · acid-base.</td></tr>
+    <tr><td>Patterns</td><td>Non-metal oxide + H₂O &rarr; acid · metal oxide + H₂O &rarr; base · acid + carbonate/sulphite &rarr; CO₂/SO₂ + H₂O + salt · NH₄⁺ + OH⁻ &rarr; NH₃ + H₂O · acid + sulfide &rarr; H₂S.</td></tr>
+    <tr><td>Thermal decomposition</td><td>Group 1 nitrate &rarr; nitrite + O₂ · most nitrates &rarr; oxide + NO₂ + O₂ · carbonates &rarr; oxide + CO₂ · hydroxides &rarr; oxide + H₂O · Ag/Au &rarr; metal.</td></tr>
+    <tr><td>Net ionic</td><td>Split only (aq) ionic compounds; cross out spectators; keep the precipitate whole.</td></tr>
+  </table>
+
+  <h3>Skills checklist</h3>
+  <p>Tick what you can do <em>without</em> looking. Anything unticked is tonight's review.</p>
+  <div class="panel" id="checks"></div>
+
+  <div class="callout">
+    <strong>On the quiz:</strong> read every question twice; for IMF questions draw the molecule first; for reactions write the
+    skeleton before balancing; if stuck, eliminate options and move on, then come back.
+  </div>
+
+  <h2>Practice questions</h2>
+  <p>Answer all of them, then press <strong>Check My Answers</strong>. Read the explanation for every miss — then redo those questions tomorrow.</p>
+  <div id="quiz"></div>
+
+
+  <div class="day-nav"><a href="day6.html">&larr; Day 6</a><a href="index.html">Back to plan overview</a></div>
+
+  <div class="score-bar">
+    <div>
+      <button class="op-btn" id="checkBtn" type="button" style="background:var(--accent); color:#fff; border-color:var(--accent-dark);">Check My Answers</button>
+      <button class="op-btn" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="score-total" id="scoreEl"></div>
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Quiz Prep (Lessons 7 &amp; 8) · Day 7 of 7</div>
+
+<script src="../../../shared/mc-quiz.js"></script>
+<script>
+  document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ans = btn.parentElement.querySelector('.answer');
+      ans.classList.toggle('shown');
+      btn.textContent = ans.classList.contains('shown') ? 'Hide' : 'Reveal';
+    });
+  });
+  const questions = [{"q": "<span class=\"tag t7\">L7</span> What is the strongest IMF in HBr?", "options": ["London dispersion", "dipole-dipole", "hydrogen bonding", "ionic bonding"], "answer": 1, "why": "Polar, but Br is not N, O or F."}, {"q": "<span class=\"tag t7\">L7</span> What is the strongest IMF in methylamine, CH₃NH₂ (it has an N–H group)?", "options": ["London dispersion", "dipole-dipole", "hydrogen bonding", "metallic bonding"], "answer": 2, "why": "H is bonded directly to N."}, {"q": "<span class=\"tag t7\">L7</span> Which has the highest boiling point?", "options": ["F₂", "Cl₂", "Br₂", "He"], "answer": 2, "why": "All nonpolar; Br₂ has the most electrons."}, {"q": "<span class=\"tag t7\">L7</span> Which pure substance can NOT hydrogen bond with itself?", "options": ["H₂O", "NH₃", "HF", "HI"], "answer": 3, "why": "H must be bonded to N, O or F."}, {"q": "<span class=\"tag t7\">L7</span> Water climbing up a very narrow glass tube is an example of:", "options": ["viscosity", "capillary action", "combustion", "sublimation"], "answer": 1, "why": "Adhesion to the glass pulls the water up."}, {"q": "<span class=\"tag t7\">L7</span> Which liquid most likely has the highest viscosity?", "options": ["hexane", "water", "glycerol", "diethyl ether"], "answer": 2, "why": "Glycerol has many O–H groups and hydrogen bonds."}, {"q": "<span class=\"tag t7\">L7</span> A soft solid with a low melting point that never conducts is:", "options": ["ionic", "molecular", "metallic", "covalent network"], "answer": 1, "why": "E.g. I₂(s) or ice."}, {"q": "<span class=\"tag t7\">L7</span> SiC is a very hard solid with a very high melting point. Its crystal type is:", "options": ["ionic", "molecular", "metallic", "covalent network"], "answer": 3, "why": "Covalent bonds throughout the structure."}, {"q": "<span class=\"tag t7\">L7</span> Metals are malleable because:", "options": ["their ions are locked in place", "delocalized electrons let the layers slide without breaking", "they have strong IMFs", "they are brittle"], "answer": 1, "why": "The electron sea holds layers together while they shift."}, {"q": "<span class=\"tag t7\">L7</span> An ionic solid conducts electricity when it is:", "options": ["solid", "dissolved in water", "cooled", "crushed"], "answer": 1, "why": "Ions must be free to move."}, {"q": "<span class=\"tag t7\">L7</span> Diamond does not conduct electricity because:", "options": ["it contains ions", "all its electrons are held in localized bonds", "it is a liquid", "it has delocalized electrons"], "answer": 1, "why": "No free electrons."}, {"q": "<span class=\"tag t7\">L7</span> The layers of graphite are held together by:", "options": ["covalent bonds", "ionic bonds", "London dispersion forces", "metallic bonds"], "answer": 2, "why": "Weak forces let layers slide."}, {"q": "<span class=\"tag t7\">L7</span> Which pair are allotropes of the same element?", "options": ["O₂ and O₃", "H₂O and H₂O₂", "CO and CO₂", "Na and Na⁺"], "answer": 0, "why": "Both are forms of oxygen."}, {"q": "<span class=\"tag t7\">L7</span> Bromine (Br₂) is a liquid at room temperature. Compared with Cl₂ (a gas), this is because Br₂ has:", "options": ["stronger London forces", "hydrogen bonds", "ionic bonds", "a polar bond"], "answer": 0, "why": "More electrons give stronger dispersion forces."}, {"q": "<span class=\"tag t7\">L7</span> Which list is in order of increasing strength?", "options": ["London, dipole-dipole, H-bonding", "H-bonding, London, dipole-dipole", "dipole-dipole, London, H-bonding", "London, H-bonding, dipole-dipole"], "answer": 0, "why": "London < dipole-dipole < hydrogen bonding."}, {"q": "<span class=\"tag t8\">L8</span> Which set of coefficients balances  Al + HCl → AlCl₃ + H₂ ?", "options": ["1, 3, 1, 3", "2, 6, 2, 3", "2, 3, 2, 3", "1, 6, 1, 3"], "answer": 1, "why": "2 Al + 6 HCl → 2 AlCl₃ + 3 H₂."}, {"q": "<span class=\"tag t8\">L8</span> Which set balances  Fe₂O₃ + CO → Fe + CO₂ ?", "options": ["1, 3, 2, 3", "1, 1, 2, 1", "2, 3, 4, 3", "1, 2, 2, 2"], "answer": 0, "why": "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂."}, {"q": "<span class=\"tag t8\">L8</span> Zn + 2 HCl → ZnCl₂ + H₂ is which type?", "options": ["synthesis", "decomposition", "single displacement", "double displacement"], "answer": 2, "why": "Zn displaces H from the acid."}, {"q": "<span class=\"tag t8\">L8</span> 2 H₂O₂ → 2 H₂O + O₂ is which type?", "options": ["synthesis", "decomposition", "single displacement", "combustion"], "answer": 1, "why": "One reactant breaks into simpler products."}, {"q": "<span class=\"tag t8\">L8</span> CH₄ + 2 O₂ → CO₂ + 2 H₂O is which type?", "options": ["combustion", "synthesis", "decomposition", "double displacement"], "answer": 0, "why": "A hydrocarbon burning in oxygen."}, {"q": "<span class=\"tag t8\">L8</span> What are the final products of CaCO₃ + 2 HNO₃?", "options": ["Ca(NO₃)₂ + H₂CO₃", "Ca(NO₃)₂ + H₂O + CO₂", "CaO + HNO₃", "Ca + CO₂ + H₂O"], "answer": 1, "why": "The unstable carbonic acid decomposes."}, {"q": "<span class=\"tag t8\">L8</span> Which metal will react with CuSO₄(aq) to displace copper?", "options": ["Ag", "Au", "Zn", "none of these"], "answer": 2, "why": "Zn is above Cu on the activity series."}, {"q": "<span class=\"tag t8\">L8</span> Li₂O + H₂O → 2 LiOH is a synthesis reaction that forms:", "options": ["an acid", "a base", "a salt", "a hydrocarbon"], "answer": 1, "why": "Metal oxide + water → base."}, {"q": "<span class=\"tag t8\">L8</span> What is formed when KNO₃ is heated?", "options": ["KNO₂ + O₂", "K₂O + NO₂ + O₂", "K + NO₂ + O₂", "no reaction"], "answer": 0, "why": "Group 1 nitrates → nitrite + O₂."}, {"q": "<span class=\"tag t8\">L8</span> Which compound is insoluble in water?", "options": ["NaCl", "KNO₃", "AgCl", "NH₄Cl"], "answer": 2, "why": "Silver chloride is a precipitate."}, {"q": "<span class=\"tag t8\">L8</span> In Na₂CO₃ + CaCl₂ → CaCO₃ + 2 NaCl, the spectator ions are:", "options": ["Ca²⁺ and CO₃²⁻", "Na⁺ and Cl⁻", "Ca²⁺ and Cl⁻", "Na⁺ and CO₃²⁻"], "answer": 1, "why": "CaCO₃ is the precipitate; Na⁺ and Cl⁻ stay dissolved."}, {"q": "<span class=\"tag t8\">L8</span> What is the net ionic equation for BaCl₂ + K₂SO₄?", "options": ["Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)", "K⁺(aq) + Cl⁻(aq) → KCl(s)", "BaCl₂ + K₂SO₄ → BaSO₄ + 2 KCl", "Ba + SO₄ → BaSO₄"], "answer": 0, "why": "Only the ions forming the solid remain."}, {"q": "<span class=\"tag t8\">L8</span> What are the final products of NH₄Cl + KOH?", "options": ["NH₃ + H₂O + KCl", "NH₄OH + KCl only", "KNH₂ + HCl", "N₂ + KCl"], "answer": 0, "why": "NH₄OH decomposes to NH₃ and H₂O."}, {"q": "<span class=\"tag t8\">L8</span> Bromine, Br₂, is written in an equation at room temperature as:", "options": ["Br₂(s)", "Br₂(l)", "Br₂(g)", "Br₂(aq)"], "answer": 1, "why": "Bromine is one of the two elements that are liquid at room temperature."}, {"q": "<span class=\"tag t8\">L8</span> What is formed when silver carbonate is heated?", "options": ["Ag₂O + CO₂", "Ag + CO₂ + O₂", "AgOH + CO₂", "no reaction"], "answer": 1, "why": "Silver and gold compounds decompose all the way to the metal."}];
+  initMCQuiz({ container: 'quiz', questions, scoreEl: 'scoreEl', checkBtn: 'checkBtn', resetBtn: 'resetBtn' });
+  const skills = [
+    ['L7','Decide the strongest IMF in a molecule (polar? H on N/O/F?)'],
+    ['L7','Rank substances by boiling point'],
+    ['L7','Explain cohesion, adhesion, surface tension, capillary action, viscosity'],
+    ['L7','Classify a solid into one of the four crystal types from its properties'],
+    ['L7','Compare diamond, graphite, graphene, fullerene, nanotubes'],
+    ['L8','Balance an equation with polyatomic ions and combustions'],
+    ['L8','Write word, skeleton and balanced equations with states'],
+    ['L8','Identify all six reaction types'],
+    ['L8','Use the activity series for single displacement'],
+    ['L8','Predict products of acid + carbonate, ammonium + hydroxide, acid + sulfide'],
+    ['L8','Predict thermal decomposition products'],
+    ['L8','Use solubility rules and write net ionic equations'],
+  ];
+  const checks = document.getElementById('checks');
+  skills.forEach((s, i) => {
+    const row = document.createElement('label');
+    row.style.cssText = 'display:block; padding:5px 0; cursor:pointer;';
+    row.innerHTML = '<input type="checkbox" style="margin-right:8px; accent-color:#1c6e5e;"> <span class="tag ' + (s[0] === 'L7' ? 't7' : 't8') + '">' + s[0] + '</span> ' + s[1];
+    checks.appendChild(row);
+  });
+</script>
+</body>
+</html>

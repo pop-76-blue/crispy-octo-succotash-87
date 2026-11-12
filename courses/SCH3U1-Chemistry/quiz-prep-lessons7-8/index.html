@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Prep: Lessons 7 &amp; 8 — SCH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .tile.done { opacity: 0.75; }
+  .donebtn { margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Study Hub</a>
+  <a href="../index.html">SCH3U — Chemistry</a>
+  <span class="crumb-current">Quiz Prep: Lessons 7 &amp; 8</span>
+</div>
+
+<div class="wrap">
+  <h1>Quiz Prep — Lessons 7 &amp; 8: 7-Day Plan</h1>
+  <p class="subtitle">IMF &amp; crystal structures + chemical reactions, built up gradually. Every day touches both lessons.</p>
+
+  <div class="callout">
+    <strong>How to use each day (about 30–45 minutes):</strong>
+    <ol style="margin:6px 0 0; padding-left:20px; line-height:1.8;">
+      <li><strong>Learn</strong> (10 min) — read the short notes and say the key ideas out loud.</li>
+      <li><strong>Warm-up recall</strong> (5 min) — answer questions from earlier days <em>before</em> peeking.</li>
+      <li><strong>Practice</strong> (15–20 min) — multiple-choice set, then the written questions on paper.</li>
+      <li>Write every miss in a list. Next day, redo those first.</li>
+    </ol>
+    The plan goes simple &rarr; complex, and earlier days keep coming back in the warm-ups so it sticks.
+  </div>
+
+  <h2>The 7 days</h2>
+  <div class="grid">
+    <a class="tile" href="day1.html" data-day="1">
+      <div class="tile-label">Day 1</div>
+      <div class="tile-title">Foundations: forces between particles & what an equation says</div>
+      <div class="tile-desc">London dispersion · reading, writing and balancing equations</div>
+    </a>
+    <a class="tile" href="day2.html" data-day="2">
+      <div class="tile-label">Day 2</div>
+      <div class="tile-title">Polar forces & the four basic reaction types</div>
+      <div class="tile-desc">dipole-dipole, hydrogen bonding · synthesis, decomposition, single & double displacement</div>
+    </a>
+    <a class="tile" href="day3.html" data-day="3">
+      <div class="tile-label">Day 3</div>
+      <div class="tile-title">Boiling points, water's properties & single displacement</div>
+      <div class="tile-desc">ranking bp, cohesion/adhesion/surface tension · activity series</div>
+    </a>
+    <a class="tile" href="day4.html" data-day="4">
+      <div class="tile-label">Day 4</div>
+      <div class="tile-title">Crystal types & combustion, acid-base, synthesis patterns</div>
+      <div class="tile-desc">four crystal types · combustion, oxide + water, acid-base</div>
+    </a>
+    <a class="tile" href="day5.html" data-day="5">
+      <div class="tile-label">Day 5</div>
+      <div class="tile-title">Carbon allotropes & double displacement → decomposition</div>
+      <div class="tile-desc">diamond/graphite/graphene/fullerene · acid + carbonate etc. · thermal decomposition</div>
+    </a>
+    <a class="tile" href="day6.html" data-day="6">
+      <div class="tile-label">Day 6</div>
+      <div class="tile-title">Net ionic equations & explaining properties</div>
+      <div class="tile-desc">solubility, spectator ions · 'explain why' reasoning</div>
+    </a>
+    <a class="tile" href="day7.html" data-day="7">
+      <div class="tile-label">Day 7</div>
+      <div class="tile-title">Full practice run & exam-day plan</div>
+      <div class="tile-desc">30 mixed questions · one-page summary · skills checklist</div>
+    </a>
+  </div>
+  <p style="font-size:13px; color:var(--ink-soft);" id="progressNote"></p>
+
+  <div class="callout">
+    Got extra time? Do the full <a href="../test-practice-a-lessons1-7.html">Test Practice A</a> (all lessons) after Day 7, and re-read
+    <a href="../unit-2-bonding-and-reactions/imf-and-crystal-structures.html">IMF &amp; Crystal Structures</a>,
+    <a href="../unit-2-bonding-and-reactions/reaction-types.html">Reaction Types</a> and
+    <a href="../unit-2-bonding-and-reactions/net-ionic-equations.html">Net Ionic Equations</a>.
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Quiz Prep (Lessons 7 &amp; 8)</div>
+
+<script>
+  // Remember which days you've finished (stored only in this browser).
+  const KEY = 'sch3u-prep78-done';
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { done = []; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function paint() {
+    document.querySelectorAll('.tile[data-day]').forEach(t => {
+      const d = parseInt(t.dataset.day, 10);
+      t.classList.toggle('completed', done.includes(d));
+      t.classList.toggle('done', done.includes(d));
+    });
+    document.getElementById('progressNote').textContent = done.length + ' of 7 days marked done. (Click a tile while holding Shift to mark/unmark it.)';
+  }
+  document.querySelectorAll('.tile[data-day]').forEach(t => {
+    t.addEventListener('click', e => {
+      if (e.shiftKey) {
+        e.preventDefault();
+        const d = parseInt(t.dataset.day, 10);
+        done = done.includes(d) ? done.filter(x => x !== d) : done.concat(d);
+        save(); paint();
+      }
+    });
+  });
+  paint();
+</script>
+</body>
+</html>

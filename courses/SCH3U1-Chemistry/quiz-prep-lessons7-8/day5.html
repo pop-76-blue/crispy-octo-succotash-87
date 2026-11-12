@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 5 — Quiz Prep (Lessons 7 &amp; 8) — SCH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:4px; vertical-align:middle; }
+  .t7 { background:#dbeafe; color:#1e40af; } .t8 { background:#fde7c8; color:#8a4b00; }
+  table.ref-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13.5px; }
+  table.ref-table th, table.ref-table td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+  table.ref-table th { background: var(--accent-tint); color: var(--accent-dark); }
+  .day-nav { display:flex; justify-content:space-between; gap:10px; margin:26px 0 6px; flex-wrap:wrap; }
+  .day-nav a { text-decoration:none; font-weight:600; padding:8px 14px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--accent-dark); }
+  .goals { margin:0; padding-left:20px; line-height:1.8; }
+  .practice-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .practice-item:last-child { border-bottom: none; }
+  .answer { display: none; margin-top: 6px; color: var(--accent-dark); font-weight: 600; }
+  .answer.shown { display: block; }
+  .mc-q { padding: 12px 14px; margin: 10px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+  .mc-q.right { border-color: #1c6e5e; background: #eaf6f1; }
+  .mc-q.wrong { border-color: #a03030; background: #fbeaea; }
+  .mc-prompt { margin-bottom: 8px; }
+  .mc-lesson { margin: 18px 0 8px; font-weight: 700; color: var(--accent-dark); }
+  .mc-hint { color: var(--ink-soft); font-size: 13px; }
+  .mc-opt { display: block; padding: 3px 0; cursor: pointer; font-size: 14.5px; }
+  .mc-opt input { margin-right: 6px; accent-color: var(--accent); }
+  .mc-why { font-size: 13px; color: var(--accent-dark); margin-top: 6px; font-weight: 600; }
+  .mc-q.wrong .mc-why { color: #a03030; }
+  .score-bar { position: sticky; bottom: 0; background: var(--surface); border-top: 2px solid var(--accent); padding: 14px 18px; margin: 30px -24px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .score-total { font-weight: 700; font-size: 16px; color: var(--accent-dark); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Study Hub</a>
+  <a href="../index.html">SCH3U — Chemistry</a>
+  <a href="index.html">Quiz Prep: Lessons 7 &amp; 8</a>
+  <span class="crumb-current">Day 5</span>
+</div>
+
+<div class="wrap">
+  <h1>Day 5 — Carbon allotropes & double displacement → decomposition</h1>
+  <p class="subtitle">Link structure to properties for carbon, then learn the special reactions where a product breaks down further.</p>
+
+  <div class="callout">
+    <strong>Today's goals</strong>
+    <ul class="goals">
+<li>Describe diamond, graphite, graphene, fullerene and nanotubes</li>
+<li>Explain why graphite conducts but diamond does not</li>
+<li>Write acid + carbonate / sulphite / sulfide and ammonium + hydroxide reactions</li>
+<li>Predict thermal decomposition products of metal compounds</li>
+    </ul>
+    <span class="tag t7">L7</span> = Lesson 7 (IMF &amp; crystal structures) &nbsp; <span class="tag t8">L8</span> = Lesson 8 (chemical reactions)
+  </div>
+
+  <h2>Learn</h2>
+  <h3><span class="tag t7">L7</span> Allotropes of carbon</h3>
+  <p><strong>Allotropes</strong> are different structural forms of the same element.</p>
+  <table class="ref-table">
+    <tr><th>Allotrope</th><th>Structure</th><th>Key properties</th></tr>
+    <tr><td>Diamond</td><td>Tetrahedrally bonded C, covalent network</td><td>Very hard, nonconductor (no free e⁻), very high mp, transparent</td></tr>
+    <tr><td>Graphite</td><td>Layers of hexagons (trigonal planar C); weak London forces between layers</td><td>Soft, slippery, conducts (delocalized e⁻), very high mp — pencil &ldquo;lead&rdquo;</td></tr>
+    <tr><td>Graphene</td><td>A single sheet of graphite</td><td>Extremely strong, very conductive, one atom thick</td></tr>
+    <tr><td>Fullerene (e.g. C₆₀ buckyball)</td><td>Hollow sphere/ellipsoid of hexagons and pentagons</td><td>Very stable, conducts</td></tr>
+    <tr><td>Nanotube</td><td>Rolled cylinder of graphene</td><td>High tensile strength, conducts</td></tr>
+  </table>
+
+  <h3><span class="tag t8">L8</span> Double displacement that decomposes</h3>
+  <div class="callout">
+    Sometimes a double displacement makes an <strong>unstable</strong> product that breaks down at once. Trick:
+    balance it as a double displacement, then copy the coefficient onto both decomposition products.
+  </div>
+  <table class="ref-table">
+    <tr><th>Reactants</th><th>Unstable intermediate</th><th>Final products</th></tr>
+    <tr><td>acid + carbonate</td><td>H₂CO₃</td><td>CO₂(g) + H₂O + salt</td></tr>
+    <tr><td>acid + sulphite</td><td>H₂SO₃</td><td>SO₂(g) + H₂O + salt</td></tr>
+    <tr><td>ammonium salt + hydroxide</td><td>NH₄OH</td><td>NH₃(g) + H₂O + salt</td></tr>
+    <tr><td>acid + aqueous sulfide</td><td>—</td><td>H₂S(g) + salt</td></tr>
+  </table>
+  <p>Example: 2 HCl(aq) + Na₂CO₃(aq) &rarr; 2 NaCl(aq) + H₂O(l) + CO₂(g). (Vinegar + baking soda is the same pattern.)</p>
+
+  <h3><span class="tag t8">L8</span> Thermal decomposition of metal compounds</h3>
+  <table class="ref-table">
+    <tr><th>Metal</th><th>Nitrate</th><th>Carbonate</th><th>Hydroxide</th></tr>
+    <tr><td>K, Na</td><td>&rarr; nitrite + O₂</td><td colspan="2" style="text-align:center;">no decomposition</td></tr>
+    <tr><td>Ca, Mg, Al, Zn, Fe, Pb, Cu</td><td>&rarr; oxide + NO₂ + O₂</td><td>&rarr; oxide + CO₂</td><td>&rarr; oxide + H₂O</td></tr>
+    <tr><td>Ag, Au</td><td>&rarr; metal + NO₂ + O₂</td><td>&rarr; metal + CO₂ + O₂</td><td>do not exist</td></tr>
+  </table>
+
+  <h2>Warm-up recall (from earlier days)</h2>
+  <p>Answer each from memory <em>before</em> revealing. Getting it wrong here is useful — that is the point.</p>
+  <div class="panel"><div class="practice-item"><span>1. Name the four crystal types and one property of each.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">Ionic: conducts only molten/dissolved. Molecular: low mp, nonconductor. Metallic: conducts as a solid, malleable. Covalent network: very hard, very high mp.</div></div>
+<div class="practice-item"><span>2. What is the product of a non-metal oxide + water?</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">An acid (e.g. CO₂ + H₂O → H₂CO₃).</div></div>
+<div class="practice-item"><span>3. What are the products of complete combustion of a hydrocarbon?</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">Carbon dioxide and water.</div></div></div>
+  <h2>Practice questions</h2>
+  <p>Answer all of them, then press <strong>Check My Answers</strong>. Read the explanation for every miss — then redo those questions tomorrow.</p>
+  <div id="quiz"></div>
+
+  <h2>Written practice</h2>
+  <p>Work these out on paper first, then reveal to check.</p>
+  <div class="panel"><div class="practice-item"><span>1. Write the balanced equation for HCl reacting with (NH₄)₂SO₃ (acid + sulphite), including the final decomposition.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">2 HCl(aq) + (NH₄)₂SO₃(aq) → 2 NH₄Cl(aq) + H₂O(l) + SO₂(g)</div></div>
+<div class="practice-item"><span>2. Write the thermal decomposition of Ca(OH)₂.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">Ca(OH)₂(s) → CaO(s) + H₂O(g)</div></div>
+<div class="practice-item"><span>3. Write the thermal decomposition of AgNO₃.</span> <button class="op-btn reveal-btn" type="button" style="margin-left:10px;">Reveal</button><div class="answer">2 AgNO₃(s) → 2 Ag(s) + 2 NO₂(g) + O₂(g)</div></div></div>
+
+  <div class="day-nav"><a href="day4.html">&larr; Day 4</a><a href="day6.html">Day 6 &rarr;</a></div>
+
+  <div class="score-bar">
+    <div>
+      <button class="op-btn" id="checkBtn" type="button" style="background:var(--accent); color:#fff; border-color:var(--accent-dark);">Check My Answers</button>
+      <button class="op-btn" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="score-total" id="scoreEl"></div>
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Quiz Prep (Lessons 7 &amp; 8) · Day 5 of 7</div>
+
+<script src="../../../shared/mc-quiz.js"></script>
+<script>
+  document.querySelectorAll('.reveal-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ans = btn.parentElement.querySelector('.answer');
+      ans.classList.toggle('shown');
+      btn.textContent = ans.classList.contains('shown') ? 'Hide' : 'Reveal';
+    });
+  });
+  const questions = [{"q": "<span class=\"tag t7\">L7</span> Why does graphite conduct electricity while diamond does not?", "options": ["graphite is ionic", "graphite has delocalized electrons within its layers", "diamond is a metal", "graphite has no covalent bonds"], "answer": 1, "why": "Diamond's electrons are all localized in bonds."}, {"q": "<span class=\"tag t7\">L7</span> Which carbon allotrope is a single, one-atom-thick sheet?", "options": ["diamond", "graphene", "fullerene", "nanotube"], "answer": 1, "why": "Graphene is one layer of graphite."}, {"q": "<span class=\"tag t7\">L7</span> Which carbon allotrope is a hollow sphere of hexagons and pentagons?", "options": ["graphite", "graphene", "fullerene", "diamond"], "answer": 2, "why": "The C₆₀ buckyball is the best-known example."}, {"q": "<span class=\"tag t7\">L7</span> What holds the layers of graphite together?", "options": ["covalent bonds", "ionic bonds", "London dispersion forces", "hydrogen bonds"], "answer": 2, "why": "Weak forces between layers let them slide."}, {"q": "<span class=\"tag t8\">L8</span> What are the final products of HCl + Na₂CO₃?", "options": ["NaCl + H₂CO₃", "NaCl + H₂O + CO₂", "NaOH + CO₂", "NaCl + H₂"], "answer": 1, "why": "H₂CO₃ is unstable and breaks into H₂O and CO₂."}, {"q": "<span class=\"tag t8\">L8</span> What are the final products of NH₄Cl + NaOH?", "options": ["NH₃ + H₂O + NaCl", "NH₄OH + NaCl only", "N₂ + H₂ + NaCl", "NaNH₂ + HCl"], "answer": 0, "why": "NH₄OH decomposes to NH₃ and H₂O."}, {"q": "<span class=\"tag t8\">L8</span> What is formed when NaNO₃ is heated strongly?", "options": ["Na₂O + NO₂ + O₂", "NaNO₂ + O₂", "Na + NO₂ + O₂", "no reaction"], "answer": 1, "why": "Group 1 nitrates give a nitrite and oxygen."}, {"q": "<span class=\"tag t8\">L8</span> What is formed when MgCO₃ is heated?", "options": ["Mg + CO₂ + O₂", "MgO + CO₂", "MgCO₂ + O₂", "no reaction"], "answer": 1, "why": "Most metal carbonates give an oxide and CO₂."}, {"q": "<span class=\"tag t8\">L8</span> K₂S(aq) + 2 HCl(aq) → ?", "options": ["2 KCl + H₂S(g)", "KCl + H₂S₂", "2 KCl + S + H₂", "no reaction"], "answer": 0, "why": "Acid + sulfide releases hydrogen sulfide gas."}];
+  initMCQuiz({ container: 'quiz', questions, scoreEl: 'scoreEl', checkBtn: 'checkBtn', resetBtn: 'resetBtn' });
+</script>
+</body>
+</html>
