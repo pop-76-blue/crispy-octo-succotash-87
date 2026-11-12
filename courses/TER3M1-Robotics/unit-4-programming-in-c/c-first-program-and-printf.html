@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your First C Program &amp; printf()</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  table.compare td.code { font-family:var(--mono); white-space:nowrap; }
+  pre.src { background:#1e2430; color:#f1f1ee; font-family:var(--mono); font-size:13.5px; padding:12px 16px; border-radius:var(--radius); overflow-x:auto; line-height:1.5; margin:10px 0; }
+  .center { text-align:center; }
+  ol.steps { font-family:var(--sans); font-size:14.5px; padding-left:22px; } ol.steps li { margin:6px 0; }
+  ol.steps code, p code, td code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  textarea.editor { width:100%; min-height:190px; font-family:var(--mono); font-size:14px; line-height:1.5; padding:10px 12px; border:1px solid var(--line); border-radius:var(--radius); resize:vertical; tab-size:4; }
+  .opts-row { display:flex; justify-content:center; gap:18px; flex-wrap:wrap; font-family:var(--sans); font-size:13.5px; margin:10px 0; align-items:center; }
+  .opts-row select { font-family:var(--sans); font-size:13.5px; padding:4px 8px; border:1px solid var(--line); border-radius:5px; }
+  .chip { font-family:var(--mono); font-size:12.5px; padding:5px 10px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .chips { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .term { background:#1e2430; color:#d8f3dc; font-family:var(--mono); font-size:14px; padding:12px 14px; border-radius:var(--radius); min-height:46px; overflow-x:auto; line-height:1.45; white-space:pre; }
+  .term .dot { color:#6c7686; } .term .tab { color:#e0b84a; } .term .nl { color:#e0b84a; } .term .ruler { color:#6c7686; }
+  .warn-box { font-family:var(--sans); font-size:13.5px; color:#8a5a00; background:#fff4d6; border-radius:var(--radius); padding:8px 12px; margin:8px 0; }
+  .err-box { font-family:var(--sans); font-size:13.5px; color:#b3261e; background:#fbe6e6; border-radius:var(--radius); padding:8px 12px; margin:8px 0; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">First C Program &amp; printf()</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Your First C Program &amp; printf()</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; The main() function, compiling and running, output with printf() and format sequences</p>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">The template every program uses</h2>
+<pre class="src">#include &lt;stdio.h&gt;
+int main() {
+    printf("Hello how are you?\n");
+    return 0;
+}</pre>
+      <table class="compare">
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td class="code">#include &lt;stdio.h&gt;</td><td>Brings in the standard input/output library, which <code>printf()</code> (and later <code>scanf()</code>) needs.</td></tr>
+        <tr><td class="code">int main() { }</td><td>Every C program starts running at <code>main()</code>. For now all your code goes inside its braces, indented one tab.</td></tr>
+        <tr><td class="code">printf("...")</td><td>Prints text. Anything you want printed as text goes in quotes.</td></tr>
+        <tr><td class="code">\n</td><td>Moves to a new line after the text. Without it, the Linux prompt appears right after your output.</td></tr>
+        <tr><td class="code">return 0;</td><td>Tells the operating system the program ended normally. A different value signals an abnormal end, which can be examined to find the problem.</td></tr>
+      </table>
+      <h2 style="border:none;padding:0;margin:16px 0 8px;">From source code to a running program</h2>
+      <ol class="steps">
+        <li>Type the source code in the text editor and save it with the extension <code>.c</code> (for example <code>hello.c</code>). Source code is what you write.</li>
+        <li>Open the Terminal in the folder that contains the file and <strong>compile</strong> it: <code>gcc hello.c</code>. Compiling translates the source into binary, the only thing a computer can run.</li>
+        <li>If there are no errors, a new binary file called <code>a.out</code> appears in the same folder.</li>
+        <li>Run it with <code>./a.out</code>.</li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Format codes</h2>
+      <p>C is a typed language: text, whole numbers and decimal numbers are different kinds of information, so <code>printf()</code> needs a code to say how to print each value. Each code starts with <code>%</code> and is replaced by the next value in the list after the quoted text.</p>
+      <table class="compare">
+        <tr><th>Code</th><th>Prints</th><th>Example</th><th>Output</th></tr>
+        <tr><td class="code">%d &nbsp;%i</td><td>a whole number in decimal</td><td class="code">printf("%d", 23);</td><td class="code">23</td></tr>
+        <tr><td class="code">%x</td><td>a whole number in hexadecimal</td><td class="code">printf("%x", 65);</td><td class="code">41</td></tr>
+        <tr><td class="code">%o</td><td>a whole number in octal</td><td class="code">printf("%o", 65);</td><td class="code">101</td></tr>
+        <tr><td class="code">%u</td><td>an unsigned whole number (0 up to 2<sup>32</sup> &minus; 1)</td><td class="code">printf("%u", 0xC0A80782);</td><td class="code">3232237442</td></tr>
+        <tr><td class="code">%f</td><td>a decimal number</td><td class="code">printf("%0.2f", 34.768);</td><td class="code">34.77</td></tr>
+        <tr><td class="code">%lf</td><td>a 64-bit decimal number (double)</td><td class="code">printf("%18.2lf", 3.1);</td><td class="code">(right-aligned in 18 spaces)</td></tr>
+        <tr><td class="code">%c</td><td>one character, from its ASCII code</td><td class="code">printf("%c", 66);</td><td class="code">B</td></tr>
+        <tr><td class="code">%s</td><td>a string of text</td><td class="code">printf("%s", "Hello");</td><td class="code">Hello</td></tr>
+        <tr><td class="code">\n &nbsp;\t</td><td>new line; jump to the next tab stop</td><td class="code">printf("%s\t%d", "Count:", 23);</td><td class="code">Count: &nbsp;23</td></tr>
+      </table>
+      <p>Between the <code>%</code> and the letter you can put a <strong>field width</strong> and a number of <strong>decimals</strong>: <code>%18.2f</code> means &ldquo;a decimal number, right-aligned in a field 18 characters wide, with 2 decimals&rdquo;. A minus sign (<code>%-8d</code>) left-aligns instead.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">printf() explorer</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">Type printf statements (and, if you like, variable declarations and assignments). Each statement ends with a semicolon. The output appears exactly as a real program would print it.</p>
+      <textarea id="editor" class="editor" spellcheck="false" autocomplete="off"></textarea>
+      <div class="opts-row">
+        <label>Tab stops every <select id="tabSel"><option value="8">8 columns (Linux terminal)</option><option value="4">4 columns</option></select></label>
+        <label><input type="checkbox" id="showChars"> show spaces, tabs and line ends</label>
+      </div>
+      <div class="chips" id="presetRow"></div>
+      <div id="msgBox"></div>
+      <div class="term" id="termOut"></div>
+      <div id="specTable"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Change the number of decimals in <code>%0.2f</code> and the field width in <code>%18.2f</code> and predict the output before you look. Then turn on &ldquo;show spaces, tabs and line ends&rdquo; to count the columns &mdash; that's the skill you need to line up numbers in a receipt. Also try giving <code>%d</code> a decimal number, and <code>%f</code> a whole number, and read the warning.
+      <br><br><strong>Heads-up on the slides:</strong> the example for <code>printf("%18.2f", 3.1)</code> shows the output as 3.1, but with 2 decimals a real program prints <code>3.10</code> &mdash; try it above.
+    </div>
+  </div>
+
+  <script>
+/* ---- A small C-like printf + straight-line program interpreter (for teaching; output matches gcc/glibc) ---- */
+function exactFixed(x, p) { // |x| formatted with p decimals using the exact binary value, ties to even (like glibc)
+  const neg = x < 0 || Object.is(x, -0);
+  const dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, Math.abs(x));
+  const hi = dv.getUint32(0), lo = dv.getUint32(4), eb = (hi >>> 20) & 0x7ff;
+  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo), e;
+  if (eb === 0) e = -1074; else { mant |= (1n << 52n); e = eb - 1075; }
+  const scale = 10n ** BigInt(p); let N;
+  if (e >= 0) N = (mant << BigInt(e)) * scale;
+  else {
+    const num = mant * scale, den = 1n << BigInt(-e); let q = num / den; const r2 = (num % den) * 2n;
+    if (r2 > den || (r2 === den && (q & 1n) === 1n)) q += 1n; N = q;
+  }
+  let s = N.toString();
+  if (p > 0) { while (s.length <= p) s = '0' + s; s = s.slice(0, s.length - p) + '.' + s.slice(s.length - p); }
+  return (neg ? '-' : '') + s;
+}
+function parseCString(src, i) { // src[i] is the opening quote; returns {value, next}
+  let out = ''; i++;
+  while (i < src.length && src[i] !== '"') {
+    if (src[i] === '\\') {
+      const c = src[i + 1]; i += 2;
+      const map = { n: '\n', t: '\t', r: '\r', '\\': '\\', '"': '"', "'": "'", '0': '\0', a: '\x07', b: '\b' };
+      if (c in map) out += map[c]; else throw new Error('Unknown escape sequence \\' + c);
+    } else out += src[i++];
+  }
+  if (src[i] !== '"') throw new Error('A string is missing its closing quotation mark.');
+  return { value: out, next: i + 1 };
+}
+function padField(sign, digits, spec, allowZero) {
+  let body = sign + digits;
+  if (spec.width && body.length < spec.width) {
+    const fill = spec.width - body.length;
+    if (spec.flags.includes('-')) body += ' '.repeat(fill);
+    else if (spec.flags.includes('0') && allowZero) body = sign + '0'.repeat(fill) + digits;
+    else body = ' '.repeat(fill) + body;
+  }
+  return body;
+}
+function formatOne(spec, arg, warn) {
+  const conv = spec.conv, f = spec.flags;
+  const signFor = neg => neg ? '-' : (f.includes('+') ? '+' : (f.includes(' ') ? ' ' : ''));
+  if (conv === 'c') {
+    if (arg.kind !== 'int') { warn('%c expects a character or integer code.'); return '?'; }
+    const ch = String.fromCharCode(arg.v & 255); return padField('', ch, spec, false);
+  }
+  if (conv === 's') {
+    if (arg.kind !== 'str') { warn('%s expects a string in quotes; using it with a number would crash a real program.'); return '?'; }
+    let s = arg.v; if (spec.prec !== null) s = s.slice(0, spec.prec); return padField('', s, spec, false);
+  }
+  if (conv === 'f' || conv === 'F') {
+    if (arg.kind === 'str') { warn('%f expects a number.'); return '?'; }
+    if (arg.kind === 'int') { warn('%f expects a decimal (floating point) value but got an integer; a real program prints unpredictable output. Write the value with a decimal point.'); return '?'; }
+    const v = arg.v;
+    if (!isFinite(v)) return padField(signFor(v < 0), isNaN(v) ? 'nan' : 'inf', spec, false);
+    const p = spec.prec === null ? 6 : spec.prec; let d = exactFixed(v, p); let neg = false;
+    if (d[0] === '-') { neg = true; d = d.slice(1); }
+    if (f.includes('#') && p === 0) d += '.';
+    return padField(signFor(neg), d, spec, true);
+  }
+  if ('diuxXo'.includes(conv)) {
+    if (arg.kind === 'str') { warn('%' + conv + ' expects an integer.'); return '?'; }
+    if (arg.kind === 'dbl') { warn('%' + conv + ' expects an integer but got a decimal number; a real program prints unpredictable output.'); return '?'; }
+    const longMode = spec.len === 'l' || spec.len === 'll';
+    let v = arg.v, digits, sign = '', prefix = '';
+    if (conv === 'd' || conv === 'i') {
+      v = longMode ? v : (v | 0); sign = signFor(v < 0); digits = Math.abs(v).toString();
+    } else {
+      let u = longMode ? BigInt.asUintN(64, BigInt(v)) : BigInt(v >>> 0);
+      if (conv === 'u') digits = u.toString();
+      else if (conv === 'o') { digits = u.toString(8); if (f.includes('#') && digits[0] !== '0') digits = '0' + digits; }
+      else { digits = u.toString(16); if (conv === 'X') digits = digits.toUpperCase(); if (f.includes('#') && u !== 0n) prefix = conv === 'X' ? '0X' : '0x'; }
+    }
+    if (spec.prec !== null) { if (spec.prec === 0 && digits === '0') digits = ''; while (digits.length < spec.prec) digits = '0' + digits; }
+    const zeroOK = spec.prec === null;
+    return padField(sign + prefix, digits, spec, zeroOK);
+  }
+  warn('The format code %' + conv + ' is not covered here.'); return '?';
+}
+function cPrintf(fmt, args, warn) {
+  let out = '', ai = 0, i = 0;
+  while (i < fmt.length) {
+    const c = fmt[i];
+    if (c !== '%') { out += c; i++; continue; }
+    const m = /^%([-+ #0]*)(\d*)(?:\.(\d*))?(hh|h|ll|l|L|z)?([a-zA-Z%])/.exec(fmt.slice(i));
+    if (!m) { warn('A % in the format is not followed by a valid code.'); out += '%'; i++; continue; }
+    i += m[0].length;
+    if (m[5] === '%') { out += '%'; continue; }
+    const spec = { flags: m[1] || '', width: m[2] ? Number(m[2]) : 0, prec: m[3] === undefined ? null : (m[3] === '' ? 0 : Number(m[3])), len: m[4] || '', conv: m[5] };
+    if (ai >= args.length) { warn('The format has more codes than values; a real program would print unpredictable output for %' + spec.conv + '.'); out += '?'; continue; }
+    out += formatOne(spec, args[ai++], warn);
+  }
+  if (ai < args.length) warn('There are more values than % codes; the extra values are ignored.');
+  return out;
+}
+/* ---- typed expressions and statements ---- */
+const TYPES = { char: 'i', short: 'i', int: 'i', long: 'i', float: 'd', double: 'd' };
+function wrapTo(type, unsigned, v) {
+  if (TYPES[type] === 'd') return type === 'float' ? Math.fround(v) : v;
+  v = Math.trunc(v);
+  const bits = { char: 8, short: 16, int: 32, long: 64 }[type];
+  if (bits === 64) return unsigned ? Number(BigInt.asUintN(64, BigInt(v))) : Number(BigInt.asIntN(64, BigInt(v)));
+  return unsigned ? Number(BigInt.asUintN(bits, BigInt(v))) : Number(BigInt.asIntN(bits, BigInt(v)));
+}
+function evalExpr(src, vars) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m;
+    if ((m = /^0[xX][0-9a-fA-F]+/.exec(src.slice(i)))) { toks.push({ k: 'n', v: parseInt(m[0], 16), t: 'i' }); i += m[0].length; continue; }
+    if ((m = /^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(src.slice(i)))) { const isF = /[.eE]/.test(m[0]); toks.push({ k: 'n', v: Number(m[0]), t: isF ? 'd' : 'i' }); i += m[0].length; continue; }
+    if (c === "'") { const e = /^'(\\.|[^\\'])'/.exec(src.slice(i)); if (!e) throw new Error('A character in single quotes should look like \'A\'.'); const ch = e[1]; const map = { '\\n': 10, '\\t': 9, '\\0': 0, "\\'": 39, '\\\\': 92 }; toks.push({ k: 'n', v: ch in map ? map[ch] : ch.charCodeAt(0), t: 'i' }); i += e[0].length; continue; }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(i)))) {
+      const nm = m[0];
+      if (!(nm in vars)) throw new Error('The variable "' + nm + '" has not been declared.');
+      if (vars[nm].uninit) throw new Error('The variable "' + nm + '" is used before it is given a value.');
+      toks.push({ k: 'n', v: vars[nm].value, t: TYPES[vars[nm].type] }); i += nm.length; continue;
+    }
+    if ('+-*/%()'.includes(c)) { toks.push({ k: c }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '" in an expression.');
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  function prim() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early.');
+    if (t.k === 'n') { p++; return { v: t.v, t: t.t }; }
+    if (t.k === '(') { p++; const r = add(); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return r; }
+    throw new Error('An operand was expected here.');
+  }
+  function unary() { const t = peek(); if (t && (t.k === '-' || t.k === '+')) { p++; const r = unary(); return { v: t.k === '-' ? -r.v : r.v, t: r.t }; } return prim(); }
+  function mul() {
+    let l = unary();
+    while (peek() && '*/%'.includes(peek().k)) {
+      const op = toks[p++].k, r = unary(), isD = l.t === 'd' || r.t === 'd';
+      if (op === '*') l = { v: l.v * r.v, t: isD ? 'd' : 'i' };
+      else if (op === '/') { if (!isD && r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = isD ? { v: l.v / r.v, t: 'd' } : { v: Math.trunc(l.v / r.v), t: 'i' }; }
+      else { if (isD) throw new Error('The % (remainder) operator needs integers.'); if (r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = { v: l.v % r.v, t: 'i' }; }
+    }
+    return l;
+  }
+  function add() {
+    let l = mul();
+    while (peek() && (peek().k === '+' || peek().k === '-')) { const op = toks[p++].k, r = mul(), isD = l.t === 'd' || r.t === 'd'; l = { v: op === '+' ? l.v + r.v : l.v - r.v, t: isD ? 'd' : 'i' }; }
+    return l;
+  }
+  if (!toks.length) throw new Error('An expression is missing.');
+  const res = add();
+  if (p < toks.length) throw new Error('Unexpected "' + (toks[p].k === 'n' ? toks[p].v : toks[p].k) + '" in an expression.');
+  return res;
+}
+function splitTop(s, sepChar) { // split on a character at top level (outside quotes and brackets)
+  const parts = []; let depth = 0, cur = '', q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { cur += c; if (c === '\\') { cur += s[++i] || ''; } else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; cur += c; continue; }
+    if (c === '(') depth++; if (c === ')') depth--;
+    if (c === sepChar && depth === 0) { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur); return parts;
+}
+function evalArg(src, vars) {
+  const s = src.trim();
+  if (s[0] === '"') {
+    let value = '', i = 0;
+    while (i < s.length) {
+      if (s[i] === '"') { const r = parseCString(s, i); value += r.value; i = r.next; while (/\s/.test(s[i] || '')) i++; } else throw new Error('Unexpected text after a string: ' + s.slice(i));
+    }
+    return { kind: 'str', v: value };
+  }
+  const r = evalExpr(s, vars);
+  return r.t === 'd' ? { kind: 'dbl', v: r.v } : { kind: 'int', v: r.v };
+}
+function runProgram(src) {
+  const vars = {}, warnings = [], errors = [], calls = []; let out = '';
+  // strip comments and boilerplate lines
+  let text = src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  text = text.split('\n').filter(l => !/^\s*#include/.test(l) && !/^\s*(int|void)\s+main\s*\(/.test(l)).join('\n');
+  text = text.replace(/^\s*[{}]\s*$/gm, '');
+  const defs = {};
+  text = text.split('\n').filter(l => { const dm = /^\s*#define\s+([A-Za-z_]\w*)\s+(.+?)\s*$/.exec(l); if (dm) { defs[dm[1]] = dm[2]; return false; } return true; }).join('\n');
+  const stmts = splitTop(text.replace(/\n/g, ' '), ';').map(s => s.trim()).filter(Boolean);
+  for (let st of stmts) {
+    try {
+      let m;
+      if (/^return\b/.test(st)) continue;
+      const cm = /^([A-Za-z_]\w*)\s*[-+*\/]?=(?!=)/.exec(st);
+      if (cm && cm[1] in defs) throw new Error(cm[1] + ' is a symbolic constant, so its value cannot be changed while the program runs.');
+      st = substituteDefines(st, defs);
+      if ((m = /^printf\s*\(([\s\S]*)\)$/.exec(st))) {
+        const parts = splitTop(m[1], ',');
+        const fmt = evalArg(parts[0], vars);
+        if (fmt.kind !== 'str') throw new Error('printf needs the format in quotes as its first value.');
+        const args = parts.slice(1).map(a => evalArg(a, vars));
+        calls.push(fmt.v);
+        out += cPrintf(fmt.v, args, w => warnings.push(w));
+      } else if ((m = /^(unsigned\s+)?(char|short|int|long|float|double)\s+([\s\S]+)$/.exec(st))) {
+        const unsigned = !!m[1], type = m[2];
+        for (const d of splitTop(m[3], ',')) {
+          const dm = /^\s*([A-Za-z_]\w*)\s*(?:=\s*([\s\S]+))?$/.exec(d);
+          if (!dm) throw new Error('Could not read the declaration "' + d.trim() + '".');
+          if (dm[1] in vars) throw new Error('The variable "' + dm[1] + '" is declared twice.');
+          if (dm[2] === undefined) vars[dm[1]] = { type, unsigned, value: 0, uninit: true };
+          else { const r = evalExpr(dm[2], vars); vars[dm[1]] = { type, unsigned, value: wrapTo(type, unsigned, r.v) }; }
+        }
+      } else if ((m = /^([A-Za-z_]\w*)\s*(\+|-|\*|\/)?=\s*([\s\S]+)$/.exec(st))) {
+        const v = vars[m[1]]; if (!v) throw new Error('The variable "' + m[1] + '" has not been declared.');
+        let rhs = m[3]; if (m[2]) { if (v.uninit) throw new Error('The variable "' + m[1] + '" is used before it is given a value.'); rhs = m[1] + ' ' + m[2] + ' (' + rhs + ')'; }
+        const r = evalExpr(rhs, vars); v.value = wrapTo(v.type, v.unsigned, r.v); v.uninit = false;
+      } else throw new Error('This explorer does not understand: ' + st);
+    } catch (e) { errors.push(e.message); break; }
+  }
+  return { out, warnings, errors, vars, calls };
+}
+
+function substituteDefines(text, defs) {
+  const names = Object.keys(defs); if (!names.length) return text;
+  let out = '', i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '"' || c === "'") { let j = i + 1; while (j < text.length && text[j] !== c) { if (text[j] === '\\') j++; j++; } out += text.slice(i, j + 1); i = j + 1; continue; }
+    const m = /^[A-Za-z_]\w*/.exec(text.slice(i));
+    if (m) { out += (m[0] in defs) ? '(' + defs[m[0]] + ')' : m[0]; i += m[0].length; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+function scanNumber(line, kind) { // models scanf("%d") / scanf("%f") on one line of typed input
+  if (kind === 'float') { const hx = /^\s*([+-]?)0[xX]([0-9a-fA-F]+)/.exec(line); if (hx) return { ok: true, value: (hx[1] === '-' ? -1 : 1) * parseInt(hx[2], 16), rest: line.slice(hx[0].length) }; }
+  const m = (kind === 'int' ? /^\s*([+-]?\d+)/ : /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/).exec(line);
+  if (!m) return { ok: false, value: null, rest: line };
+  return { ok: true, value: Number(m[1]), rest: line.slice(m[0].length) };
+}
+function expandTabs(line, width) { let o = ''; for (const ch of line) { if (ch === '\t') { const n = width - (o.length % width); o += ' '.repeat(n); } else o += ch; } return o; }
+
+    const $ = id => document.getElementById(id);
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const presets = [
+      ['%d', 'printf("%d", 23);'],
+      ['%x', 'printf("%x", 65);'],
+      ['%o', 'printf("%o", 65);'],
+      ['%u', 'printf("%u", 0xC0A80782);'],
+      ['%0.2f', 'printf("%0.2f", 34.768);'],
+      ['%18.2f', 'printf("%18.2f", 3.1);'],
+      ['%c', 'printf("%c", 66);'],
+      ['%s', 'printf("%s", "Hello");'],
+      ['\\n and \\t', 'printf("%s\\t%d\\n", "Count:", 23);\nprintf("%s\\t%d\\n", "Total:", 4 * 25);'],
+      ['variables', 'int count;\ndouble temperature;\ncount = 12;\nprintf("%d\\n", count);\ncount = count + 1;\nprintf("%d\\n", count);\ntemperature = -32.5 * 2 - 5;\nprintf("%4.2f\\n", temperature);']
+    ];
+    presets.forEach(p => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p[0]; b.addEventListener('click', () => { $('editor').value = p[1]; run(); }); $('presetRow').appendChild(b); });
+
+    function describeSpec(m) {
+      const flags = m[1] || '', w = m[2], pr = m[3], conv = m[5];
+      const kinds = { d: 'a whole number (decimal)', i: 'a whole number (decimal)', u: 'an unsigned whole number', x: 'a whole number in hexadecimal', X: 'a whole number in hexadecimal (capitals)', o: 'a whole number in octal', f: 'a decimal number', c: 'a single character', s: 'a string' };
+      let t = kinds[conv] || 'a value';
+      if (conv === 'f' && m[4] === 'l') t = 'a 64-bit decimal number';
+      const bits = [];
+      if (w) bits.push(`in a field ${w} characters wide, ${flags.includes('-') ? 'left' : 'right'}-aligned`);
+      if (pr !== undefined && 'fF'.includes(conv)) bits.push(`with ${pr === '' ? 0 : pr} decimal${pr === '1' ? '' : 's'}`);
+      if (flags.includes('0') && w && !flags.includes('-')) bits.push('padded with zeros');
+      if (flags.includes('+')) bits.push('always showing a sign');
+      return t + (bits.length ? ', ' + bits.join(', ') : '');
+    }
+    function render(out) {
+      const tab = Number($('tabSel').value), show = $('showChars').checked, lines = out.split('\n');
+      let html = '';
+      if (show) {
+        const width = Math.max(10, ...lines.map(l => expandTabs(l, tab).length)) ;
+        let ruler = ''; for (let i = 1; i <= width; i++) ruler += (i % 10 === 0 ? String(i / 10 % 10) : (i % 5 === 0 ? '+' : '.'));
+        html += `<span class="ruler">${ruler}  (columns; each 10th shows the tens digit)</span>\n`;
+      }
+      lines.forEach((ln, idx) => {
+        const last = idx === lines.length - 1;
+        if (!show) { html += esc(expandTabs(ln, tab)) + (last ? '' : '\n'); return; }
+        let o = '', col = 0;
+        for (const ch of ln) {
+          if (ch === '\t') { const n = tab - (col % tab); o += '<span class="tab">\u2192</span>' + '<span class="dot">' + '\u00b7'.repeat(n - 1) + '</span>'; col += n; }
+          else if (ch === ' ') { o += '<span class="dot">\u00b7</span>'; col++; }
+          else { o += esc(ch); col++; }
+        }
+        html += o + (last ? '' : '<span class="nl">\u23ce</span>\n');
+      });
+      $('termOut').innerHTML = html;
+    }
+    function run() {
+      const r = runProgram($('editor').value);
+      render(r.out);
+      let m = '';
+      r.errors.forEach(e => m += `<div class="err-box">${esc(e)}</div>`);
+      [...new Set(r.warnings)].forEach(w => m += `<div class="warn-box">\u26a0 ${esc(w)}</div>`);
+      $('msgBox').innerHTML = m;
+      const specs = []; const seen = {};
+      r.calls.forEach(f => { const re = /%([-+ #0]*)(\d*)(?:\.(\d*))?(hh|h|ll|l|L|z)?([a-zA-Z%])/g; let mm; while ((mm = re.exec(f))) { if (mm[5] === '%' || seen[mm[0]]) continue; seen[mm[0]] = 1; specs.push(mm); } });
+      $('specTable').innerHTML = specs.length ? '<table class="compare"><tr><th>Format code used</th><th>Meaning</th></tr>' + specs.map(mm => `<tr><td class="code">${esc(mm[0])}</td><td>${esc(describeSpec(mm))}</td></tr>`).join('') + '</table>' : '';
+    }
+    $('editor').addEventListener('input', run); $('tabSel').addEventListener('change', run); $('showChars').addEventListener('change', run);
+    $('editor').value = presets[presets.length - 1][1];
+    run();
+  </script>
+</body>
+</html>

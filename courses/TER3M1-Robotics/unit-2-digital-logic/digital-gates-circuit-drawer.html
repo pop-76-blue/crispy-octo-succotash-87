@@ -29,6 +29,7 @@
   .gate text { font-family:monospace; font-size:10px; fill:#565d6b; }
   .bus-label { font-family:monospace; font-size:14px; font-weight:700; fill:#1e2430; }
   .y-label { font-family:monospace; font-size:15px; font-weight:700; fill:#6b5313; }
+  .wire-label { font-family:monospace; font-size:12px; font-weight:700; fill:#8a6d1a; }
   ol.build { font-family:var(--sans); font-size:14.5px; padding-left:22px; }
   ol.build li { margin:6px 0; }
   ol.build .val { font-family:var(--mono); font-weight:700; color:var(--accent-dark); }
@@ -199,17 +200,72 @@ function allRows(vars) {
 }
 
     const $ = id => document.getElementById(id);
-    const NS = 'http://www.w3.org/2000/svg';
-    const GW = 50, NW = 42, GH = 36, SLOT = 60, BUSGAP = 28, LEFT = 34, TOP = 56;
-    let env = {};
-
-    function annotate(n, e) { // sets .val on every node
-      if (n.t === 'var') n.val = e[n.name];
-      else if (n.t === 'not') { annotate(n.a, e); n.val = 1 - n.a.val; }
-      else { annotate(n.l, e); annotate(n.r, e); n.val = evalNode(n, e); }
+/* ---- Circuit drawing (shared by the drawer and the circuit reader) ---- */
+const GW = 50, NW = 42, GH = 36, SLOT = 60, BUSGAP = 28, LEFT = 34, TOP = 56;
+function annotate(n, e) { // sets .val on every node
+  if (n.t === 'var') n.val = e[n.name];
+  else if (n.t === 'not') { annotate(n.a, e); n.val = 1 - n.a.val; }
+  else { annotate(n.l, e); annotate(n.r, e); n.val = evalNode(n, e); }
+}
+function hasConst(n) { return n.t === 'const' || (n.t === 'not' && hasConst(n.a)) || (n.t === 'bin' && (hasConst(n.l) || hasConst(n.r))); }
+const wcol = v => v ? '#2e7d32' : '#9aa0aa';
+function circuitSvg(d, vars, env) {
+  annotate(d, env);
+  let slot = 0;
+  (function walk(n) { if (n.t === 'var') n.y = TOP + slot++ * SLOT; else if (n.t === 'not') walk(n.a); else { walk(n.l); walk(n.r); } })(d);
+  (function lay(n) {
+    if (n.t === 'var') { n.lev = 0; return; }
+    if (n.t === 'not') { lay(n.a); n.lev = n.a.lev + 1; n.y = n.a.y; return; }
+    lay(n.l); lay(n.r); n.lev = 1 + Math.max(n.l.lev, n.r.lev); n.y = (n.l.y + n.r.y) / 2;
+  })(d);
+  const nv = vars.length, busX = {}; vars.forEach((v, i) => busX[v] = LEFT + i * BUSGAP);
+  const busEnd = LEFT + nv * BUSGAP + 8, COLW = GW + 58;
+  const cxOf = lev => busEnd + 34 + (lev - 1) * COLW + GW / 2;
+  const wires = [], gates = [], labels = [];
+  const pinOut = n => n.t === 'var' ? { x: busX[n.name], y: n.y } : { x: cxOf(n.lev) + (n.t === 'not' ? NW : GW) / 2, y: n.y };
+  const pinX = n => n.op === 'XOR' ? -GW / 2 - 2 : n.op === 'OR' ? -GW / 2 + 5 : -GW / 2;
+  function wire(from, to, v) {
+    let mx = to.x - 14; if (mx < from.x + 6) mx = (from.x + to.x) / 2;
+    wires.push(`<path d="M${from.x} ${from.y} H${mx} V${to.y} H${to.x}" fill="none" stroke="${wcol(v)}" stroke-width="2.6" stroke-linejoin="round"/>`);
+  }
+  (function emit(n) {
+    if (n.t === 'var') return;
+    const cx = cxOf(n.lev), cy = n.y, x0 = cx - GW / 2, y0 = cy - GH / 2;
+    if (n.label) { const o = pinOut(n); labels.push(`<text class="wire-label" x="${o.x + 6}" y="${cy - 8}">${n.label}</text>`); }
+    if (n.t === 'not') {
+      emit(n.a);
+      const xn = cx - NW / 2;
+      wire(pinOut(n.a), { x: xn, y: cy }, n.a.val);
+      gates.push(`<g class="gate" data-op="NOT"><path d="M${xn} ${cy - 18} L${xn + 34} ${cy} L${xn} ${cy + 18} Z"/><circle cx="${xn + 38}" cy="${cy}" r="4"/><text x="${cx}" y="${cy + 32}" text-anchor="middle">NOT</text></g>`);
+      wires.push(`<line x1="${xn + 42}" y1="${cy}" x2="${xn + 46}" y2="${cy}" stroke="${wcol(n.val)}" stroke-width="2.6"/>`);
+      return;
     }
-    function hasConst(n) { return n.t === 'const' || (n.t === 'not' && hasConst(n.a)) || (n.t === 'bin' && (hasConst(n.l) || hasConst(n.r))); }
-    const col = v => v ? '#2e7d32' : '#9aa0aa';
+    emit(n.l); emit(n.r);
+    const px = cx + pinX(n);
+    wire(pinOut(n.l), { x: px, y: cy - 9 }, n.l.val);
+    wire(pinOut(n.r), { x: px, y: cy + 9 }, n.r.val);
+    let shape;
+    if (n.op === 'AND') shape = `<path d="M${x0} ${y0} H${x0 + 28} A22 18 0 0 1 ${x0 + 28} ${y0 + GH} H${x0} Z"/>`;
+    else shape = `<path d="M${x0} ${y0} Q${x0 + 30} ${y0} ${x0 + 50} ${cy} Q${x0 + 30} ${y0 + GH} ${x0} ${y0 + GH} Q${x0 + 14} ${cy} ${x0} ${y0} Z"/>` +
+      (n.op === 'XOR' ? `<path d="M${x0 - 7} ${y0} Q${x0 + 7} ${cy} ${x0 - 7} ${y0 + GH}" style="fill:none"/>` : '');
+    gates.push(`<g class="gate" data-op="${n.op}">${shape}<text x="${cx}" y="${cy + 32}" text-anchor="middle">${n.op}</text></g>`);
+  })(d);
+  const root = pinOut(d), W = cxOf(d.lev) + GW / 2 + 110, H = TOP + (slot - 1) * SLOT + 62;
+  wires.push(`<line x1="${root.x + (d.t === 'not' ? 4 : 0)}" y1="${root.y}" x2="${root.x + 52}" y2="${root.y}" stroke="${wcol(d.val)}" stroke-width="2.6"/>`);
+  const taps = [];
+  (function collect(n) { if (n.t === 'var') taps.push(n); else if (n.t === 'not') collect(n.a); else { collect(n.l); collect(n.r); } })(d);
+  const buses = vars.map(v => {
+    const ys = taps.filter(t => t.name === v).map(t => t.y), bottom = Math.max(...ys) + 8;
+    return `<line x1="${busX[v]}" y1="${TOP - 24}" x2="${busX[v]}" y2="${bottom}" stroke="${wcol(env[v])}" stroke-width="2.6"/>` +
+      `<text class="bus-label" x="${busX[v]}" y="${TOP - 32}" text-anchor="middle">${v}</text>`;
+  }).join('');
+  const tapDots = taps.map(t => `<circle cx="${busX[t.name]}" cy="${t.y}" r="4" fill="${wcol(env[t.name])}"/>`).join('');
+  const html = buses + wires.join('') + tapDots + gates.join('') + labels.join('') +
+    `<text class="y-label" x="${root.x + 58}" y="${root.y + 5}">Y = ${d.val}</text>`;
+  return { html, w: W, h: H, y: d.val };
+}
+
+    let env = {};
 
     function draw() {
       const err = $('errBox'), svg = $('circuitSvg');
@@ -223,69 +279,16 @@ function allRows(vars) {
       $('groupedText').textContent = textOf(ast, false);
       vars.forEach(v => { if (env[v] === undefined) env[v] = 1; });
       renderSwitches(vars);
-
       const d = expandNegated(ast);
-      annotate(d, env);
-      let slot = 0;
-      (function walk(n) { if (n.t === 'var') n.y = TOP + slot++ * SLOT; else if (n.t === 'not') walk(n.a); else { walk(n.l); walk(n.r); } })(d);
-      (function lay(n) {
-        if (n.t === 'var') { n.lev = 0; return; }
-        if (n.t === 'not') { lay(n.a); n.lev = n.a.lev + 1; n.y = n.a.y; return; }
-        lay(n.l); lay(n.r); n.lev = 1 + Math.max(n.l.lev, n.r.lev); n.y = (n.l.y + n.r.y) / 2;
-      })(d);
-      const nv = vars.length, busX = {}; vars.forEach((v, i) => busX[v] = LEFT + i * BUSGAP);
-      const busEnd = LEFT + nv * BUSGAP + 8, COLW = GW + 58;
-      const cxOf = lev => busEnd + 34 + (lev - 1) * COLW + GW / 2;
-      let maxLev = d.lev, parts = [], wires = [], gates = [], dots = [];
-      const pinOut = n => n.t === 'var' ? { x: busX[n.name], y: n.y } : { x: cxOf(n.lev) + (n.t === 'not' ? NW : GW) / 2, y: n.y };
-      const pinX = n => n.op === 'XOR' ? -GW / 2 - 2 : n.op === 'OR' ? -GW / 2 + 5 : -GW / 2;
-      function wire(from, to, v) {
-        let mx = to.x - 14; if (mx < from.x + 6) mx = (from.x + to.x) / 2;
-        wires.push(`<path d="M${from.x} ${from.y} H${mx} V${to.y} H${to.x}" fill="none" stroke="${col(v)}" stroke-width="2.6" stroke-linejoin="round"/>`);
-      }
-      (function emit(n) {
-        if (n.t === 'var') return;
-        const cx = cxOf(n.lev), cy = n.y, x0 = cx - GW / 2, y0 = cy - GH / 2;
-        if (n.t === 'not') {
-          emit(n.a);
-          const xn = cx - NW / 2;
-          wire(pinOut(n.a), { x: xn, y: cy }, n.a.val);
-          gates.push(`<g class="gate" data-op="NOT"><path d="M${xn} ${cy - 18} L${xn + 34} ${cy} L${xn} ${cy + 18} Z"/><circle cx="${xn + 38}" cy="${cy}" r="4"/><text x="${cx}" y="${cy + 32}" text-anchor="middle">NOT</text></g>`);
-          wires.push(`<line x1="${xn + 42}" y1="${cy}" x2="${xn + 46}" y2="${cy}" stroke="${col(n.val)}" stroke-width="2.6"/>`);
-          return;
-        }
-        emit(n.l); emit(n.r);
-        const px = cx + pinX(n);
-        wire(pinOut(n.l), { x: px, y: cy - 9 }, n.l.val);
-        wire(pinOut(n.r), { x: px, y: cy + 9 }, n.r.val);
-        let shape;
-        if (n.op === 'AND') shape = `<path d="M${x0} ${y0} H${x0 + 28} A22 18 0 0 1 ${x0 + 28} ${y0 + GH} H${x0} Z"/>`;
-        else shape = `<path d="M${x0} ${y0} Q${x0 + 30} ${y0} ${x0 + 50} ${cy} Q${x0 + 30} ${y0 + GH} ${x0} ${y0 + GH} Q${x0 + 14} ${cy} ${x0} ${y0} Z"/>` +
-          (n.op === 'XOR' ? `<path d="M${x0 - 7} ${y0} Q${x0 + 7} ${cy} ${x0 - 7} ${y0 + GH}" style="fill:none"/>` : '');
-        gates.push(`<g class="gate" data-op="${n.op}">${shape}<text x="${cx}" y="${cy + 32}" text-anchor="middle">${n.op}</text></g>`);
-      })(d);
-      // wires from the root to Y
-      const root = pinOut(d), W = cxOf(maxLev) + GW / 2 + 110, H = TOP + (slot - 1) * SLOT + 62;
-      wires.push(`<line x1="${root.x + (d.t === 'not' ? 4 : 0)}" y1="${root.y}" x2="${root.x + 52}" y2="${root.y}" stroke="${col(d.val)}" stroke-width="2.6"/>`);
-      // buses with taps
-      const taps = [];
-      (function collect(n) { if (n.t === 'var') taps.push(n); else if (n.t === 'not') collect(n.a); else { collect(n.l); collect(n.r); } })(d);
-      const buses = vars.map(v => {
-        const ys = taps.filter(t => t.name === v).map(t => t.y), bottom = Math.max(...ys) + 8;
-        return `<line x1="${busX[v]}" y1="${TOP - 24}" x2="${busX[v]}" y2="${bottom}" stroke="${col(env[v])}" stroke-width="2.6"/>` +
-          `<text class="bus-label" x="${busX[v]}" y="${TOP - 32}" text-anchor="middle">${v}</text>`;
-      }).join('');
-      const tapDots = taps.map(t => `<circle cx="${busX[t.name]}" cy="${t.y}" r="4" fill="${col(env[t.name])}"/>`).join('');
-      svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-      svg.innerHTML = buses + wires.join('') + tapDots + gates.join('') +
-        `<text class="y-label" x="${root.x + 58}" y="${root.y + 5}">Y = ${d.val}</text>`;
-      $('yLine').innerHTML = `Output <strong>Y = ${d.val}</strong> for ` + vars.map(v => `${v} = ${env[v]}`).join(', ');
-
-      const steps = stepsOf(ast); const orig = ast; annotate(orig, env);
+      const r = circuitSvg(d, vars, env);
+      svg.setAttribute('width', r.w); svg.setAttribute('height', r.h); svg.setAttribute('viewBox', `0 0 ${r.w} ${r.h}`);
+      svg.innerHTML = r.html;
+      $('yLine').innerHTML = `Output <strong>Y = ${r.y}</strong> for ` + vars.map(v => `${v} = ${env[v]}`).join(', ');
+      const steps = stepsOf(ast); annotate(ast, env);
       $('buildList').innerHTML = steps.map(s => {
         annotate(s.node, env);
         return `<li><span style="font-family:var(--mono)">${s.label}</span> &nbsp;=&nbsp; <span class="val">${s.node.val}</span></li>`;
-      }).join('') || `<li>The output is just the input <span class="val">${orig.val}</span> &mdash; no gate needed.</li>`;
+      }).join('') || `<li>The output is just the input <span class="val">${ast.val}</span> &mdash; no gate needed.</li>`;
     }
 
     function renderSwitches(vars) {

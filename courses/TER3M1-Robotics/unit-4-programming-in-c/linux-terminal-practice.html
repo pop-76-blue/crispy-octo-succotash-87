@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Linux Terminal Practice</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  table.compare td.code { font-family:var(--mono); white-space:nowrap; }
+  p code, td code, li code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  .center { text-align:center; }
+  .term-wrap { background:#2b0a22; border-radius:var(--radius); padding:12px 14px; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  #screen { color:#eeeeec; font-family:var(--mono); font-size:14px; line-height:1.45; white-space:pre-wrap; word-break:break-word; min-height:230px; max-height:340px; overflow-y:auto; }
+  #screen .user { color:#8ae234; font-weight:700; } #screen .path { color:#729fcf; font-weight:700; } #screen .dir { color:#729fcf; font-weight:700; } #screen .err { color:#ef7676; }
+  .input-line { display:flex; align-items:center; font-family:var(--mono); font-size:14px; color:#eeeeec; margin-top:2px; }
+  .input-line .user { color:#8ae234; font-weight:700; } .input-line .path { color:#729fcf; font-weight:700; white-space:pre; }
+  #cmd { flex:1; background:transparent; border:none; outline:none; color:#fff; font-family:var(--mono); font-size:14px; caret-color:#fff; min-width:60px; }
+  .btn { font-family:var(--sans); font-size:13px; padding:6px 12px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:5px; cursor:pointer; }
+  .tree { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; font-family:var(--mono); font-size:13px; line-height:1.5; white-space:pre; overflow-x:auto; }
+  .tree .here { background:var(--accent-tint); font-weight:700; }
+  .tree .dirn { color:#2c5aa0; font-weight:700; }
+  .row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:10px 0; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Linux Terminal Practice</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Linux Terminal Practice</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; Linux shell commands: files and directories, pwd, ls, clear, mkdir, cd, rmdir</p>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">About Linux</h2>
+      <p>Linux was created by Linus Torvalds in 1991 and is based on the Unix operating system developed at Bell Labs in 1969. Unix was first written in assembly language and then rewritten in C by Dennis Ritchie, who also co-created C. Ubuntu and Fedora are popular Linux versions. Linux runs on desktops, but also on most web servers, supercomputers, routers, smart TVs, cars, game consoles and phones, and Chromebooks use the Linux kernel.</p>
+      <table class="compare">
+        <tr><th>Part of the system</th><th>What it is</th></tr>
+        <tr><td><strong>Kernel</strong></td><td>The engine of the operating system. It does the most foundational work, such as input/output and deciding which programs run first, controls the whole computer, and always stays in RAM, which keeps it fast.</td></tr>
+        <tr><td><strong>Interface (shell)</strong></td><td>The part you use to ask the operating system for services. It can be <strong>command based</strong> (the terminal) or <strong>graphics based</strong> (windows and icons).</td></tr>
+      </table>
+      <p><strong>Files</strong> hold everything programs create or use. A file is a sequence of bytes and has a name and an extension separated by a period (<code>fibonacci.c</code> is a file of C source code). <strong>Directories</strong> are folders that organise files. They form an upside-down tree with the <strong>root</strong> directory, written <code>/</code>, at the top.</p>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">The commands</h2>
+      <table class="compare">
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td class="code">pwd</td><td>Shows the current directory.</td></tr>
+        <tr><td class="code">ls</td><td>Lists the files and folders in a simple list.</td></tr>
+        <tr><td class="code">ls -l</td><td>Lists them with their properties. A <code>d</code> at the start of the properties means a directory; a dash means a file.</td></tr>
+        <tr><td class="code">clear</td><td>Clears the terminal screen.</td></tr>
+        <tr><td class="code">mkdir &lt;name&gt;</td><td>Creates a new empty directory inside the current directory.</td></tr>
+        <tr><td class="code">cd &lt;directory&gt;</td><td>Changes the current directory to the one given.</td></tr>
+        <tr><td class="code">rmdir &lt;name&gt;</td><td>Removes a directory, which must be <strong>empty</strong>.</td></tr>
+      </table>
+      <p><strong>Paths.</strong> A <strong>relative path</strong> starts from where you are now: <code>cd Reports</code> goes into a folder inside the current one, and <code>cd ..</code> goes up one level (<code>cd ../..</code> goes up two). An <strong>absolute path</strong> always starts from the root: <code>cd /home/student/Programs</code> works from anywhere. A single dot <code>.</code> means the current directory, and <code>~</code> means your home directory.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Practice terminal</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">This is a safe practice copy of a small file system: nothing you do here affects a real computer. Click in the window and type a command. The up and down arrows bring back earlier commands. Type <code>help</code> to see what is supported.</p>
+      <div class="term-wrap" id="termWrap">
+        <div id="screen"></div>
+        <div class="input-line"><span id="promptLabel"></span><input type="text" id="cmd" autocomplete="off" spellcheck="false" autocapitalize="off" aria-label="terminal command"></div>
+      </div>
+      <div class="row"><button class="btn" id="resetBtn">Reset the practice file system</button></div>
+      <h3 class="center" style="margin-top:16px;">The directory tree right now</h3>
+      <div class="tree" id="treeBox"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> From your home directory, make a new directory called <code>practice</code>, move into it, and use <code>pwd</code> to check where you are. Then go back up with <code>cd ..</code> and remove it with <code>rmdir</code>. Next try <code>rmdir Programs</code> and read the error: why does it fail, and what would have to happen first? Finally, from deep inside the tree, return home in one command using an absolute path, and then again using <code>~</code>.
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const D = (ch, own) => ({ t: 'd', ch: ch || {}, own: own || 'student' }), F = (size, own) => ({ t: 'f', size, own: own || 'student' });
+    const STAMP = 'Jan  1 09:00';
+    function freshFS() {
+      return D({ bin: D({}, 'root'), etc: D({}, 'root'), tmp: D({}, 'root'), usr: D({}, 'root'), var: D({}, 'root'),
+        home: D({ student: D({ Documents: D({ 'notes.txt': F(412), 'budget.txt': F(96) }), Programs: D({ 'hello.c': F(98), Java: D({}) }), Downloads: D({}) }) }, 'root') }, 'root');
+    }
+    let fs = freshFS(), cwd = ['home', 'student'], history = [], hpos = 0;
+    const HOME = ['home', 'student'];
+    function nodeAt(parts) { let n = fs; for (const p of parts) { if (!n || n.t !== 'd' || !(p in n.ch)) return null; n = n.ch[p]; } return n; }
+    function resolve(path) { // returns parts array (may point nowhere) for any path string
+      let parts;
+      if (path === '' ) return cwd.slice();
+      if (path === '~' || path.startsWith('~/')) { parts = HOME.slice(); path = path.slice(1); }
+      else if (path.startsWith('/')) parts = [];
+      else parts = cwd.slice();
+      path.split('/').forEach(seg => { if (seg === '' || seg === '.') return; if (seg === '..') { parts.pop(); return; } parts.push(seg); });
+      return parts;
+    }
+    function promptText() { const p = '/' + cwd.join('/'), h = '/' + HOME.join('/'); return p === h ? '~' : (p.startsWith(h + '/') ? '~' + p.slice(h.length) : p); }
+    function promptHTML() { return `<span class="user">student@ubuntu</span>:<span class="path">${esc(promptText())}</span>$ `; }
+    function dirSpan(name, node) { return node.t === 'd' ? `<span class="dir">${esc(name)}</span>` : esc(name); }
+    const sortNames = obj => Object.keys(obj).sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }) || (a < b ? -1 : 1));
+    function cmdLs(args) {
+      const flags = args.filter(a => a.startsWith('-')), paths = args.filter(a => !a.startsWith('-'));
+      let long = false;
+      for (const f of flags) for (const ch of f.slice(1)) { if (ch === 'l') long = true; else return { err: `ls: invalid option -- '${ch}'\nTry 'ls --help' for more information.` }; }
+      const targets = paths.length ? paths : ['']; let out = '', errs = '';
+      targets.forEach((p, ti) => {
+        const parts = resolve(p), n = nodeAt(parts);
+        if (!n) { errs += `ls: cannot access '${esc(p)}': No such file or directory\n`; return; }
+        if (targets.length > 1) out += (ti ? '\n' : '') + esc(p) + ':\n';
+        const entries = n.t === 'd' ? sortNames(n.ch).map(k => [k, n.ch[k]]) : [[p, n]];
+        if (!long) out += n.t === 'd' ? entries.map(([k, c]) => dirSpan(k, c)).join('  ') + (entries.length ? '\n' : '') : esc(p) + '\n';
+        else {
+          if (n.t === 'd') out += `total ${4 * entries.length}\n`;
+          entries.forEach(([k, c]) => {
+            const nsub = c.t === 'd' ? 2 + Object.values(c.ch).filter(x => x.t === 'd').length : 1;
+            out += `${c.t === 'd' ? 'drwxr-xr-x' : '-rw-r--r--'} ${nsub} ${c.own} ${c.own} ${String(c.t === 'd' ? 4096 : c.size).padStart(4)} ${STAMP} ${dirSpan(k, c)}\n`;
+          });
+        }
+      });
+      return { out, err: errs.replace(/\n$/, '') };
+    }
+    function runCmd(line) {
+      const args = line.trim().split(/\s+/).filter(Boolean); if (!args.length) return {};
+      const cmd = args[0], rest = args.slice(1);
+      switch (cmd) {
+        case 'pwd': return { out: '/' + cwd.join('/') + '\n' };
+        case 'ls': return cmdLs(rest);
+        case 'clear': return { clear: true };
+        case 'cd': {
+          if (rest.length > 1) return { err: 'bash: cd: too many arguments' };
+          const p = rest[0] === undefined ? '~' : rest[0], parts = resolve(p), n = nodeAt(parts);
+          if (!n) return { err: `bash: cd: ${esc(p)}: No such file or directory` };
+          if (n.t !== 'd') return { err: `bash: cd: ${esc(p)}: Not a directory` };
+          cwd = parts; return {};
+        }
+        case 'mkdir': {
+          if (!rest.length) return { err: "mkdir: missing operand\nTry 'mkdir --help' for more information." };
+          let errs = [];
+          rest.forEach(p => {
+            const parts = resolve(p), name = parts[parts.length - 1], parent = nodeAt(parts.slice(0, -1));
+            if (!parts.length || !parent) errs.push(`mkdir: cannot create directory \u2018${esc(p)}\u2019: ${!parts.length ? 'File exists' : 'No such file or directory'}`);
+            else if (parent.t !== 'd') errs.push(`mkdir: cannot create directory \u2018${esc(p)}\u2019: Not a directory`);
+            else if (name in parent.ch) errs.push(`mkdir: cannot create directory \u2018${esc(p)}\u2019: File exists`);
+            else parent.ch[name] = D({});
+          });
+          return { err: errs.join('\n') };
+        }
+        case 'rmdir': {
+          if (!rest.length) return { err: "rmdir: missing operand\nTry 'rmdir --help' for more information." };
+          let errs = [];
+          rest.forEach(p => {
+            const parts = resolve(p), n = nodeAt(parts);
+            if (!n) errs.push(`rmdir: failed to remove '${esc(p)}': No such file or directory`);
+            else if (n.t !== 'd') errs.push(`rmdir: failed to remove '${esc(p)}': Not a directory`);
+            else if (p === '.') errs.push(`rmdir: failed to remove '.': Invalid argument`);
+            else if (Object.keys(n.ch).length) errs.push(`rmdir: failed to remove '${esc(p)}': Directory not empty`);
+            else if (parts.length === cwd.length && parts.every((x, i) => cwd[i] === x)) errs.push(`rmdir: failed to remove '${esc(p)}': you are standing inside this directory. Use cd .. first. (A real system would let it happen and leave you in a directory that no longer exists, so this practice terminal stops you.)`);
+            else { const parent = nodeAt(parts.slice(0, -1)); delete parent.ch[parts[parts.length - 1]]; }
+          });
+          return { err: errs.join('\n') };
+        }
+        case 'help': return { out: 'Commands in this practice terminal:\n  pwd          show the current directory\n  ls, ls -l    list files and folders (optionally for a path)\n  clear        clear the screen\n  mkdir NAME   create an empty directory\n  cd DIR       change directory (.. up one level, ~ home, / root)\n  rmdir NAME   remove an empty directory\n' };
+        default: return { err: `bash: ${esc(cmd)}: command not found` };
+      }
+    }
+    function printLine(html) { const s = $('screen'); s.insertAdjacentHTML('beforeend', html); s.scrollTop = s.scrollHeight; }
+    function submit(line) {
+      printLine(promptHTML() + esc(line) + '\n');
+      if (line.trim()) { history.push(line); }
+      hpos = history.length;
+      const r = runCmd(line);
+      if (r.clear) $('screen').innerHTML = '';
+      if (r.out) printLine(r.out);
+      if (r.err) printLine(`<span class="err">${r.err}</span>\n`);
+      $('promptLabel').innerHTML = promptHTML(); renderTree();
+    }
+    function renderTree() {
+      const lines = [], here = '/' + cwd.join('/');
+      (function walk(node, name, prefix, isLast, path, depth) {
+        const full = path === '' ? '/' : path;
+        const label = (depth === 0 ? '/' : name) + (node.t === 'd' ? (depth ? '/' : '') : '');
+        const marker = node.t === 'd' && full === here ? '  \u25c0 you are here' : '';
+        const cls = node.t === 'd' ? 'dirn' : '';
+        const row = (depth === 0 ? '' : prefix + (isLast ? '\u2514\u2500\u2500 ' : '\u251c\u2500\u2500 ')) + `<span class="${cls}${marker ? ' here' : ''}">${esc(label)}</span>${marker}`;
+        lines.push(row);
+        if (node.t === 'd') { const keys = sortNames(node.ch); keys.forEach((k, i) => walk(node.ch[k], k, depth === 0 ? '' : prefix + (isLast ? '    ' : '\u2502   '), i === keys.length - 1, path + '/' + k, depth + 1)); }
+      })(fs, '', '', true, '', 0);
+      $('treeBox').innerHTML = lines.join('\n');
+    }
+    $('cmd').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { const v = $('cmd').value; $('cmd').value = ''; submit(v); }
+      else if (e.key === 'ArrowUp') { if (hpos > 0) { hpos--; $('cmd').value = history[hpos]; } e.preventDefault(); }
+      else if (e.key === 'ArrowDown') { if (hpos < history.length - 1) { hpos++; $('cmd').value = history[hpos]; } else { hpos = history.length; $('cmd').value = ''; } e.preventDefault(); }
+    });
+    $('termWrap').addEventListener('click', () => $('cmd').focus());
+    $('resetBtn').addEventListener('click', () => { fs = freshFS(); cwd = ['home', 'student']; history = []; hpos = 0; $('screen').innerHTML = ''; printLine('Practice file system reset. Type help for the list of commands.\n'); $('promptLabel').innerHTML = promptHTML(); renderTree(); });
+    printLine('Welcome to the practice terminal. Type help for the list of commands.\n');
+    $('promptLabel').innerHTML = promptHTML(); renderTree();
+  </script>
+</body>
+</html>

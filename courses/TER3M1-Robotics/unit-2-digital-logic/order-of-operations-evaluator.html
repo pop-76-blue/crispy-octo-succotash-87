@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Order of Operations Evaluator</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  .expr-input { width:100%; max-width:560px; font-family:var(--mono); font-size:17px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; }
+  .vars-input { width:100%; max-width:560px; font-family:var(--mono); font-size:15px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; }
+  .center { text-align:center; }
+  .field-label { font-family:var(--sans); font-size:13px; color:var(--ink-soft); margin:12px 0 4px; text-align:center; }
+  .btn-row { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .chip { font-family:var(--sans); font-size:12.5px; padding:5px 10px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .error-text { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; margin-top:8px; }
+  .scroll-x { overflow-x:auto; }
+  table.steps { width:100%; border-collapse:collapse; margin:14px 0; font-size:14px; }
+  table.steps th, table.steps td { border:1px solid var(--line); padding:7px 12px; text-align:left; vertical-align:top; }
+  table.steps th { background:var(--accent-tint); font-family:var(--sans); }
+  table.steps td.n { width:44px; text-align:center; font-family:var(--mono); color:var(--ink-soft); }
+  table.steps td.expr { font-family:var(--mono); white-space:nowrap; }
+  table.steps td.note { font-family:var(--sans); color:var(--ink-soft); }
+  table.steps tr.last td.expr { font-weight:700; background:var(--accent-tint); }
+  .result-line { text-align:center; font-family:var(--sans); font-size:16px; margin-top:6px; }
+  .result-line strong { font-family:var(--mono); color:var(--accent-dark); font-size:18px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Order of Operations Evaluator</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Order of Operations Evaluator</h1>
+    <p class="subtitle">Unit 2 &nbsp;&middot;&nbsp; 2.5 &mdash; evaluate expressions that mix arithmetic, comparisons and logic, one step at a time</p>
+
+    <div class="panel">
+      <p>Once an expression contains numbers and comparisons as well as AND, OR and NOT, the order of operations decides everything. Your notes (2.5) give this order:</p>
+      <table class="compare">
+        <tr><th>Priority</th><th>What</th><th>Example</th></tr>
+        <tr><td>1st</td><td>Brackets ( )</td><td><span style="font-family:var(--mono)">(2 + 3) * 4</span></td></tr>
+        <tr><td>2nd</td><td>Unary plus / minus, and NOT</td><td><span style="font-family:var(--mono)">-b</span>, <span style="font-family:var(--mono)">!x</span></td></tr>
+        <tr><td>3rd</td><td>Multiplication, division</td><td><span style="font-family:var(--mono)">c / 5</span></td></tr>
+        <tr><td>4th</td><td>Addition, subtraction</td><td><span style="font-family:var(--mono)">3 + 5</span></td></tr>
+        <tr><td>5th</td><td>Comparisons: &lt; &gt; &lt;= &gt;= = (or ==) !=</td><td><span style="font-family:var(--mono)">b &lt; 10</span></td></tr>
+        <tr><td>6th</td><td>AND</td><td><span style="font-family:var(--mono)">P AND Q</span></td></tr>
+        <tr><td>7th</td><td>OR</td><td><span style="font-family:var(--mono)">P OR Q</span></td></tr>
+      </table>
+      <p>Operators at the same level are done left to right. A comparison turns two numbers into TRUE or FALSE, which is why it has to happen before AND and OR can use the result. Typing guide: use <span style="font-family:var(--mono)">*</span> for multiply and <span style="font-family:var(--mono)">/</span> for divide; AND/OR/NOT and <span style="font-family:var(--mono)">&amp;&amp;</span> <span style="font-family:var(--mono)">||</span> <span style="font-family:var(--mono)">!</span> both work; <span style="font-family:var(--mono)">T</span> and <span style="font-family:var(--mono)">F</span> (or true/false) are allowed. For XOR, XNOR, NAND and NOR, use the <a href="truth-table-builder.html">Truth Table Builder</a>.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Evaluate step by step</h3>
+      <div class="field-label">Expression</div>
+      <div class="center"><input type="text" id="exprInput" class="expr-input" value="n > m && !ok || n * 2 = 12" autocomplete="off" spellcheck="false"></div>
+      <div class="field-label">Variables (separate with commas): for example <span style="font-family:var(--mono)">a = -1, b = 5, x = false</span></div>
+      <div class="center"><input type="text" id="varsInput" class="vars-input" value="n = 6, m = 4, ok = true" autocomplete="off" spellcheck="false"></div>
+      <div class="error-text" id="errBox"></div>
+      <div class="scroll-x"><table class="steps" id="stepsTable"></table></div>
+      <div class="result-line" id="resultLine"></div>
+      <p class="center" style="font-family:var(--sans); font-size:13px; color:var(--ink-soft); margin-top:14px;">Examples printed in your notes:</p>
+      <div class="btn-row" id="presetRow"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Work an expression out by hand first, writing each step on its own line like the table does. Then enter it here and compare line by line &mdash; the &ldquo;what happened&rdquo; column tells you which operation went wrong, not just that the final answer differs. Also try <span style="font-family:var(--mono)">2 + 3 * 4</span> and <span style="font-family:var(--mono)">(2 + 3) * 4</span> to see what brackets change.
+    </div>
+  </div>
+
+  <script>
+/* ---- Step-by-step evaluator: brackets, unary -/+ and NOT, * /, + -, comparisons, AND, OR (ties left to right) ---- */
+const EV_WORDS = { AND: '&&', BUT: '&&', OR: '||', NOT: '!' };
+function evTokenize(src, vars) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+    const two = src.slice(i, i + 2);
+    if (two === '&&') { toks.push({ k: 'op', v: '&&', txt: '&&' }); i += 2; continue; }
+    if (two === '||') { toks.push({ k: 'op', v: '||', txt: '||' }); i += 2; continue; }
+    if (two === '==') { toks.push({ k: 'op', v: '==', txt: '==' }); i += 2; continue; }
+    if (two === '!=') { toks.push({ k: 'op', v: '!=', txt: '!=' }); i += 2; continue; }
+    if (two === '<=') { toks.push({ k: 'op', v: '<=', txt: '<=' }); i += 2; continue; }
+    if (two === '>=') { toks.push({ k: 'op', v: '>=', txt: '>=' }); i += 2; continue; }
+    if (c === '=') { toks.push({ k: 'op', v: '==', txt: '=' }); i++; continue; }
+    if (c === '!') { toks.push({ k: 'op', v: '!', txt: '!' }); i++; continue; }
+    if ('<>+-*/'.includes(c)) { toks.push({ k: 'op', v: c, txt: c }); i++; continue; }
+    if (c === '\u00d7') { toks.push({ k: 'op', v: '*', txt: '\u00d7' }); i++; continue; }
+    if (c === '\u00f7') { toks.push({ k: 'op', v: '/', txt: '\u00f7' }); i++; continue; }
+    if (/[0-9.]/.test(c)) {
+      let j = i; while (j < src.length && /[0-9.]/.test(src[j])) j++;
+      const n = Number(src.slice(i, j)); if (isNaN(n)) throw new Error('"' + src.slice(i, j) + '" is not a valid number.');
+      toks.push({ k: 'num', v: n }); i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const w = src.slice(i, j), u = w.toUpperCase();
+      if (EV_WORDS[u]) toks.push({ k: 'op', v: EV_WORDS[u], txt: u });
+      else if (w === 'T' || u === 'TRUE') toks.push({ k: 'bool', v: 1 });
+      else if (w === 'F' || u === 'FALSE') toks.push({ k: 'bool', v: 0 });
+      else if (vars && Object.prototype.hasOwnProperty.call(vars, w)) { const val = vars[w]; toks.push(typeof val === 'boolean' ? { k: 'bool', v: val ? 1 : 0, sub: true } : { k: 'num', v: val, sub: true }); }
+      else throw new Error('The variable "' + w + '" has no value \u2014 add it to the variables box (for example ' + w + ' = 5).');
+      i = j; continue;
+    }
+    throw new Error('Unexpected character "' + c + '".');
+  }
+  return toks;
+}
+function parseVars(text) {
+  const vars = {};
+  text.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(part => {
+    const m = part.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+    if (!m) throw new Error('Could not read "' + part + '". Write variables like  a = 5, flag = true.');
+    const name = m[1], raw = m[2].trim(), u = raw.toUpperCase();
+    if (['AND', 'OR', 'NOT', 'BUT', 'TRUE', 'FALSE', 'T', 'F'].includes(name.toUpperCase())) throw new Error('"' + name + '" is a reserved word and cannot be a variable name.');
+    if (u === 'TRUE' || u === 'T') vars[name] = true;
+    else if (u === 'FALSE' || u === 'F') vars[name] = false;
+    else { const n = Number(raw); if (raw === '' || isNaN(n)) throw new Error('The value "' + raw + '" for ' + name + ' must be a number or true/false.'); vars[name] = n; }
+  });
+  return vars;
+}
+const isVal = t => !!t && (t.k === 'num' || t.k === 'bool');
+const isPrefix = (toks, k) => { const t = toks[k]; if (t.k !== 'op') return false; if (t.v === '!') return true; if (t.v === '-' || t.v === '+') { const p = toks[k - 1]; return !p || p.k === '(' || p.k === 'op'; } return false; };
+function fmtNum(v) { return Number.isInteger(v) ? String(v) : String(+v.toFixed(6)); }
+function fmtTok(t) { if (t.k === 'bool') return t.v ? 'T' : 'F'; if (t.k === 'num') return t.v < 0 ? '(' + fmtNum(t.v) + ')' : fmtNum(t.v); return t.txt || t.k; }
+function printToks(toks) {
+  let out = '';
+  toks.forEach((t, k) => {
+    const prev = toks[k - 1], s = fmtTok(t);
+    if (k === 0) { out += s; return; }
+    const prevPrefix = prev.k === 'op' && isPrefix(toks, k - 1) && prev.txt !== 'NOT';
+    if (prev.k === '(' || t.k === ')' || prevPrefix) out += s; else out += ' ' + s;
+  });
+  return out;
+}
+const OPNAME = { '+': 'addition', '-': 'subtraction', '*': 'multiplication', '/': 'division', '<': 'comparison', '>': 'comparison', '<=': 'comparison', '>=': 'comparison', '==': 'equality test', '!=': 'inequality test', '&&': 'AND', '||': 'OR' };
+function reduceOnce(toks) {
+  let lo = 0, hi = toks.length, open = -1, close = -1;
+  const j = toks.findIndex(t => t.k === ')');
+  if (j >= 0) {
+    let i = j - 1; while (i >= 0 && toks[i].k !== '(') i--;
+    if (i < 0) throw new Error('There is a closing bracket with no matching opening bracket.');
+    open = i; close = j; lo = i + 1; hi = j;
+  } else if (toks.some(t => t.k === '(')) throw new Error('A closing bracket is missing.');
+  if (hi - lo === 0) throw new Error('There is an empty pair of brackets.');
+  const find = pred => { for (let k = lo; k < hi; k++) if (pred(k)) return k; return -1; };
+  const binary = (set) => find(k => toks[k].k === 'op' && set.includes(toks[k].v) && !isPrefix(toks, k) && isVal(toks[k - 1]) && isVal(toks[k + 1]));
+  let k, desc, res, count = 1;
+  if ((k = find(k => isPrefix(toks, k) && k + 1 < hi && isVal(toks[k + 1]))) >= 0) {
+    const op = toks[k], a = toks[k + 1];
+    if (op.v === '!') {
+      if (a.k !== 'bool') throw new Error('NOT needs a TRUE/FALSE value, but got ' + fmtTok(a) + '.');
+      res = { k: 'bool', v: 1 - a.v }; desc = 'NOT: ' + (op.txt === 'NOT' ? 'NOT ' : '!') + fmtTok(a) + ' = ' + fmtTok(res);
+    } else {
+      if (a.k !== 'num') throw new Error('A minus/plus sign needs a number, but got ' + fmtTok(a) + '.');
+      res = { k: 'num', v: op.v === '-' ? -a.v : a.v }; desc = (op.v === '-' ? 'unary minus: \u2212' : 'unary plus: +') + fmtNum(a.v) + ' = ' + fmtTok(res);
+    }
+    toks.splice(k, 2, res);
+  } else {
+    const groups = [['*', '/'], ['+', '-'], ['<', '>', '<=', '>=', '==', '!='], ['&&'], ['||']];
+    for (const g of groups) { k = binary(g); if (k >= 0) break; }
+    if (k < 0) throw new Error('Cannot simplify further \u2014 check for a missing operator, a missing operand, or two values in a row.');
+    const op = toks[k], a = toks[k - 1], b = toks[k + 1], v = op.v;
+    if (['*', '/', '+', '-', '<', '>', '<=', '>='].includes(v) && (a.k !== 'num' || b.k !== 'num')) throw new Error('"' + op.txt + '" needs numbers on both sides, but got ' + fmtTok(a) + ' and ' + fmtTok(b) + '.');
+    if (['==', '!='].includes(v) && a.k !== b.k) throw new Error('Cannot compare a number with a TRUE/FALSE value (' + fmtTok(a) + ' ' + op.txt + ' ' + fmtTok(b) + ').');
+    if (['&&', '||'].includes(v) && (a.k !== 'bool' || b.k !== 'bool')) throw new Error('"' + op.txt + '" needs TRUE/FALSE on both sides, but got ' + fmtTok(a) + ' and ' + fmtTok(b) + '.');
+    const x = a.v, y = b.v;
+    switch (v) {
+      case '*': res = { k: 'num', v: x * y }; break;
+      case '/': if (y === 0) throw new Error('Division by zero.'); res = { k: 'num', v: x / y }; break;
+      case '+': res = { k: 'num', v: x + y }; break;
+      case '-': res = { k: 'num', v: x - y }; break;
+      case '<': res = { k: 'bool', v: x < y ? 1 : 0 }; break;
+      case '>': res = { k: 'bool', v: x > y ? 1 : 0 }; break;
+      case '<=': res = { k: 'bool', v: x <= y ? 1 : 0 }; break;
+      case '>=': res = { k: 'bool', v: x >= y ? 1 : 0 }; break;
+      case '==': res = { k: 'bool', v: Math.abs(x - y) < 1e-9 ? 1 : 0 }; break;
+      case '!=': res = { k: 'bool', v: Math.abs(x - y) < 1e-9 ? 0 : 1 }; break;
+      case '&&': res = { k: 'bool', v: x & y }; break;
+      default: res = { k: 'bool', v: x | y };
+    }
+    desc = OPNAME[v] + ': ' + fmtTok(a) + ' ' + op.txt + ' ' + fmtTok(b) + ' = ' + fmtTok(res);
+    toks.splice(k - 1, 3, res);
+  }
+  if (open >= 0 && toks[open + 2] && toks[open + 2].k === ')' && isVal(toks[open + 1])) { toks.splice(open + 2, 1); toks.splice(open, 1); desc += '  (brackets removed)'; }
+  return desc;
+}
+function evaluateSteps(src, vars) {
+  const toks = evTokenize(src, vars);
+  if (!toks.length) throw new Error('Type an expression first.');
+  const steps = [{ note: 'The expression as written', expr: src.trim().replace(/\s+/g, ' ') }];
+  if (toks.some(t => t.sub)) steps.push({ note: 'Replace each variable by its value', expr: printToks(toks) });
+  let guard = 0;
+  while (!(toks.length === 1 && isVal(toks[0]))) {
+    if (++guard > 200) throw new Error('This expression is too long to step through.');
+    if (toks.length === 1) throw new Error('The expression is incomplete.');
+    const d = reduceOnce(toks); steps.push({ note: d, expr: printToks(toks) });
+  }
+  return { steps, result: toks[0] };
+}
+
+    const $ = id => document.getElementById(id);
+    function run() {
+      const err = $('errBox'), tbl = $('stepsTable'), out = $('resultLine');
+      err.textContent = ''; out.textContent = '';
+      let vars, res;
+      try { vars = parseVars($('varsInput').value); res = evaluateSteps($('exprInput').value, vars); }
+      catch (e) { err.textContent = e.message; tbl.innerHTML = ''; return; }
+      let h = '<tr><th>#</th><th>What happened</th><th>Expression now</th></tr>';
+      res.steps.forEach((s, i) => {
+        h += `<tr class="${i === res.steps.length - 1 && i > 0 ? 'last' : ''}"><td class="n">${i}</td><td class="note">${s.note.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td><td class="expr">${s.expr.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</td></tr>`;
+      });
+      tbl.innerHTML = h;
+      const r = res.result;
+      out.innerHTML = 'Result: <strong>' + (r.k === 'bool' ? (r.v ? 'TRUE' : 'FALSE') : fmtNum(r.v)) + '</strong>';
+    }
+    const presets = [
+      ['T AND F OR F', 'T AND F OR F', ''],
+      ['NOT T OR NOT F', 'NOT T OR NOT F', ''],
+      ['NOT (T OR F)', 'NOT (T OR F)', ''],
+      ['F OR NOT F OR T', 'F OR NOT F OR T', ''],
+      ['3 > 4 OR 3 + 5 = 6', '3 > 4 OR 3 + 5 = 6', ''],
+      ['NOT (8 = 9) AND -1 * 7 < -3', 'NOT (8 = 9) AND -1 * 7 < -3', ''],
+      ['3 = 4 - 1 AND NOT F AND T OR 2 = 9 / 3', '3 = 4 - 1 AND NOT F AND T OR 2 = 9 / 3', '']
+    ];
+    presets.forEach(p => {
+      const b = document.createElement('button'); b.className = 'chip'; b.textContent = p[0];
+      b.addEventListener('click', () => { $('exprInput').value = p[1]; $('varsInput').value = p[2]; run(); }); $('presetRow').appendChild(b);
+    });
+    $('exprInput').addEventListener('input', run);
+    $('varsInput').addEventListener('input', run);
+    run();
+  </script>
+</body>
+</html>

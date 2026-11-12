@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unit 4 C Programming — Quiz Prep</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 16px 0;
+  }
+  .q-num {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .q-prompt {
+    font-family: var(--sans);
+    font-size: 16px;
+    margin: 6px 0 14px;
+  }
+  pre.qcode { background:#1e2430; color:#f1f1ee; font-family:var(--mono); font-size:13.5px; padding:10px 14px; border-radius:var(--radius); overflow-x:auto; line-height:1.5; margin:0 0 12px; }
+  .q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-option {
+    font-family: var(--sans);
+    font-size: 14.5px;
+    text-align: left;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--surface);
+    cursor: pointer;
+  }
+  .q-option[data-state="correct"] { background: #e3f3e3; border-color: #2e7d32; }
+  .q-option[data-state="incorrect"] { background: #fbe6e6; border-color: #b3261e; }
+  .q-input-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .q-input-row input {
+    font-family: var(--mono);
+    font-size: 15px;
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    width: 160px;
+  }
+  .check-btn {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    padding: 6px 14px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .explanation {
+    display: none;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    background: var(--accent-tint);
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin-top: 8px;
+  }
+  .explanation.show { display: block; }
+  .score-bar {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 20px;
+    font-family: var(--sans);
+    font-size: 14px;
+    text-align: center;
+    z-index: 5;
+  }
+  .reset-link {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-top: 30px;
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">C Programming Quiz Prep</span>
+  </div>
+
+  <div class="score-bar">Answered: <strong id="answeredCount">0</strong>/<span id="totalCount">0</span> &nbsp;&middot;&nbsp; Correct: <strong id="correctCount">0</strong></div>
+
+  <div class="wrap">
+    <h1>C Programming — Quiz Prep</h1>
+    <p class="subtitle">Unit 4 &middot; main(), printf(), variables, scanf(), data types, symbolic constants, and conditions (slides 1&ndash;42)</p>
+
+    <div class="callout" style="margin-bottom:20px;"><strong>How to use this:</strong> these questions cover the C material through conditions (if, if-else, switch, compound conditions, multi-way if). Loops and later topics are not included. Every &ldquo;what is printed?&rdquo; answer was checked by compiling and running the code, so you can trust the answers. Practice the printf() and scanf() questions in the <a href="c-first-program-and-printf.html">printf() explorer</a> and the <a href="conditions-if-else-switch.html">conditions tracer</a>, and always compile real programs in Ubuntu.</div>
+
+    <div id="questionList"></div>
+
+    <p class="reset-link"><a href="#" id="resetLink">Reset my saved answers on this page</a></p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'ter3m1-unit4-c-quiz-prep';
+
+    const questions = [
+ {
+  "type": "mc",
+  "prompt": "1. Which command compiles a C source file named hello.c?",
+  "options": [
+   "run hello.c",
+   "./a.out",
+   "gcc hello.c",
+   "compile hello"
+  ],
+  "correct": 2,
+  "explanation": "gcc is the compiler. It translates the source code into a binary file named a.out."
+ },
+ {
+  "type": "mc",
+  "prompt": "2. After hello.c has compiled without errors, which command runs the program?",
+  "options": [
+   "./a.out",
+   "gcc a.out",
+   "hello.c",
+   "run ./hello"
+  ],
+  "correct": 0,
+  "explanation": "The compiler creates the binary file a.out in the current directory, and ./a.out runs it."
+ },
+ {
+  "type": "tf",
+  "prompt": "3. True or False: all C programs start running at the main() function.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "correct": 0,
+  "explanation": "True. main() is where every program begins; for now all your code goes inside its braces."
+ },
+ {
+  "type": "mc",
+  "prompt": "4. What does #include <stdio.h> do?",
+  "options": [
+   "Starts the program",
+   "Returns 0 to the operating system",
+   "Compiles the program",
+   "Brings in the standard input/output library that printf() and scanf() need"
+  ],
+  "correct": 3,
+  "explanation": "stdio.h is the standard input/output library; commands like printf() and scanf() are extensions of the language that live there."
+ },
+ {
+  "type": "tf",
+  "prompt": "5. True or False: return 0; tells the operating system that the program ended normally.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "correct": 0,
+  "explanation": "True. A different value would signal an abnormal ending, and that code can be examined to help find the problem."
+ },
+ {
+  "type": "mc",
+  "prompt": "6. What is printed by this statement?",
+  "code": "printf(\"%x\", 65);",
+  "options": [
+   "65",
+   "41",
+   "101",
+   "A"
+  ],
+  "correct": 1,
+  "explanation": "%x prints a whole number in hexadecimal: 65 = 4 × 16 + 1, so 41."
+ },
+ {
+  "type": "mc",
+  "prompt": "7. What is printed by this statement?",
+  "code": "printf(\"%o\", 65);",
+  "options": [
+   "0x41",
+   "41",
+   "101",
+   "65"
+  ],
+  "correct": 2,
+  "explanation": "%o prints in octal: 65 = 1 × 64 + 0 × 8 + 1, so 101."
+ },
+ {
+  "type": "mc",
+  "prompt": "8. What is printed by this statement?",
+  "code": "printf(\"%c\", 68);",
+  "options": [
+   "D",
+   "d",
+   "68",
+   "C"
+  ],
+  "correct": 0,
+  "explanation": "%c prints the character with that ASCII code. ASCII 68 is the letter D."
+ },
+ {
+  "type": "mc",
+  "prompt": "9. What is printed by this statement?",
+  "code": "printf(\"%0.2f\", 34.768);",
+  "options": [
+   "34.76",
+   "35",
+   "34.8",
+   "34.77"
+  ],
+  "correct": 3,
+  "explanation": "%0.2f rounds to 2 decimal places: 34.768 rounds up to 34.77."
+ },
+ {
+  "type": "mc",
+  "prompt": "10. What is printed by this statement?",
+  "code": "printf(\"%s %d\", \"Total:\", 3 * 4 + 1);",
+  "options": [
+   "Total: 12",
+   "Total: 13",
+   "Total: 3 * 4 + 1",
+   "Total:13"
+  ],
+  "correct": 1,
+  "explanation": "The expression is evaluated first (multiplication before addition): 3 × 4 + 1 = 13. The space in the format puts one space between the two values."
+ },
+ {
+  "type": "mc",
+  "prompt": "11. What is printed? (the | marks the end of the output)",
+  "code": "printf(\"%5d|\", 42);",
+  "options": [
+   "42|",
+   "42   |",
+   "   42|",
+   "5 42|"
+  ],
+  "correct": 2,
+  "explanation": "%5d means a whole number right-aligned in a field 5 characters wide, so 42 gets three blanks in front."
+ },
+ {
+  "type": "calc",
+  "prompt": "12. How many characters wide is the field printed by %18.2f? Type the number.",
+  "answer": "18",
+  "explanation": "The number before the decimal point is the field width: the value is right-aligned in 18 characters, rounded to 2 decimals."
+ },
+ {
+  "type": "mc",
+  "prompt": "13. What is printed?",
+  "code": "int count = 12;\ncount = count + 1;\nprintf(\"%d\", count);",
+  "options": [
+   "13",
+   "12",
+   "count",
+   "1213"
+  ],
+  "correct": 0,
+  "explanation": "The assignment reads count (12), adds 1, and stores the result 13 back into count."
+ },
+ {
+  "type": "tf",
+  "prompt": "14. True or False: in C, the statement count = 20; compares count with 20.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "correct": 1,
+  "explanation": "False. A single = is the assignment operator: it stores 20 in count. Comparing for equality needs two equal signs (==)."
+ },
+ {
+  "type": "mc",
+  "prompt": "15. What is printed?",
+  "code": "double d = 7 / 2;\nprintf(\"%.2f\", d);",
+  "options": [
+   "3.50",
+   "4.00",
+   "3",
+   "3.00"
+  ],
+  "correct": 3,
+  "explanation": "7 and 2 are both whole numbers, so 7 / 2 is whole-number division and gives 3. That 3 is then stored in the double and printed with 2 decimals: 3.00."
+ },
+ {
+  "type": "mc",
+  "prompt": "16. Which type is the best choice for a value from 0 to 65535?",
+  "options": [
+   "short",
+   "unsigned short",
+   "char",
+   "int"
+  ],
+  "correct": 1,
+  "explanation": "unsigned short has 16 bits and holds 0 to 65535. A signed short stops at 32767."
+ },
+ {
+  "type": "calc",
+  "prompt": "17. What is the largest value a (signed) short can hold? Type the number.",
+  "answer": "32767",
+  "explanation": "A short has 16 bits. One bit is used for the sign, so the range is −32768 to 32767 (−2¹⁵ to 2¹⁵ − 1)."
+ },
+ {
+  "type": "mc",
+  "prompt": "18. How many bits do an int and a double use in this course?",
+  "options": [
+   "16 and 32",
+   "32 and 32",
+   "32 and 64",
+   "64 and 64"
+  ],
+  "correct": 2,
+  "explanation": "An int uses 32 bits and a double uses 64 bits (a float uses 32, and a long uses 64)."
+ },
+ {
+  "type": "calc",
+  "prompt": "19. How many different characters can a variable of type char hold? Type the number.",
+  "answer": "256",
+  "explanation": "A char uses 8 bits, and 2⁸ = 256."
+ },
+ {
+  "type": "mc",
+  "prompt": "20. Which statement correctly reads a decimal number into a variable named x of type double?",
+  "options": [
+   "scanf(\"%lf\", &x);",
+   "scanf(\"%d\", &x);",
+   "scanf(\"%lf\", x);",
+   "scanf(\"%c\", &x);"
+  ],
+  "correct": 0,
+  "explanation": "A double needs %lf in scanf(), and the variable needs the & in front. (printf() can print a double with %f, but scanf() must use %lf to store into one.)"
+ },
+ {
+  "type": "mc",
+  "prompt": "21. Why is there an & in scanf(\"%d\", &age)?",
+  "options": [
+   "It means AND",
+   "It makes the input optional",
+   "It converts the value to an integer",
+   "It gives scanf() the address in memory of age, so it can store the value there"
+  ],
+  "correct": 3,
+  "explanation": "&age means \"the address of age\". scanf() needs to know where in memory to put the number it reads."
+ },
+ {
+  "type": "mc",
+  "prompt": "22. Which line correctly defines a symbolic constant?",
+  "options": [
+   "#define PI = 3.14;",
+   "#define PI 3.14",
+   "define PI 3.14",
+   "#define pi = 3.14"
+  ],
+  "correct": 1,
+  "explanation": "A symbolic constant is #define, then the name, then the value, with no equal sign and no semicolon. By convention the name is in capital letters."
+ },
+ {
+  "type": "tf",
+  "prompt": "23. True or False: a symbolic constant can be given a new value while the program is running.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "correct": 1,
+  "explanation": "False. Its value is fixed; trying to change it is an error."
+ },
+ {
+  "type": "mc",
+  "prompt": "24. What is printed?",
+  "code": "int mark = 50;\nif (mark >= 50) {\n    printf(\"Credit granted\");\n}\nelse {\n    printf(\"Credit not granted\");\n}",
+  "options": [
+   "nothing is printed",
+   "Credit not granted",
+   "Credit granted",
+   "both messages"
+  ],
+  "correct": 2,
+  "explanation": "The condition 50 >= 50 is true, so the code under if runs and the else block is skipped."
+ },
+ {
+  "type": "mc",
+  "prompt": "25. What is printed?",
+  "code": "int x = 4;\nint y = -1;\nif (x > 0 && y > 0) {\n    printf(\"first\");\n}\nelse {\n    printf(\"not first\");\n}",
+  "options": [
+   "not first",
+   "first",
+   "firstnot first",
+   "nothing is printed"
+  ],
+  "correct": 0,
+  "explanation": "&& needs both parts to be true. x > 0 is true but y > 0 is false, so the whole condition is false and the else block runs."
+ },
+ {
+  "type": "mc",
+  "prompt": "26. What is printed?",
+  "code": "int age = 15;\nint canadian = 1;\nif (age >= 16 || canadian != 0) {\n    printf(\"eligible\");\n}\nelse {\n    printf(\"not eligible\");\n}",
+  "options": [
+   "an error",
+   "not eligible",
+   "nothing is printed",
+   "eligible"
+  ],
+  "correct": 3,
+  "explanation": "|| needs only one part to be true. age >= 16 is false, but canadian != 0 is true, so the condition is true."
+ },
+ {
+  "type": "mc",
+  "prompt": "27. What is printed?",
+  "code": "int mark = 7;\nif (mark = 100) {\n    printf(\"A\");\n}\nprintf(\" %d\", mark);",
+  "options": [
+   "\" 7\" only",
+   "A 100",
+   "A 7",
+   "nothing is printed"
+  ],
+  "correct": 1,
+  "explanation": "One equal sign is assignment: mark becomes 100, and the value of the condition is 100, which is not zero, so it counts as true. A is printed, and then mark is 100."
+ },
+ {
+  "type": "mc",
+  "prompt": "28. What is printed? Notice there are no break statements.",
+  "code": "int option = 2;\nswitch(option) {\n    case 1 : printf(\"one\");\n    case 2 : printf(\"two\");\n    case 3 : printf(\"three\");\n    default: printf(\"other\");\n}",
+  "options": [
+   "two",
+   "twothree",
+   "twothreeother",
+   "otherthreetwo"
+  ],
+  "correct": 2,
+  "explanation": "case 2 matches, so the program starts there. Without break it keeps running into every following line, including default."
+ },
+ {
+  "type": "mc",
+  "prompt": "29. What is printed?",
+  "code": "int n1 = 5;\nint n2 = 5;\nif (n1 > n2) {\n    printf(\"first\");\n}\nelse if (n1 < n2) {\n    printf(\"second\");\n}\nelse {\n    printf(\"equal\");\n}",
+  "options": [
+   "equal",
+   "second",
+   "first",
+   "firstsecondequal"
+  ],
+  "correct": 0,
+  "explanation": "Neither n1 > n2 nor n1 < n2 is true, so the final else runs. In a multi-way if only one block can run."
+ },
+ {
+  "type": "tf",
+  "prompt": "30. True or False: in C, if (-3) runs its code, because any value other than 0 counts as true.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "correct": 0,
+  "explanation": "True. A value of 0 is false and anything else is true."
+ },
+ {
+  "type": "mc",
+  "prompt": "31. In an if … else if … else chain, how many of the blocks can run?",
+  "options": [
+   "All of them",
+   "Only the last one",
+   "Exactly two",
+   "At most one: the first whose condition is true (or the else)"
+  ],
+  "correct": 3,
+  "explanation": "The conditions are checked in order, and once one is true its block runs and the rest are skipped."
+ },
+ {
+  "type": "written",
+  "prompt": "32. Written answer: scanf(\"%d\", &n) is given the input 2.5. What is stored in n, and why?",
+  "sample": "n gets 2. The %d code reads only what looks like a whole number, so scanf() stops at the decimal point and leaves \".5\" unread."
+ },
+ {
+  "type": "written",
+  "prompt": "33. Written answer: a switch statement has cases 1, 2 and 3 and no break statements. The value is 1. Why are more than one message printed?",
+  "sample": "Without break, the program does not leave the switch after case 1. It keeps running the lines of the following cases (and default), even though they do not match, until the end of the switch."
+ }
+];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    }
+
+    function saveState(state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    }
+
+    let state = loadState();
+
+    function updateScoreBar() {
+      const answered = Object.keys(state).filter(k => state[k] && state[k].answered).length;
+      const correct = Object.keys(state).filter(k => state[k] && state[k].correct).length;
+      document.getElementById('answeredCount').textContent = answered;
+      document.getElementById('correctCount').textContent = correct;
+      document.getElementById('totalCount').textContent = questions.length;
+    }
+
+    function render() {
+      const list = document.getElementById('questionList');
+      list.innerHTML = '';
+
+      questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+
+        const label = document.createElement('div');
+        label.className = 'q-num';
+        const typeLabels = { mc: 'Multiple choice', tf: 'True / False', calc: 'Calculation', written: 'Written answer' };
+        label.textContent = typeLabels[q.type] || 'Question';
+        card.appendChild(label);
+
+        const prompt = document.createElement('div');
+        prompt.className = 'q-prompt';
+        prompt.textContent = q.prompt;
+        card.appendChild(prompt);
+        if (q.code) { const pre = document.createElement('pre'); pre.className = 'qcode'; pre.textContent = q.code; card.appendChild(pre); }
+
+        const saved = state[idx] || {};
+
+        if (q.type === 'mc' || q.type === 'tf') {
+          const optsDiv = document.createElement('div');
+          optsDiv.className = 'q-options';
+          q.options.forEach((opt, oi) => {
+            const btn = document.createElement('button');
+            btn.className = 'q-option';
+            btn.textContent = opt;
+            if (saved.answered) {
+              if (oi === q.correct) btn.dataset.state = 'correct';
+              else if (oi === saved.picked) btn.dataset.state = 'incorrect';
+            }
+            btn.addEventListener('click', () => {
+              state[idx] = { answered: true, picked: oi, correct: oi === q.correct };
+              saveState(state);
+              render();
+              updateScoreBar();
+            });
+            optsDiv.appendChild(btn);
+          });
+          card.appendChild(optsDiv);
+
+          const exp = document.createElement('div');
+          exp.className = 'explanation' + (saved.answered ? ' show' : '');
+          exp.textContent = q.explanation;
+          card.appendChild(exp);
+
+        } else if (q.type === 'calc') {
+          const row = document.createElement('div');
+          row.className = 'q-input-row';
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.value = saved.typed || '';
+          const btn = document.createElement('button');
+          btn.className = 'check-btn';
+          btn.textContent = 'Check answer';
+          btn.addEventListener('click', () => {
+            const typed = inp.value.trim();
+            const correct = typed.toLowerCase().replace(/\s+/g, ' ') === q.answer.toLowerCase().replace(/\s+/g, ' ');
+            state[idx] = { answered: true, typed, correct };
+            saveState(state);
+            render();
+            updateScoreBar();
+          });
+          row.appendChild(inp);
+          row.appendChild(btn);
+          card.appendChild(row);
+
+          const exp = document.createElement('div');
+          exp.className = 'explanation' + (saved.answered ? ' show' : '');
+          exp.innerHTML = saved.answered
+            ? (saved.correct ? '<strong>Correct.</strong> ' : `<strong>Not quite \u2014 correct answer: ${q.answer}.</strong> `) + q.explanation
+            : '';
+          card.appendChild(exp);
+
+        } else if (q.type === 'written') {
+          const btn = document.createElement('button');
+          btn.className = 'check-btn';
+          btn.textContent = saved.answered ? 'Hide sample answer' : 'Show sample answer';
+          btn.style.marginBottom = '8px';
+          btn.addEventListener('click', () => {
+            state[idx] = { answered: !saved.answered };
+            saveState(state);
+            render();
+            updateScoreBar();
+          });
+          card.appendChild(btn);
+
+          const exp = document.createElement('div');
+          exp.className = 'explanation' + (saved.answered ? ' show' : '');
+          exp.innerHTML = `<strong>Sample answer:</strong> ${q.sample}`;
+          card.appendChild(exp);
+        }
+
+        list.appendChild(card);
+      });
+
+      updateScoreBar();
+    }
+
+    document.getElementById('resetLink').addEventListener('click', (e) => {
+      e.preventDefault();
+      state = {};
+      saveState(state);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

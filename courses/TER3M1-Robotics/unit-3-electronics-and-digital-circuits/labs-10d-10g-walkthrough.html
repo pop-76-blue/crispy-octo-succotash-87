@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Labs 10d–10g — Logic Circuits and LED Resistors</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  table.truth { border-collapse:collapse; font-family:var(--mono); font-size:13.5px; margin:12px auto 4px; }
+  table.truth th, table.truth td { border:1px solid var(--line); padding:6px 12px; text-align:center; }
+  table.truth th { background:var(--accent-tint); font-family:var(--sans); font-size:12.5px; }
+  table.truth tr.live-row td { background:var(--accent-tint); font-weight:700; }
+  table.truth td.diff { background:#fbe6e6; font-weight:700; }
+  p code, td code, li code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  .center { text-align:center; }
+  .switch-row { display:flex; justify-content:center; gap:22px; margin:12px 0 4px; }
+  .switch-block { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .switch-block .label { font-family:var(--mono); font-size:13px; color:var(--ink-soft); }
+  .led-row { display:flex; justify-content:center; gap:26px; margin:10px 0; flex-wrap:wrap; }
+  .led-box { text-align:center; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); }
+  .led-icon { width:50px; height:50px; border-radius:50%; border:3px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-family:var(--sans); font-weight:700; font-size:12px; background:var(--surface); color:var(--ink-soft); transition:background .15s, box-shadow .15s; }
+  .led-icon[data-on="true"] { background:#ffd9d6; border-color:#d32f2f; color:#8e1b14; box-shadow:0 0 14px 4px rgba(211,47,47,.45); }
+  .svg-box { overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); background:#fff; margin:8px 0; }
+  .svg-box svg { display:block; margin:0 auto; }
+  .gate path, .gate circle { fill:#fff; stroke:#1e2430; stroke-width:2; } .gate text { font-family:monospace; font-size:10px; fill:#565d6b; }
+  .bus-label { font-family:monospace; font-size:14px; font-weight:700; fill:#1e2430; } .y-label { font-family:monospace; font-size:15px; font-weight:700; fill:#6b5313; }
+  .field-row { display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0; font-family:var(--sans); font-size:14px; }
+  .field-row input[type="text"] { font-family:var(--mono); font-size:16px; padding:6px 10px; border:1px solid var(--line); border-radius:5px; width:90px; text-align:center; }
+  .chip { font-family:var(--sans); font-size:12.5px; padding:5px 10px; border:1px solid var(--line); border-radius:5px; background:var(--surface); color:var(--ink); cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .explain { font-family:var(--sans); font-size:14.5px; background:var(--accent-tint); border-radius:var(--radius); padding:12px 16px; margin-top:8px; text-align:center; }
+  .err { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Labs 10d&ndash;10g</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Labs 10d&ndash;10g &mdash; Logic Circuits and LED Resistors</h1>
+    <p class="subtitle">Unit 3 &nbsp;&middot;&nbsp; Digital Circuits Part 2 &mdash; reading a schematic, two outputs, a real-world rule, and sizing the resistor</p>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Lab 10d &mdash; implement a schematic</h2>
+      <p>Lab 10d gives you a schematic to build in TinkerCAD and then physically. Reading a schematic works backwards from the output (the method on the <a href="../unit-2-digital-logic/reading-circuits.html">Reading Circuits</a> page): the last gate is an AND whose inputs are an OR of P and Q, and a NOT of an AND of P and Q. That gives
+      <span style="font-family:var(--mono)">Y = (P OR Q) AND NOT (P AND Q)</span>. You have seen this expression before: it is the XOR identity from your Unit 2 notes, so the circuit is an XOR built out of AND, OR and NOT.</p>
+      <p>The chips are a 7432 (OR), a 7408 (AND, used for <em>two</em> of the gates, since one chip holds four) and a 7404 (NOT). The LED is connected to the last gate, so that gate's chip is the one whose 45&Omega; is in series with the LED and its resistor (see Lab 10g below). The lab asks for about 18 mA in TinkerCAD and 8 mA in the physical circuit, so the two circuits need different resistors.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Lab 10d simulator</h3>
+      <div class="switch-row" id="sw10d"></div>
+      <div class="led-row"><div class="led-box"><div class="led-icon" id="led10d">OFF</div><div>Y</div></div></div>
+      <div class="center" style="font-family:var(--sans); font-size:14px;" id="sig10d"></div>
+      <table class="truth" id="truth10d"></table>
+      <div class="svg-box"><svg id="svg10d" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Lab 10e &mdash; two LEDs, opposite behaviour</h2>
+      <p>Two switches, two LEDs. LED 1 is on only when <em>both</em> switches are on (that is P AND Q). LED 2 does the opposite: it is on whenever <em>any</em> switch is off, so it is NOT (P AND Q). The needed chips are the 7408 for the AND and the 7404 for the NOT. Each LED needs <strong>its own resistor</strong>, and each LED is in series with the last gate that feeds it (the AND gate for LED 1, the NOT gate for LED 2).</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Lab 10e simulator</h3>
+      <div class="switch-row" id="sw10e"></div>
+      <div class="led-row"><div class="led-box"><div class="led-icon" id="led10e1">OFF</div><div>LED 1</div></div><div class="led-box"><div class="led-icon" id="led10e2">OFF</div><div>LED 2</div></div></div>
+      <table class="truth" id="truth10e"></table>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Lab 10f &mdash; turning a sentence into logic</h2>
+      <p><em>If a car is going faster than 60 km/h and it is raining or there is ice on the road, then the ABS will be activated.</em> Give each condition a variable: S for &ldquo;faster than 60 km/h&rdquo;, R for &ldquo;raining&rdquo;, I for &ldquo;ice&rdquo;. The sentence has an AND and an OR but no brackets, and your order of operations does AND <em>before</em> OR, so how you group them changes the answer. The meaning of the sentence is that the car must be going fast <em>and</em> at least one of the two hazards must be present: <span style="font-family:var(--mono)">S AND (R OR I)</span>. Without the brackets, <span style="font-family:var(--mono)">S AND R OR I</span> would mean (S AND R) OR I, which would switch the ABS on for a slow car on ice. The table below shows exactly which rows differ. The chips needed are a 7432 (OR) and a 7408 (AND).</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Lab 10f simulator</h3>
+      <div class="switch-row" id="sw10f"></div>
+      <div class="led-row"><div class="led-box"><div class="led-icon" id="led10f">OFF</div><div>ABS (S AND (R OR I))</div></div></div>
+      <table class="truth" id="truth10f"></table>
+      <div class="explain" id="diff10f"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Lab 10g &mdash; the LED resistor when a chip drives the LED</h2>
+      <p>Only <strong>one</strong> chip matters for this calculation: the chip whose output leg is connected to the LED. The other chips only decide <em>whether</em> that output is high; they are not part of the loop the LED's current flows around. So draw a simplified schematic with just four things in series: the battery, the last chip's internal resistance (45&Omega;), the resistor you are sizing, and the LED. All of them carry the same current.</p>
+      <p>The posted solution works it through like this, using a 4.5 V battery, a 2 V LED drop and a current of 0.02 A:</p>
+      <ol style="font-family:var(--sans); font-size:14.5px;">
+        <li>Voltage across the chip: V = I &times; R = 0.02 &times; 45 = <strong>0.9 V</strong>.</li>
+        <li>Voltage left for the resistor: 4.5 &minus; 0.9 &minus; 2 = <strong>1.6 V</strong> (KVL: the drops add up to the battery).</li>
+        <li>Resistor: R = V &divide; I = 1.6 &divide; 0.02 = <strong>80&Omega;</strong>.</li>
+        <li>More accurately, the battery's own internal resistance makes its voltage drop to about 4.45 V, which gives 1.55 &divide; 0.02 = <strong>77.5&Omega;</strong>.</li>
+      </ol>
+      <p>The calculator below does these steps with your own numbers. Different labs use different supplies and target currents (the slides use 4.5 V, 5 V and 6 V in different labs, and currents such as 8 mA, 12 mA, 18 mA and 20 mA), so always read the voltage and current from the lab you are doing.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">LED resistor with a logic chip</h3>
+      <div class="field-row">
+        <label>Battery (V): <input type="text" id="gVs" value="4.5"></label>
+        <label>LED drop (V): <input type="text" id="gVL" value="2"></label>
+        <label>Current (mA): <input type="text" id="gI" value="20"></label>
+        <label>Chip (&Omega;): <input type="text" id="gRc" value="45"></label>
+        <label>Battery internal drop (V): <input type="text" id="gDrop" value="0"></label>
+      </div>
+      <div class="center" style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;" id="gPresets"></div>
+      <div class="err" id="gErr"></div>
+      <table class="compare" id="gTable"></table>
+      <div class="explain" id="gResult"></div>
+      <div class="explain" id="gHave"></div>
+      <div class="field-row"><label>Resistor you actually have (&Omega;): <input type="text" id="gHaveIn" value="" placeholder="e.g. 82"></label></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> In Lab 10d, predict the LED's state for each of the four switch settings before you click, then compare it with the XOR column in the table. For Lab 10f, find the rows where the two groupings disagree and say in words what real-world situation each represents. For Lab 10g, change the battery drop from 0 to 0.05 V and see how a small change in the supply moves the answer from 80&Omega; to 77.5&Omega;, and why a nearby standard resistor is still fine.
+    </div>
+  </div>
+
+  <script>
+/* ---- Boolean expression core (follows the course order of operations: brackets, NOT, AND, OR; ties left to right) ---- */
+const OPWORDS = ['AND','BUT','OR','NOT','XOR','XNOR','NAND','NOR'];
+function tokenize(src) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+    if (src.startsWith('&&', i)) { toks.push({ k: 'op', v: 'AND' }); i += 2; continue; }
+    if (c === '&') { toks.push({ k: 'op', v: 'AND' }); i++; continue; }
+    if (src.startsWith('||', i)) { toks.push({ k: 'op', v: 'OR' }); i += 2; continue; }
+    if (c === '|') { toks.push({ k: 'op', v: 'OR' }); i++; continue; }
+    if (c === '!' || c === '~') { toks.push({ k: 'op', v: 'NOT' }); i++; continue; }
+    if (c === '^') { toks.push({ k: 'op', v: 'XOR' }); i++; continue; }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const w = src.slice(i, j), u = w.toUpperCase();
+      if (OPWORDS.includes(u)) toks.push({ k: 'op', v: u === 'BUT' ? 'AND' : u });
+      else if (w === 'T' || u === 'TRUE') toks.push({ k: 'const', v: 1 });
+      else if (w === 'F' || u === 'FALSE') toks.push({ k: 'const', v: 0 });
+      else toks.push({ k: 'var', v: w });
+      i = j; continue;
+    }
+    if (c === '0' || c === '1') { toks.push({ k: 'const', v: Number(c) }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '"');
+  }
+  return toks;
+}
+function parseExpr(src, opts) {
+  opts = opts || {};
+  const toks = tokenize(src); let p = 0;
+  if (!toks.length) throw new Error('Type an expression first.');
+  const levels = opts.xorSameAsOr
+    ? [['OR', 'NOR', 'XOR', 'XNOR'], ['AND', 'NAND']]
+    : [['OR', 'NOR'], ['XOR', 'XNOR'], ['AND', 'NAND']];
+  const isOp = set => toks[p] && toks[p].k === 'op' && set.includes(toks[p].v);
+  function level(idx) {
+    if (idx === levels.length) return unary();
+    let left = level(idx + 1);
+    while (isOp(levels[idx])) { const op = toks[p++].v; const right = level(idx + 1); left = { t: 'bin', op, l: left, r: right }; }
+    return left;
+  }
+  function unary() {
+    if (isOp(['NOT'])) { p++; return { t: 'not', a: unary() }; }
+    return primary();
+  }
+  function primary() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early \u2014 something is missing after the last operator.');
+    if (t.k === '(') { p++; const e = level(0); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return e; }
+    if (t.k === 'var') { p++; return { t: 'var', name: t.v }; }
+    if (t.k === 'const') { p++; return { t: 'const', v: t.v }; }
+    if (t.k === ')') throw new Error('There is a closing bracket with no matching opening bracket.');
+    throw new Error('An operand (a variable or a bracket) was expected here, but found "' + t.v + '".');
+  }
+  const e = level(0);
+  if (p < toks.length) {
+    const t = toks[p];
+    throw new Error(t.k === ')' ? 'There is a closing bracket with no matching opening bracket.' : 'Unexpected "' + (t.v || t.k) + '" \u2014 is an operator missing before it?');
+  }
+  return e;
+}
+function evalNode(n, env) {
+  if (n.t === 'var') return env[n.name];
+  if (n.t === 'const') return n.v;
+  if (n.t === 'not') return 1 - evalNode(n.a, env);
+  const a = evalNode(n.l, env), b = evalNode(n.r, env);
+  switch (n.op) {
+    case 'AND': return a & b; case 'OR': return a | b; case 'XOR': return a ^ b;
+    case 'NAND': return 1 - (a & b); case 'NOR': return 1 - (a | b); default: return 1 - (a ^ b);
+  }
+}
+function varsOf(n, acc) {
+  acc = acc || [];
+  if (n.t === 'var') { if (!acc.includes(n.name)) acc.push(n.name); }
+  else if (n.t === 'not') varsOf(n.a, acc);
+  else if (n.t === 'bin') { varsOf(n.l, acc); varsOf(n.r, acc); }
+  return acc;
+}
+function textOf(n, wrap) {
+  if (n.t === 'var') return n.name;
+  if (n.t === 'const') return n.v ? 'T' : 'F';
+  if (n.t === 'not') { const s = 'NOT ' + textOf(n.a, true); return (wrap && n.a.t !== 'bin') ? '(' + s + ')' : s; }
+  const s = textOf(n.l, true) + ' ' + n.op + ' ' + textOf(n.r, true);
+  return wrap ? '(' + s + ')' : s;
+}
+function stepsOf(n, out, seen) {
+  out = out || []; seen = seen || {};
+  if (n.t === 'not') stepsOf(n.a, out, seen);
+  else if (n.t === 'bin') { stepsOf(n.l, out, seen); stepsOf(n.r, out, seen); }
+  if (n.t !== 'var' && n.t !== 'const') { const lab = textOf(n, false); if (!seen[lab]) { seen[lab] = 1; out.push({ node: n, label: lab }); } }
+  return out;
+}
+function expandNegated(n) {
+  if (n.t === 'not') return { t: 'not', a: expandNegated(n.a) };
+  if (n.t !== 'bin') return n;
+  const l = expandNegated(n.l), r = expandNegated(n.r);
+  const base = { NAND: 'AND', NOR: 'OR', XNOR: 'XOR' }[n.op];
+  return base ? { t: 'not', a: { t: 'bin', op: base, l, r } } : { t: 'bin', op: n.op, l, r };
+}
+function allRows(vars) {
+  const n = vars.length, N = 1 << n, rows = [];
+  for (let k = 0; k < N; k++) { const env = {}; vars.forEach((v, i) => { env[v] = ((N - 1 - k) >> (n - 1 - i)) & 1; }); rows.push(env); }
+  return rows;
+}
+
+/* ---- Circuit drawing (shared by the drawer and the circuit reader) ---- */
+const GW = 50, NW = 42, GH = 36, SLOT = 60, BUSGAP = 28, LEFT = 34, TOP = 56;
+function annotate(n, e) { // sets .val on every node
+  if (n.t === 'var') n.val = e[n.name];
+  else if (n.t === 'not') { annotate(n.a, e); n.val = 1 - n.a.val; }
+  else { annotate(n.l, e); annotate(n.r, e); n.val = evalNode(n, e); }
+}
+function hasConst(n) { return n.t === 'const' || (n.t === 'not' && hasConst(n.a)) || (n.t === 'bin' && (hasConst(n.l) || hasConst(n.r))); }
+const wcol = v => v ? '#2e7d32' : '#9aa0aa';
+function circuitSvg(d, vars, env, outName) {
+  annotate(d, env);
+  let slot = 0;
+  (function walk(n) { if (n.t === 'var') n.y = TOP + slot++ * SLOT; else if (n.t === 'not') walk(n.a); else { walk(n.l); walk(n.r); } })(d);
+  (function lay(n) {
+    if (n.t === 'var') { n.lev = 0; return; }
+    if (n.t === 'not') { lay(n.a); n.lev = n.a.lev + 1; n.y = n.a.y; return; }
+    lay(n.l); lay(n.r); n.lev = 1 + Math.max(n.l.lev, n.r.lev); n.y = (n.l.y + n.r.y) / 2;
+  })(d);
+  const nv = vars.length, busX = {}; vars.forEach((v, i) => busX[v] = LEFT + i * BUSGAP);
+  const busEnd = LEFT + nv * BUSGAP + 8, COLW = GW + 58;
+  const cxOf = lev => busEnd + 34 + (lev - 1) * COLW + GW / 2;
+  const wires = [], gates = [], labels = [];
+  const pinOut = n => n.t === 'var' ? { x: busX[n.name], y: n.y } : { x: cxOf(n.lev) + (n.t === 'not' ? NW : GW) / 2, y: n.y };
+  const pinX = n => n.op === 'XOR' ? -GW / 2 - 2 : n.op === 'OR' ? -GW / 2 + 5 : -GW / 2;
+  function wire(from, to, v) {
+    let mx = to.x - 14; if (mx < from.x + 6) mx = (from.x + to.x) / 2;
+    wires.push(`<path d="M${from.x} ${from.y} H${mx} V${to.y} H${to.x}" fill="none" stroke="${wcol(v)}" stroke-width="2.6" stroke-linejoin="round"/>`);
+  }
+  (function emit(n) {
+    if (n.t === 'var') return;
+    const cx = cxOf(n.lev), cy = n.y, x0 = cx - GW / 2, y0 = cy - GH / 2;
+    if (n.label) { const o = pinOut(n); labels.push(`<text class="wire-label" x="${o.x + 6}" y="${cy - 8}">${n.label}</text>`); }
+    if (n.t === 'not') {
+      emit(n.a);
+      const xn = cx - NW / 2;
+      wire(pinOut(n.a), { x: xn, y: cy }, n.a.val);
+      gates.push(`<g class="gate" data-op="NOT"><path d="M${xn} ${cy - 18} L${xn + 34} ${cy} L${xn} ${cy + 18} Z"/><circle cx="${xn + 38}" cy="${cy}" r="4"/><text x="${cx}" y="${cy + 32}" text-anchor="middle">NOT</text></g>`);
+      wires.push(`<line x1="${xn + 42}" y1="${cy}" x2="${xn + 46}" y2="${cy}" stroke="${wcol(n.val)}" stroke-width="2.6"/>`);
+      return;
+    }
+    emit(n.l); emit(n.r);
+    const px = cx + pinX(n);
+    wire(pinOut(n.l), { x: px, y: cy - 9 }, n.l.val);
+    wire(pinOut(n.r), { x: px, y: cy + 9 }, n.r.val);
+    let shape;
+    if (n.op === 'AND') shape = `<path d="M${x0} ${y0} H${x0 + 28} A22 18 0 0 1 ${x0 + 28} ${y0 + GH} H${x0} Z"/>`;
+    else shape = `<path d="M${x0} ${y0} Q${x0 + 30} ${y0} ${x0 + 50} ${cy} Q${x0 + 30} ${y0 + GH} ${x0} ${y0 + GH} Q${x0 + 14} ${cy} ${x0} ${y0} Z"/>` +
+      (n.op === 'XOR' ? `<path d="M${x0 - 7} ${y0} Q${x0 + 7} ${cy} ${x0 - 7} ${y0 + GH}" style="fill:none"/>` : '');
+    gates.push(`<g class="gate" data-op="${n.op}">${shape}<text x="${cx}" y="${cy + 32}" text-anchor="middle">${n.op}</text></g>`);
+  })(d);
+  const root = pinOut(d), W = cxOf(d.lev) + GW / 2 + 110 + Math.max(0, ((outName || 'Y').length - 1) * 9), H = TOP + (slot - 1) * SLOT + 62;
+  wires.push(`<line x1="${root.x + (d.t === 'not' ? 4 : 0)}" y1="${root.y}" x2="${root.x + 52}" y2="${root.y}" stroke="${wcol(d.val)}" stroke-width="2.6"/>`);
+  const taps = [];
+  (function collect(n) { if (n.t === 'var') taps.push(n); else if (n.t === 'not') collect(n.a); else { collect(n.l); collect(n.r); } })(d);
+  const buses = vars.map(v => {
+    const ys = taps.filter(t => t.name === v).map(t => t.y), bottom = Math.max(...ys) + 8;
+    return `<line x1="${busX[v]}" y1="${TOP - 24}" x2="${busX[v]}" y2="${bottom}" stroke="${wcol(env[v])}" stroke-width="2.6"/>` +
+      `<text class="bus-label" x="${busX[v]}" y="${TOP - 32}" text-anchor="middle">${v}</text>`;
+  }).join('');
+  const tapDots = taps.map(t => `<circle cx="${busX[t.name]}" cy="${t.y}" r="4" fill="${wcol(env[t.name])}"/>`).join('');
+  const html = buses + wires.join('') + tapDots + gates.join('') + labels.join('') +
+    `<text class="y-label" x="${root.x + 58}" y="${root.y + 5}">${outName || 'Y'} = ${d.val}</text>`;
+  return { html, w: W, h: H, y: d.val };
+}
+
+    const $ = id => document.getElementById(id);
+    const AND = (a, b) => a & b, OR = (a, b) => a | b, NOT = a => 1 - a;
+    function switches(rowId, state, names, onChange) {
+      const row = $(rowId); row.innerHTML = '';
+      names.forEach(nm => { const b = document.createElement('div'); b.className = 'switch-block';
+        const bit = document.createElement('div'); bit.className = 'bit'; bit.dataset.on = state[nm]; bit.textContent = state[nm];
+        bit.addEventListener('click', () => { state[nm] = state[nm] ? 0 : 1; onChange(); });
+        const l = document.createElement('div'); l.className = 'label'; l.textContent = nm; b.appendChild(bit); b.appendChild(l); row.appendChild(b); });
+    }
+    function led(id, on) { const e = $(id); e.dataset.on = on ? 'true' : 'false'; e.textContent = on ? 'ON' : 'OFF'; }
+    function table(id, vars, cols, live) { // cols: [{h, f(env)}]; rows in 1-first... use 0-first like the labs' truth tables
+      const n = vars.length; let h = '<tr>' + vars.map(v => `<th>${v}</th>`).join('') + cols.map(c => `<th>${c.h}</th>`).join('') + '</tr>';
+      for (let k = 0; k < (1 << n); k++) { const env = {}; vars.forEach((v, i) => env[v] = (k >> (n - 1 - i)) & 1);
+        const isLive = vars.every(v => env[v] === live[v]);
+        h += `<tr class="${isLive ? 'live-row' : ''}">` + vars.map(v => `<td>${env[v]}</td>`).join('') + cols.map(c => `<td class="${c.diff && c.diff(env) ? 'diff' : ''}">${c.f(env)}</td>`).join('') + '</tr>'; }
+      $(id).innerHTML = h;
+    }
+    // ---- 10d ----
+    const s10d = { P: 1, Q: 0 };
+    function r10d() {
+      switches('sw10d', s10d, ['P', 'Q'], r10d);
+      const o = OR(s10d.P, s10d.Q), a = AND(s10d.P, s10d.Q), n = NOT(a), y = AND(o, n);
+      led('led10d', y);
+      $('sig10d').innerHTML = `P OR Q = <strong>${o}</strong> &nbsp;&middot;&nbsp; P AND Q = <strong>${a}</strong> &nbsp;&middot;&nbsp; NOT (P AND Q) = <strong>${n}</strong> &nbsp;&middot;&nbsp; Y = <strong>${y}</strong>`;
+      table('truth10d', ['P', 'Q'], [{ h: 'P OR Q', f: e => OR(e.P, e.Q) }, { h: 'NOT (P AND Q)', f: e => NOT(AND(e.P, e.Q)) }, { h: 'Y', f: e => AND(OR(e.P, e.Q), NOT(AND(e.P, e.Q))) }, { h: 'P XOR Q', f: e => e.P ^ e.Q }], s10d);
+      const ast = parseExpr('(P OR Q) AND NOT (P AND Q)'), d = expandNegated(ast), r = circuitSvg(d, ['P', 'Q'], s10d), svg = $('svg10d');
+      svg.setAttribute('width', r.w); svg.setAttribute('height', r.h); svg.setAttribute('viewBox', `0 0 ${r.w} ${r.h}`); svg.innerHTML = r.html;
+    }
+    // ---- 10e ----
+    const s10e = { P: 1, Q: 1 };
+    function r10e() {
+      switches('sw10e', s10e, ['P', 'Q'], r10e);
+      led('led10e1', AND(s10e.P, s10e.Q)); led('led10e2', NOT(AND(s10e.P, s10e.Q)));
+      table('truth10e', ['P', 'Q'], [{ h: 'LED 1<br>P AND Q', f: e => AND(e.P, e.Q) }, { h: 'LED 2<br>NOT (P AND Q)', f: e => NOT(AND(e.P, e.Q)) }], s10e);
+    }
+    // ---- 10f ----
+    const s10f = { S: 1, R: 1, I: 0 };
+    const good = e => AND(e.S, OR(e.R, e.I)), other = e => OR(AND(e.S, e.R), e.I);
+    function r10f() {
+      switches('sw10f', s10f, ['S', 'R', 'I'], r10f);
+      led('led10f', good(s10f));
+      table('truth10f', ['S', 'R', 'I'], [{ h: 'S AND (R OR I)<br>(intended)', f: good }, { h: '(S AND R) OR I<br>(no brackets)', f: other, diff: e => good(e) !== other(e) }, { h: 'differ?', f: e => good(e) !== other(e) ? '\u2260' : '', diff: e => good(e) !== other(e) }], s10f);
+      const rows = []; for (let k = 0; k < 8; k++) { const e = { S: (k >> 2) & 1, R: (k >> 1) & 1, I: k & 1 }; if (good(e) !== other(e)) rows.push(e); }
+      $('diff10f').innerHTML = `The two groupings disagree on <strong>${rows.length}</strong> of 8 rows: ` + rows.map(e => `S=${e.S}, R=${e.R}, I=${e.I}`).join('; ') + '. In those rows the unbracketed version would switch the ABS on while the car is not going faster than 60 km/h.';
+    }
+    // ---- 10g ----
+    const num = id => { const v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+    function r10g() {
+      const err = $('gErr'), t = $('gTable'), res = $('gResult'), have = $('gHave'); err.textContent = ''; have.textContent = '';
+      const Vs = num('gVs'), VL = num('gVL'), mA = num('gI'), Rc = num('gRc'), drop = num('gDrop') === null ? 0 : num('gDrop');
+      if ([Vs, VL, mA, Rc].some(v => v === null) || mA <= 0 || Rc < 0 || drop < 0) { err.textContent = 'Enter valid numbers (the current must be greater than 0).'; t.innerHTML = ''; res.textContent = ''; return; }
+      const V = Vs - drop, I = mA / 1000, vChip = I * Rc, vR = V - vChip - VL;
+      if (vR <= 0) { t.innerHTML = ''; res.innerHTML = 'The chip and the LED already use up the whole supply, so no resistor is needed (or even possible) at this current. Check the numbers.'; return; }
+      const R = vR / I;
+      t.innerHTML = `<tr><th>Part (all carry ${mA} mA)</th><th>Voltage drop</th></tr><tr><td>Battery supplies</td><td>${V.toFixed(2)} V</td></tr><tr><td>Chip (${Rc}&Omega;): ${I} &times; ${Rc}</td><td>${vChip.toFixed(2)} V</td></tr><tr><td>LED</td><td>${VL.toFixed(2)} V</td></tr><tr><td>Left for the resistor: ${V.toFixed(2)} &minus; ${vChip.toFixed(2)} &minus; ${VL.toFixed(2)}</td><td><strong>${vR.toFixed(2)} V</strong></td></tr>`;
+      res.innerHTML = `R = ${vR.toFixed(2)} V &divide; ${I} A = <strong>${R.toFixed(1)}&Omega;</strong>`;
+      const h = parseFloat($('gHaveIn').value);
+      if (!isNaN(h) && h >= 0) { const Ia = V - VL; const cur = (V - VL) / (h + Rc) * 1000; have.innerHTML = `With a ${h}&Omega; resistor the current would be <strong>${cur.toFixed(1)} mA</strong> ${cur > 20 ? '(above 20 mA: too much for the LED)' : (Math.abs(cur - mA) <= 2 ? '(close to the target)' : '')}`; }
+    }
+    [['4.5 V', '4.5'], ['5 V', '5'], ['6 V', '6']].forEach(p => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p[0]; b.addEventListener('click', () => { $('gVs').value = p[1]; r10g(); }); $('gPresets').appendChild(b); });
+    ['gVs', 'gVL', 'gI', 'gRc', 'gDrop', 'gHaveIn'].forEach(id => $(id).addEventListener('input', r10g));
+    r10d(); r10e(); r10f(); r10g();
+  </script>
+</body>
+</html>

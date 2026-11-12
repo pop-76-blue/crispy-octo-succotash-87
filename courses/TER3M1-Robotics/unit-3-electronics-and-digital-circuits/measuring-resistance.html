@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Measuring Resistance</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+
+  table.compare {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 14px;
+    margin: 16px 0;
+  }
+  table.compare th, table.compare td {
+    border: 1px solid var(--line);
+    padding: 8px 12px;
+    text-align: left;
+  }
+  table.compare th { background: var(--accent-tint); }
+  table.compare td.future { color: var(--ink-soft); font-style: italic; }
+
+  .scenario-list { display:flex; flex-direction:column; gap:10px; margin: 16px 0; }
+  .scenario-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    cursor: pointer;
+  }
+  .scenario-prompt { font-family: var(--sans); font-size: 14.5px; }
+  .scenario-answer {
+    display: none;
+    margin-top: 8px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    background: var(--accent-tint);
+    border-radius: 5px;
+    padding: 8px 12px;
+  }
+  .scenario-card[data-open="true"] .scenario-answer { display: block; }
+  .scenario-hint { font-family: var(--sans); font-size: 11.5px; color: var(--ink-soft); margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Measuring Resistance</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Measuring Resistance</h1>
+    <p class="subtitle">Unit 3 &nbsp;&middot;&nbsp; Labs 6a &amp; 6b &mdash; a third multimeter mode with its own rules</p>
+
+    <div class="panel">
+      <p>You've now met two of the multimeter's three modes. Resistance mode works completely differently from the other two &mdash; it doesn't read anything already flowing in your circuit. Instead, the multimeter emits its own small test current through just the component, at a known fixed voltage, and works out the resistance from that. Two consequences follow directly:</p>
+      <ul>
+        <li><strong>Disconnect all power first.</strong> If your circuit's own battery is still connected, its current interferes with the multimeter's test current, and the reading becomes meaningless or errors out.</li>
+        <li><strong>Isolate the component being measured.</strong> If it's still wired to other components, the multimeter reads a mix of resistances, not the one part you meant to check.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">All three multimeter modes, side by side</h2>
+      <table class="compare">
+        <tr><th>Mode</th><th>Multimeter wiring</th><th>Circuit power</th></tr>
+        <tr><td><strong>Current</strong> (Lab 3)</td><td>In series with the component</td><td>On</td></tr>
+        <tr><td class="future"><strong>Voltage</strong> (Lab 7 &mdash; coming up)</td><td class="future">In parallel with the component</td><td class="future">On</td></tr>
+        <tr><td><strong>Resistance</strong> (Lab 6)</td><td>Directly across the isolated component</td><td><strong>Off</strong> &mdash; disconnected entirely</td></tr>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Worked examples from Lab 6b</h2>
+      <table class="compare">
+        <tr><th>Component</th><th>Resistance reading</th></tr>
+        <tr><td>Single bulb</td><td>48.0 &Omega;</td></tr>
+        <tr><td>Four identical bulbs in series</td><td>192 &Omega;</td></tr>
+        <tr><td>220 &Omega; resistor</td><td>220 &Omega;</td></tr>
+      </table>
+      <p>Notice 4 &times; 48&Omega; = 192&Omega; &mdash; series resistances simply add, exactly as the Lab 6c/6d formula says. For the actual series and parallel resistance calculations (including Lab 6c and 6d), use the <a href="circuit-calculators.html">Circuit Calculators</a> page's Series/Parallel Resistance tab.</p>
+    </div>
+
+    <div class="demo">
+      <h3 style="text-align:center;">Which mode and wiring? Click each scenario to check yourself</h3>
+      <div class="scenario-list" id="scenarioList"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Before building Lab 6c, predict what happens if you try to measure resistance <em>without</em> removing the battery first &mdash; then try it in TinkerCAD and see what the multimeter actually shows.
+    </div>
+  </div>
+
+  <script>
+    const scenarios = [
+      {
+        prompt: 'You want to know how much current is flowing through a single bulb while the circuit is running.',
+        answer: 'Current mode, multimeter in series with the bulb, circuit powered on.'
+      },
+      {
+        prompt: 'You just took a 220\u03a9 resistor out of a circuit and want to double-check its actual resistance.',
+        answer: 'Resistance mode, multimeter connected across the resistor alone (isolated from everything else), and no battery connected.'
+      },
+      {
+        prompt: 'You want to find the total resistance of three resistors wired in parallel, with no battery in the circuit at all.',
+        answer: 'Resistance mode \u2014 since there\u2019s no power source, the multimeter can safely read directly across the whole parallel combination.'
+      },
+      {
+        prompt: 'You want to know the voltage drop across one bulb while the circuit is lit (coming up in Lab 7).',
+        answer: 'Voltage mode, multimeter in parallel with that bulb, circuit powered on \u2014 the one mode from Lab 7, included here for contrast.'
+      }
+    ];
+
+    function render() {
+      const list = document.getElementById('scenarioList');
+      list.innerHTML = '';
+      scenarios.forEach((s, i) => {
+        const card = document.createElement('div');
+        card.className = 'scenario-card';
+        card.dataset.open = 'false';
+        card.innerHTML = `
+          <div class="scenario-prompt">${s.prompt}</div>
+          <div class="scenario-hint">Click to reveal the correct setup</div>
+          <div class="scenario-answer">${s.answer}</div>
+        `;
+        card.addEventListener('click', () => {
+          card.dataset.open = card.dataset.open === 'true' ? 'false' : 'true';
+        });
+        list.appendChild(card);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

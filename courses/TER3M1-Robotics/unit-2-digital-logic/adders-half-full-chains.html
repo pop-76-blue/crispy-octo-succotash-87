@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Half-Adder, Full-Adder &amp; Adder Chains</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  table.truth { border-collapse:collapse; font-family:var(--mono); font-size:13.5px; margin:12px auto 4px; }
+  table.truth th, table.truth td { border:1px solid var(--line); padding:6px 14px; text-align:center; }
+  table.truth th { background:var(--accent-tint); font-family:var(--sans); font-size:12.5px; }
+  table.truth tr.live-row td { background:var(--accent-tint); font-weight:700; }
+  .center { text-align:center; }
+  .switch-row { display:flex; justify-content:center; gap:22px; margin:12px 0 4px; }
+  .switch-block { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .switch-block .label { font-family:var(--mono); font-size:13px; color:var(--ink-soft); }
+  .out-line { text-align:center; font-family:var(--sans); font-size:15px; margin:8px 0; }
+  .out-line strong { font-family:var(--mono); color:var(--accent-dark); font-size:17px; }
+  .svg-pair { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; }
+  .svg-box { overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); background:#fff; margin:8px 0; max-width:100%; }
+  .svg-box .cap { font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); text-align:center; padding-top:6px; }
+  .svg-box svg { display:block; margin:0 auto; }
+  .gate path, .gate circle { fill:#fff; stroke:#1e2430; stroke-width:2; }
+  .gate text { font-family:monospace; font-size:10px; fill:#565d6b; }
+  .bus-label { font-family:monospace; font-size:14px; font-weight:700; fill:#1e2430; }
+  .y-label { font-family:monospace; font-size:15px; font-weight:700; fill:#6b5313; }
+  .scroll-x { overflow-x:auto; }
+  table.chain { border-collapse:collapse; margin:14px auto; font-family:var(--mono); font-size:16px; }
+  table.chain th, table.chain td { border:1px solid var(--line); text-align:center; padding:6px 10px; min-width:64px; }
+  table.chain th { background:var(--accent-tint); font-family:var(--sans); font-size:12px; }
+  table.chain th .w { display:block; font-family:var(--mono); color:var(--ink-soft); font-weight:400; }
+  table.chain td.lab { text-align:right; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); background:#fff; min-width:90px; }
+  table.chain td.cout-col { background:#fbf7e8; font-weight:700; }
+  table.chain td.carry1 { color:var(--accent-dark); font-weight:700; background:#fbf3d6; }
+  table.chain tr.sumrow td { font-weight:700; }
+  .field-row { display:flex; justify-content:center; align-items:center; gap:16px; flex-wrap:wrap; margin:12px 0; font-family:var(--sans); font-size:14px; }
+  .field-row input[type="text"] { font-family:var(--mono); font-size:16px; padding:6px 10px; border:1px solid var(--line); border-radius:5px; width:110px; text-align:center; }
+  .field-row input[type="range"] { width:180px; }
+  .error-text { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+  .explain-panel { font-family:var(--sans); font-size:14.5px; background:var(--accent-tint); border-radius:var(--radius); padding:12px 16px; margin-top:8px; text-align:center; }
+  .explain-panel.warn { background:#fbe6e6; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Half-Adder, Full-Adder &amp; Chains</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Half-Adder, Full-Adder &amp; Adder Chains</h1>
+    <p class="subtitle">Unit 2 &nbsp;&middot;&nbsp; 2.9 Case Study I &mdash; how logic gates add binary numbers</p>
+
+    <div class="panel">
+      <p>In <a href="../unit-1-number-systems/adding-binary-numbers.html">Adding Binary Numbers</a> you added one column at a time: the bits in that column plus any carry, write the ones digit, carry the rest. A circuit does the same thing with gates. One <strong>adder</strong> handles one column; to add bigger numbers you <strong>chain</strong> adders, passing each column's carry to the next.</p>
+      <table class="compare">
+        <tr><th>Circuit</th><th>Inputs</th><th>Sum output</th><th>Carry output</th></tr>
+        <tr><td>Half-adder</td><td>A, B</td><td><span style="font-family:var(--mono)">A XOR B</span></td><td><span style="font-family:var(--mono)">A AND B</span></td></tr>
+        <tr><td>Full-adder</td><td>A, B, and a carry in (C)</td><td><span style="font-family:var(--mono)">(A XOR B) XOR C</span></td><td><span style="font-family:var(--mono)">(A AND B) OR ((A XOR B) AND C)</span></td></tr>
+      </table>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Half-adder</h3>
+      <div class="switch-row" id="halfSw"></div>
+      <div class="out-line" id="halfOut"></div>
+      <table class="truth" id="halfTruth"></table>
+      <div class="svg-pair">
+        <div class="svg-box"><div class="cap">Sum circuit</div><svg id="halfSumSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div class="svg-box"><div class="cap">Carry circuit</div><svg id="halfCarrySvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Full-adder</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">A and B are the two bits in this column; C is the carry coming in from the column to the right.</p>
+      <div class="switch-row" id="fullSw"></div>
+      <div class="out-line" id="fullOut"></div>
+      <table class="truth" id="fullTruth"></table>
+      <div class="svg-pair">
+        <div class="svg-box"><div class="cap">Sum circuit</div><svg id="fullSumSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div class="svg-box"><div class="cap">Carry circuit</div><svg id="fullCarrySvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Chain of full-adders</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">Each adder's carry out feeds the next adder's carry in. The first (rightmost) adder has a carry in of 0. Click the A and B bits, or type decimal numbers.</p>
+      <div class="field-row">
+        <label>Full-adders in the chain: <input type="range" id="nSlider" min="1" max="12" value="3"> <strong id="nLabel" style="font-family:var(--mono);">3</strong></label>
+      </div>
+      <div class="field-row">
+        <label>A (decimal): <input type="text" id="decA" autocomplete="off" inputmode="numeric"></label>
+        <label>B (decimal): <input type="text" id="decB" autocomplete="off" inputmode="numeric"></label>
+      </div>
+      <div class="error-text" id="chainErr"></div>
+      <div class="scroll-x"><table class="chain" id="chainTable"></table></div>
+      <div class="explain-panel" id="chainResult"></div>
+      <div class="explain-panel" id="chainNote"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">How big a sum can a chain make?</h2>
+      <p>With <em>n</em> full-adders, each input number can have <em>n</em> bits, so each is at most 2<sup>n</sup> &minus; 1. Adding two of the largest gives 2(2<sup>n</sup> &minus; 1) = <strong>2<sup>n+1</sup> &minus; 2</strong>. That needs <em>n</em> + 1 bits &mdash; which is why a chain of <em>n</em> adders has <em>n</em> sum outputs <strong>plus the final carry out</strong>. When you read an answer, write the last carry out (Cout) first, followed by the sum bits from the most significant adder down to the first.</p>
+      <div class="explain-panel" id="maxLine"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Set the chain to 2 full-adders and try several pairs of numbers. For which pairs does Cout become 1? Before you test, predict from the formula above what the largest sum with 2 adders is, and what happens to the answer if you only read the sum bits and ignore Cout. Then raise the chain to 3 adders and see which of your earlier answers change.
+    </div>
+  </div>
+
+  <script>
+/* ---- Boolean expression core (follows the course order of operations: brackets, NOT, AND, OR; ties left to right) ---- */
+const OPWORDS = ['AND','BUT','OR','NOT','XOR','XNOR','NAND','NOR'];
+function tokenize(src) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+    if (src.startsWith('&&', i)) { toks.push({ k: 'op', v: 'AND' }); i += 2; continue; }
+    if (c === '&') { toks.push({ k: 'op', v: 'AND' }); i++; continue; }
+    if (src.startsWith('||', i)) { toks.push({ k: 'op', v: 'OR' }); i += 2; continue; }
+    if (c === '|') { toks.push({ k: 'op', v: 'OR' }); i++; continue; }
+    if (c === '!' || c === '~') { toks.push({ k: 'op', v: 'NOT' }); i++; continue; }
+    if (c === '^') { toks.push({ k: 'op', v: 'XOR' }); i++; continue; }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const w = src.slice(i, j), u = w.toUpperCase();
+      if (OPWORDS.includes(u)) toks.push({ k: 'op', v: u === 'BUT' ? 'AND' : u });
+      else if (w === 'T' || u === 'TRUE') toks.push({ k: 'const', v: 1 });
+      else if (w === 'F' || u === 'FALSE') toks.push({ k: 'const', v: 0 });
+      else toks.push({ k: 'var', v: w });
+      i = j; continue;
+    }
+    if (c === '0' || c === '1') { toks.push({ k: 'const', v: Number(c) }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '"');
+  }
+  return toks;
+}
+function parseExpr(src, opts) {
+  opts = opts || {};
+  const toks = tokenize(src); let p = 0;
+  if (!toks.length) throw new Error('Type an expression first.');
+  const levels = opts.xorSameAsOr
+    ? [['OR', 'NOR', 'XOR', 'XNOR'], ['AND', 'NAND']]
+    : [['OR', 'NOR'], ['XOR', 'XNOR'], ['AND', 'NAND']];
+  const isOp = set => toks[p] && toks[p].k === 'op' && set.includes(toks[p].v);
+  function level(idx) {
+    if (idx === levels.length) return unary();
+    let left = level(idx + 1);
+    while (isOp(levels[idx])) { const op = toks[p++].v; const right = level(idx + 1); left = { t: 'bin', op, l: left, r: right }; }
+    return left;
+  }
+  function unary() {
+    if (isOp(['NOT'])) { p++; return { t: 'not', a: unary() }; }
+    return primary();
+  }
+  function primary() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early \u2014 something is missing after the last operator.');
+    if (t.k === '(') { p++; const e = level(0); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return e; }
+    if (t.k === 'var') { p++; return { t: 'var', name: t.v }; }
+    if (t.k === 'const') { p++; return { t: 'const', v: t.v }; }
+    if (t.k === ')') throw new Error('There is a closing bracket with no matching opening bracket.');
+    throw new Error('An operand (a variable or a bracket) was expected here, but found "' + t.v + '".');
+  }
+  const e = level(0);
+  if (p < toks.length) {
+    const t = toks[p];
+    throw new Error(t.k === ')' ? 'There is a closing bracket with no matching opening bracket.' : 'Unexpected "' + (t.v || t.k) + '" \u2014 is an operator missing before it?');
+  }
+  return e;
+}
+function evalNode(n, env) {
+  if (n.t === 'var') return env[n.name];
+  if (n.t === 'const') return n.v;
+  if (n.t === 'not') return 1 - evalNode(n.a, env);
+  const a = evalNode(n.l, env), b = evalNode(n.r, env);
+  switch (n.op) {
+    case 'AND': return a & b; case 'OR': return a | b; case 'XOR': return a ^ b;
+    case 'NAND': return 1 - (a & b); case 'NOR': return 1 - (a | b); default: return 1 - (a ^ b);
+  }
+}
+function varsOf(n, acc) {
+  acc = acc || [];
+  if (n.t === 'var') { if (!acc.includes(n.name)) acc.push(n.name); }
+  else if (n.t === 'not') varsOf(n.a, acc);
+  else if (n.t === 'bin') { varsOf(n.l, acc); varsOf(n.r, acc); }
+  return acc;
+}
+function textOf(n, wrap) {
+  if (n.t === 'var') return n.name;
+  if (n.t === 'const') return n.v ? 'T' : 'F';
+  if (n.t === 'not') { const s = 'NOT ' + textOf(n.a, true); return (wrap && n.a.t !== 'bin') ? '(' + s + ')' : s; }
+  const s = textOf(n.l, true) + ' ' + n.op + ' ' + textOf(n.r, true);
+  return wrap ? '(' + s + ')' : s;
+}
+function stepsOf(n, out, seen) {
+  out = out || []; seen = seen || {};
+  if (n.t === 'not') stepsOf(n.a, out, seen);
+  else if (n.t === 'bin') { stepsOf(n.l, out, seen); stepsOf(n.r, out, seen); }
+  if (n.t !== 'var' && n.t !== 'const') { const lab = textOf(n, false); if (!seen[lab]) { seen[lab] = 1; out.push({ node: n, label: lab }); } }
+  return out;
+}
+function expandNegated(n) {
+  if (n.t === 'not') return { t: 'not', a: expandNegated(n.a) };
+  if (n.t !== 'bin') return n;
+  const l = expandNegated(n.l), r = expandNegated(n.r);
+  const base = { NAND: 'AND', NOR: 'OR', XNOR: 'XOR' }[n.op];
+  return base ? { t: 'not', a: { t: 'bin', op: base, l, r } } : { t: 'bin', op: n.op, l, r };
+}
+function allRows(vars) {
+  const n = vars.length, N = 1 << n, rows = [];
+  for (let k = 0; k < N; k++) { const env = {}; vars.forEach((v, i) => { env[v] = ((N - 1 - k) >> (n - 1 - i)) & 1; }); rows.push(env); }
+  return rows;
+}
+
+/* ---- Circuit drawing (shared by the drawer and the circuit reader) ---- */
+const GW = 50, NW = 42, GH = 36, SLOT = 60, BUSGAP = 28, LEFT = 34, TOP = 56;
+function annotate(n, e) { // sets .val on every node
+  if (n.t === 'var') n.val = e[n.name];
+  else if (n.t === 'not') { annotate(n.a, e); n.val = 1 - n.a.val; }
+  else { annotate(n.l, e); annotate(n.r, e); n.val = evalNode(n, e); }
+}
+function hasConst(n) { return n.t === 'const' || (n.t === 'not' && hasConst(n.a)) || (n.t === 'bin' && (hasConst(n.l) || hasConst(n.r))); }
+const wcol = v => v ? '#2e7d32' : '#9aa0aa';
+function circuitSvg(d, vars, env, outName) {
+  annotate(d, env);
+  let slot = 0;
+  (function walk(n) { if (n.t === 'var') n.y = TOP + slot++ * SLOT; else if (n.t === 'not') walk(n.a); else { walk(n.l); walk(n.r); } })(d);
+  (function lay(n) {
+    if (n.t === 'var') { n.lev = 0; return; }
+    if (n.t === 'not') { lay(n.a); n.lev = n.a.lev + 1; n.y = n.a.y; return; }
+    lay(n.l); lay(n.r); n.lev = 1 + Math.max(n.l.lev, n.r.lev); n.y = (n.l.y + n.r.y) / 2;
+  })(d);
+  const nv = vars.length, busX = {}; vars.forEach((v, i) => busX[v] = LEFT + i * BUSGAP);
+  const busEnd = LEFT + nv * BUSGAP + 8, COLW = GW + 58;
+  const cxOf = lev => busEnd + 34 + (lev - 1) * COLW + GW / 2;
+  const wires = [], gates = [], labels = [];
+  const pinOut = n => n.t === 'var' ? { x: busX[n.name], y: n.y } : { x: cxOf(n.lev) + (n.t === 'not' ? NW : GW) / 2, y: n.y };
+  const pinX = n => n.op === 'XOR' ? -GW / 2 - 2 : n.op === 'OR' ? -GW / 2 + 5 : -GW / 2;
+  function wire(from, to, v) {
+    let mx = to.x - 14; if (mx < from.x + 6) mx = (from.x + to.x) / 2;
+    wires.push(`<path d="M${from.x} ${from.y} H${mx} V${to.y} H${to.x}" fill="none" stroke="${wcol(v)}" stroke-width="2.6" stroke-linejoin="round"/>`);
+  }
+  (function emit(n) {
+    if (n.t === 'var') return;
+    const cx = cxOf(n.lev), cy = n.y, x0 = cx - GW / 2, y0 = cy - GH / 2;
+    if (n.label) { const o = pinOut(n); labels.push(`<text class="wire-label" x="${o.x + 6}" y="${cy - 8}">${n.label}</text>`); }
+    if (n.t === 'not') {
+      emit(n.a);
+      const xn = cx - NW / 2;
+      wire(pinOut(n.a), { x: xn, y: cy }, n.a.val);
+      gates.push(`<g class="gate" data-op="NOT"><path d="M${xn} ${cy - 18} L${xn + 34} ${cy} L${xn} ${cy + 18} Z"/><circle cx="${xn + 38}" cy="${cy}" r="4"/><text x="${cx}" y="${cy + 32}" text-anchor="middle">NOT</text></g>`);
+      wires.push(`<line x1="${xn + 42}" y1="${cy}" x2="${xn + 46}" y2="${cy}" stroke="${wcol(n.val)}" stroke-width="2.6"/>`);
+      return;
+    }
+    emit(n.l); emit(n.r);
+    const px = cx + pinX(n);
+    wire(pinOut(n.l), { x: px, y: cy - 9 }, n.l.val);
+    wire(pinOut(n.r), { x: px, y: cy + 9 }, n.r.val);
+    let shape;
+    if (n.op === 'AND') shape = `<path d="M${x0} ${y0} H${x0 + 28} A22 18 0 0 1 ${x0 + 28} ${y0 + GH} H${x0} Z"/>`;
+    else shape = `<path d="M${x0} ${y0} Q${x0 + 30} ${y0} ${x0 + 50} ${cy} Q${x0 + 30} ${y0 + GH} ${x0} ${y0 + GH} Q${x0 + 14} ${cy} ${x0} ${y0} Z"/>` +
+      (n.op === 'XOR' ? `<path d="M${x0 - 7} ${y0} Q${x0 + 7} ${cy} ${x0 - 7} ${y0 + GH}" style="fill:none"/>` : '');
+    gates.push(`<g class="gate" data-op="${n.op}">${shape}<text x="${cx}" y="${cy + 32}" text-anchor="middle">${n.op}</text></g>`);
+  })(d);
+  const root = pinOut(d), W = cxOf(d.lev) + GW / 2 + 110 + Math.max(0, ((outName || 'Y').length - 1) * 9), H = TOP + (slot - 1) * SLOT + 62;
+  wires.push(`<line x1="${root.x + (d.t === 'not' ? 4 : 0)}" y1="${root.y}" x2="${root.x + 52}" y2="${root.y}" stroke="${wcol(d.val)}" stroke-width="2.6"/>`);
+  const taps = [];
+  (function collect(n) { if (n.t === 'var') taps.push(n); else if (n.t === 'not') collect(n.a); else { collect(n.l); collect(n.r); } })(d);
+  const buses = vars.map(v => {
+    const ys = taps.filter(t => t.name === v).map(t => t.y), bottom = Math.max(...ys) + 8;
+    return `<line x1="${busX[v]}" y1="${TOP - 24}" x2="${busX[v]}" y2="${bottom}" stroke="${wcol(env[v])}" stroke-width="2.6"/>` +
+      `<text class="bus-label" x="${busX[v]}" y="${TOP - 32}" text-anchor="middle">${v}</text>`;
+  }).join('');
+  const tapDots = taps.map(t => `<circle cx="${busX[t.name]}" cy="${t.y}" r="4" fill="${wcol(env[t.name])}"/>`).join('');
+  const html = buses + wires.join('') + tapDots + gates.join('') + labels.join('') +
+    `<text class="y-label" x="${root.x + 58}" y="${root.y + 5}">${outName || 'Y'} = ${d.val}</text>`;
+  return { html, w: W, h: H, y: d.val };
+}
+
+    const $ = id => document.getElementById(id);
+
+    function drawExpr(svgId, expr, vars, env, name) {
+      const ast = parseExpr(expr), d = expandNegated(ast), r = circuitSvg(d, vars, env, name);
+      const svg = $(svgId);
+      svg.setAttribute('width', r.w); svg.setAttribute('height', r.h); svg.setAttribute('viewBox', `0 0 ${r.w} ${r.h}`);
+      svg.innerHTML = r.html; return r.y;
+    }
+    function switchRow(rowId, state, names, onChange) {
+      const row = $(rowId); row.innerHTML = '';
+      names.forEach(nm => {
+        const b = document.createElement('div'); b.className = 'switch-block';
+        const bit = document.createElement('div'); bit.className = 'bit'; bit.dataset.on = state[nm]; bit.textContent = state[nm];
+        bit.addEventListener('click', () => { state[nm] = state[nm] ? 0 : 1; onChange(); });
+        const l = document.createElement('div'); l.className = 'label'; l.textContent = nm;
+        b.appendChild(bit); b.appendChild(l); row.appendChild(b);
+      });
+    }
+
+    // ---------- half-adder ----------
+    const half = { A: 1, B: 1 };
+    function renderHalf() {
+      switchRow('halfSw', half, ['A', 'B'], renderHalf);
+      const s = half.A ^ half.B, c = half.A & half.B;
+      $('halfOut').innerHTML = `Sum = <strong>${s}</strong> &nbsp;&middot;&nbsp; Carry = <strong>${c}</strong> &nbsp;&nbsp;(${half.A} + ${half.B} = ${(half.A + half.B).toString(2)}<sub>2</sub>)`;
+      let h = '<tr><th>A</th><th>B</th><th>A AND B<br>(carry)</th><th>A XOR B<br>(sum)</th></tr>';
+      [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(([a, b]) => {
+        h += `<tr class="${a === half.A && b === half.B ? 'live-row' : ''}"><td>${a}</td><td>${b}</td><td>${a & b}</td><td>${a ^ b}</td></tr>`;
+      });
+      $('halfTruth').innerHTML = h;
+      drawExpr('halfSumSvg', 'A XOR B', ['A', 'B'], half, 'Sum');
+      drawExpr('halfCarrySvg', 'A AND B', ['A', 'B'], half, 'Carry');
+    }
+
+    // ---------- full-adder ----------
+    const full = { A: 1, B: 1, C: 1 };
+    function renderFull() {
+      switchRow('fullSw', full, ['A', 'B', 'C'], renderFull);
+      const x = full.A ^ full.B, s = x ^ full.C, c = (full.A & full.B) | (x & full.C);
+      $('fullOut').innerHTML = `Sum = <strong>${s}</strong> &nbsp;&middot;&nbsp; Carry out = <strong>${c}</strong> &nbsp;&nbsp;(${full.A} + ${full.B} + ${full.C} = ${(full.A + full.B + full.C).toString(2)}<sub>2</sub>)`;
+      let h = '<tr><th>A</th><th>B</th><th>C (carry in)</th><th>Carry out</th><th>Sum</th></tr>';
+      for (let k = 0; k < 8; k++) {
+        const a = (k >> 2) & 1, b = (k >> 1) & 1, ci = k & 1, xx = a ^ b;
+        h += `<tr class="${a === full.A && b === full.B && ci === full.C ? 'live-row' : ''}"><td>${a}</td><td>${b}</td><td>${ci}</td><td>${(a & b) | (xx & ci)}</td><td>${xx ^ ci}</td></tr>`;
+      }
+      $('fullTruth').innerHTML = h;
+      drawExpr('fullSumSvg', '(A XOR B) XOR C', ['A', 'B', 'C'], full, 'Sum');
+      drawExpr('fullCarrySvg', '(A AND B) OR ((A XOR B) AND C)', ['A', 'B', 'C'], full, 'Carry');
+    }
+
+    // ---------- chain ----------
+    let n = 3, A = [1, 0, 1], B = [0, 1, 1]; // index 0 = least significant bit
+    const toDec = bits => bits.reduce((s, b, i) => s + b * Math.pow(2, i), 0);
+    const toBits = (x, len) => { const a = []; for (let i = 0; i < len; i++) a.push(Math.floor(x / Math.pow(2, i)) % 2); return a; };
+    function chain() {
+      let c = 0; const st = [];
+      for (let i = 0; i < n; i++) {
+        const a = A[i], b = B[i], x = a ^ b;
+        st.push({ a, b, cin: c, s: x ^ c, cout: (a & b) | (x & c) }); c = st[i].cout;
+      }
+      return { st, cout: c };
+    }
+    function renderChain(syncInputs) {
+      const { st, cout } = chain();
+      $('nLabel').textContent = n;
+      let h = '<tr><th></th><th>Cout</th>';
+      for (let i = n - 1; i >= 0; i--) h += `<th>adder ${i + 1}<span class="w">2<sup>${i}</sup> place</span></th>`;
+      h += '</tr>';
+      h += '<tr><td class="lab">carry in</td><td></td>' + st.slice().reverse().map(s => `<td class="${s.cin ? 'carry1' : ''}">${s.cin}</td>`).join('') + '</tr>';
+      h += '<tr><td class="lab">A</td><td></td>' + st.slice().reverse().map((s, j) => `<td><div class="bit" data-w="A" data-i="${n - 1 - j}" data-on="${s.a}">${s.a}</div></td>`).join('') + '</tr>';
+      h += '<tr><td class="lab">B</td><td></td>' + st.slice().reverse().map((s, j) => `<td><div class="bit" data-w="B" data-i="${n - 1 - j}" data-on="${s.b}">${s.b}</div></td>`).join('') + '</tr>';
+      h += `<tr class="sumrow"><td class="lab">sum</td><td class="cout-col">${cout}</td>` + st.slice().reverse().map(s => `<td>${s.s}</td>`).join('') + '</tr>';
+      h += '<tr><td class="lab">carry out</td><td></td>' + st.slice().reverse().map(s => `<td class="${s.cout ? 'carry1' : ''}">${s.cout}</td>`).join('') + '</tr>';
+      $('chainTable').innerHTML = h;
+      $('chainTable').querySelectorAll('.bit').forEach(el => el.addEventListener('click', () => {
+        const arr = el.dataset.w === 'A' ? A : B, i = Number(el.dataset.i); arr[i] = arr[i] ? 0 : 1; $('chainErr').textContent = ''; renderChain(true);
+      }));
+      const a = toDec(A), b = toDec(B), total = a + b;
+      const sumBits = st.slice().reverse().map(s => s.s).join(''), fullBits = String(cout) + sumBits;
+      $('chainResult').innerHTML = `${a} + ${b} = <strong>${total}</strong> &nbsp;&middot;&nbsp; reading Cout then the sums: <strong style="font-family:var(--mono)">${cout} ${sumBits}</strong> = ${fullBits}<sub>2</sub> = <strong>${parseInt(fullBits, 2)}</strong> ${parseInt(fullBits, 2) === total ? '\u2713' : '\u2717'}`;
+      const onlySum = parseInt(sumBits, 2);
+      const note = $('chainNote');
+      if (cout) { note.className = 'explain-panel warn'; note.innerHTML = `The answer needs <strong>${n + 1} bits</strong>, one more than the ${n} sum outputs. The extra bit is Cout. If you read only the ${n} sum bits you would get <strong>${onlySum}</strong>, which is ${total - onlySum} too small.`; }
+      else { note.className = 'explain-panel'; note.innerHTML = `The answer fits in the ${n} sum outputs, so Cout is 0.`; }
+      $('maxLine').innerHTML = `With <strong>${n}</strong> full-adder${n === 1 ? '' : 's'}: largest sum = 2<sup>${n}+1</sup> &minus; 2 = <strong>${Math.pow(2, n + 1) - 2}</strong>, using ${n + 1} output bits (Cout + ${n} sums).`;
+      if (syncInputs) { $('decA').value = a; $('decB').value = b; }
+    }
+    function fromDecimal(which) {
+      const el = $(which === 'A' ? 'decA' : 'decB'), raw = el.value.trim(), max = Math.pow(2, n) - 1;
+      if (!/^\d+$/.test(raw)) { $('chainErr').textContent = 'Enter a whole number (digits 0\u20139).'; return; }
+      const v = Number(raw);
+      if (v > max) { $('chainErr').textContent = `${which} = ${v} needs more than ${n} bit${n === 1 ? '' : 's'}; with ${n} adder${n === 1 ? '' : 's'} each input can be at most ${max}. Add more adders or use a smaller number.`; return; }
+      $('chainErr').textContent = '';
+      const bits = toBits(v, n); if (which === 'A') A = bits; else B = bits;
+      renderChain(false);
+    }
+    $('decA').addEventListener('input', () => fromDecimal('A'));
+    $('decB').addEventListener('input', () => fromDecimal('B'));
+    $('nSlider').addEventListener('input', () => {
+      const m = Number($('nSlider').value);
+      while (A.length < m) { A.push(0); B.push(0); }
+      A = A.slice(0, m); B = B.slice(0, m); n = m; $('chainErr').textContent = ''; renderChain(true);
+    });
+
+    renderHalf(); renderFull(); renderChain(true);
+  </script>
+</body>
+</html>

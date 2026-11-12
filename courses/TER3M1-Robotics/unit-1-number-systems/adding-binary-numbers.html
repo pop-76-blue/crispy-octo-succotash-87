@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Adding Binary Numbers</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:8px 12px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  .center { text-align:center; }
+  .mode-row { display:flex; justify-content:center; gap:8px; margin:6px 0 14px; flex-wrap:wrap; }
+  .op-list { display:flex; flex-direction:column; align-items:center; gap:8px; margin:10px 0; }
+  .op-row { display:flex; align-items:center; gap:8px; font-family:var(--sans); font-size:13px; color:var(--ink-soft); }
+  .op-row input { font-family:var(--mono); font-size:16px; padding:6px 10px; border:1px solid var(--line); border-radius:5px; width:200px; text-align:right; }
+  .small-btn { font-family:var(--sans); font-size:13px; padding:5px 10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:5px; cursor:pointer; }
+  .small-btn.add { border-color:var(--accent); color:var(--accent-dark); }
+  .btn { font-family:var(--sans); font-size:13.5px; padding:7px 14px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:5px; cursor:pointer; }
+  .btn.secondary { background:var(--surface); color:var(--ink); border-color:var(--line); }
+  .btn:disabled { opacity:.45; cursor:default; }
+  .btn-row { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .error-text { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+  .conv-line { text-align:center; font-family:var(--mono); font-size:13px; color:var(--ink-soft); margin:2px 0; }
+  .scroll-x { overflow-x:auto; }
+  table.addtbl { border-collapse:collapse; margin:14px auto; font-family:var(--mono); font-size:20px; }
+  table.addtbl td { width:38px; height:38px; text-align:center; }
+  table.addtbl td.lab { width:auto; padding-right:12px; text-align:right; font-family:var(--sans); font-size:12px; color:var(--ink-soft); }
+  table.addtbl tr.carry td { font-size:15px; color:var(--accent-dark); font-weight:700; height:26px; }
+  table.addtbl tr.opr td.pad { color:#c3c8d0; }
+  table.addtbl tr.line td { border-top:2px solid var(--ink); height:2px; padding:0; }
+  table.addtbl tr.res td { font-weight:700; }
+  table.addtbl td.active { background:var(--accent-tint); }
+  .explain-panel { font-family:var(--sans); font-size:14.5px; background:var(--accent-tint); border-radius:var(--radius); padding:12px 16px; margin-top:6px; min-height:22px; text-align:center; }
+  .check-note { text-align:center; font-family:var(--sans); font-size:13.5px; color:var(--ink-soft); margin-top:8px; }
+  .check-note.ok { color:#2e7d32; font-weight:700; }
+  input.num-input { font-family:var(--mono); font-size:18px; padding:6px 10px; border:1px solid var(--line); border-radius:5px; width:200px; text-align:center; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Adding Binary Numbers</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Adding Binary Numbers</h1>
+    <p class="subtitle">Unit 1 &nbsp;&middot;&nbsp; 1.5 Adding binary numbers</p>
+
+    <div class="panel">
+      <p>Adding in binary works exactly like adding in decimal &mdash; line the numbers up, add one column at a time starting from the right, and carry when a column is too big for one digit. In decimal a column is "too big" at 10; in binary it's too big at <strong>2</strong>. There are only four single-bit sums to remember:</p>
+      <table class="compare">
+        <tr><th>Sum</th><th>Result</th></tr>
+        <tr><td>0 + 0</td><td>0</td></tr>
+        <tr><td>0 + 1</td><td>1</td></tr>
+        <tr><td>1 + 0</td><td>1</td></tr>
+        <tr><td>1 + 1</td><td>10 in binary &mdash; write <strong>0</strong>, <strong>carry 1</strong> into the next column</td></tr>
+      </table>
+      <p>If one number has fewer bits than the other, add leading zeros so both have the same number of bits (the greyed-out zeros in the table below). Each column's total is: the bits in that column <em>plus</em> the carry coming in. Write the ones digit of that total (it's 0 or 1), and carry the rest.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Column-by-column adder</h3>
+      <div class="mode-row" id="modeRow">
+        <button class="op-btn" data-mode="bin" data-active="true">Enter binary numbers</button>
+        <button class="op-btn" data-mode="dec">Enter decimal numbers</button>
+      </div>
+      <div class="op-list" id="opList"></div>
+      <div class="center"><button class="small-btn add" id="addOpBtn">+ Add another number</button></div>
+      <div class="error-text" id="errBox"></div>
+      <div id="convLines"></div>
+      <div class="scroll-x"><table class="addtbl" id="addTable"></table></div>
+      <div class="explain-panel" id="explainPanel"></div>
+      <div class="btn-row">
+        <button class="btn secondary" id="backBtn">&larr; Back</button>
+        <button class="btn" id="nextBtn">Next column &rarr;</button>
+        <button class="btn secondary" id="allBtn">Show all</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+      <div class="check-note" id="checkNote"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Where this goes next: adding with logic gates</h2>
+      <p>Look at a single column with just two bits and no carry coming in. The bit you write is 1 when the two bits are <em>different</em>, and the carry is 1 only when <em>both</em> bits are 1. That is exactly XOR for the sum and AND for the carry. A circuit built from just those two gates is called a half-adder, and you can try both gates in the <a href="../unit-2-digital-logic/truth-table-builder.html">Truth Table Builder</a>: type <span style="font-family:var(--mono)">A XOR B</span> and <span style="font-family:var(--mono)">A AND B</span> and compare their columns with the four sums in the table above. The <a href="../unit-2-digital-logic/adders-half-full-chains.html">Half-Adder, Full-Adder &amp; Chains</a> page then shows how these circuits are chained to add longer numbers.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">How many bits does a number need?</h3>
+      <p class="center" style="color:var(--ink-soft); font-size:13.5px; font-family:var(--sans);">You can answer this without converting: compare the number with the powers of 2 (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, &hellip;). With <em>b</em> bits you can count from 0 up to 2<sup>b</sup> &minus; 1.</p>
+      <div class="center"><input type="text" class="num-input" id="bitsInput" value="19" inputmode="numeric"></div>
+      <div class="error-text" id="bitsErr"></div>
+      <div class="explain-panel" id="bitsOut"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Add two numbers by hand in binary, then enter the same two numbers here and use <em>Next column</em> to compare each column with your own work. Then switch to decimal mode and enter two decimal numbers: the tool converts them to binary with the same number of bits, adds them, and checks the answer by converting back &mdash; the same three-step method as Exercise 3.
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let mode = 'bin', ops = ['1011', '1100'], step = 0, model = null;
+
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+    function buildModel() {
+      const err = $('errBox'); err.textContent = '';
+      const bins = [];
+      for (let i = 0; i < ops.length; i++) {
+        const s = ops[i].trim();
+        if (s === '') { err.textContent = 'Number ' + (i + 1) + ' is empty.'; return null; }
+        if (mode === 'bin') {
+          if (!/^[01]+$/.test(s)) { err.textContent = 'Number ' + (i + 1) + ' must use only the digits 0 and 1.'; return null; }
+          if (s.length > 24) { err.textContent = 'Please keep each number to 24 bits or fewer.'; return null; }
+          bins.push(s);
+        } else {
+          if (!/^\d+$/.test(s)) { err.textContent = 'Number ' + (i + 1) + ' must be a whole number (digits 0\u20139).'; return null; }
+          const n = Number(s);
+          if (n > 16777215) { err.textContent = 'Please keep each number below 16,777,216 (24 bits).'; return null; }
+          bins.push(n.toString(2));
+        }
+      }
+      const W = Math.max(...bins.map(b => b.length));
+      const bitAt = (b, p) => (p < b.length ? Number(b[b.length - 1 - p]) : 0);
+      const cols = []; let carry = 0, p = 0;
+      while (p < W || carry > 0) {
+        const bits = bins.map(b => bitAt(b, p));
+        const total = bits.reduce((a, x) => a + x, 0) + carry;
+        cols.push({ p, bits, cin: carry, total, bit: total % 2, cout: Math.floor(total / 2) });
+        carry = Math.floor(total / 2); p++;
+      }
+      const resultBits = cols.map(c => c.bit).reverse().join('');
+      const decs = bins.map(b => parseInt(b, 2));
+      return { bins, W, cols, D: cols.length, resultBits, decs, sum: decs.reduce((a, x) => a + x, 0) };
+    }
+
+    function renderOps() {
+      const list = $('opList'); list.innerHTML = '';
+      ops.forEach((v, i) => {
+        const row = document.createElement('div'); row.className = 'op-row';
+        const lab = document.createElement('span'); lab.textContent = (i === 0 ? '' : '+ ') + 'number ' + (i + 1);
+        lab.style.minWidth = '80px'; lab.style.textAlign = 'right';
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = v; inp.setAttribute('inputmode', 'numeric'); inp.autocomplete = 'off';
+        inp.addEventListener('input', () => { ops[i] = inp.value; step = 0; render(); });
+        row.appendChild(lab); row.appendChild(inp);
+        if (ops.length > 2) {
+          const rm = document.createElement('button'); rm.className = 'small-btn'; rm.textContent = '\u2212';
+          rm.addEventListener('click', () => { ops.splice(i, 1); step = 0; renderOps(); render(); });
+          row.appendChild(rm);
+        }
+        list.appendChild(row);
+      });
+      $('addOpBtn').style.display = ops.length >= 4 ? 'none' : '';
+    }
+
+    function render() {
+      model = buildModel();
+      const tbl = $('addTable'), exp = $('explainPanel'), note = $('checkNote'), conv = $('convLines');
+      note.textContent = ''; note.className = 'check-note'; conv.innerHTML = '';
+      if (!model) { tbl.innerHTML = ''; exp.textContent = ''; $('nextBtn').disabled = $('backBtn').disabled = $('allBtn').disabled = true; return; }
+      $('nextBtn').disabled = step >= model.D; $('backBtn').disabled = step <= 0; $('allBtn').disabled = step >= model.D;
+      if (mode === 'dec') conv.innerHTML = model.decs.map((d, i) => `<div class="conv-line">${d} = ${model.bins[i]}<sub>2</sub></div>`).join('') +
+        '<div class="conv-line">(short numbers get leading zeros so every number has the same number of bits)</div>';
+      const D = model.D, cols = model.cols;
+      let h = '';
+      // carry row (carry INTO each column, shown once it has been produced)
+      h += '<tr class="carry"><td class="lab">carry</td>';
+      for (let j = 0; j < D; j++) { const c = cols[D - 1 - j]; h += `<td class="${c.p === step - 1 ? 'active' : ''}">${c.p >= 1 && c.p <= step && c.cin > 0 ? c.cin : ''}</td>`; }
+      h += '</tr>';
+      model.bins.forEach((b, i) => {
+        h += `<tr class="opr"><td class="lab">${i === model.bins.length - 1 ? '+' : ''}</td>`;
+        for (let j = 0; j < D; j++) {
+          const p = D - 1 - j, real = p < b.length, digit = real ? b[b.length - 1 - p] : (p < model.W ? '0' : '');
+          h += `<td class="${real ? '' : 'pad'} ${p === step - 1 ? 'active' : ''}">${digit}</td>`;
+        }
+        h += '</tr>';
+      });
+      h += `<tr class="line"><td class="lab"></td>${'<td></td>'.repeat(D)}</tr>`;
+      h += '<tr class="res"><td class="lab">sum</td>';
+      for (let j = 0; j < D; j++) { const c = cols[D - 1 - j]; h += `<td class="${c.p === step - 1 ? 'active' : ''}">${c.p < step ? c.bit : ''}</td>`; }
+      h += '</tr>';
+      tbl.innerHTML = h;
+      if (step === 0) exp.textContent = 'Press \u201cNext column\u201d to add the rightmost column first.';
+      else {
+        const c = cols[step - 1];
+        const parts = c.bits.join(' + ') + (c.cin > 0 ? ' + carry ' + c.cin : '');
+        exp.innerHTML = `Column ${step} (the 2<sup>${c.p}</sup> place): ${parts} = <strong>${c.total}</strong>` +
+          (c.total >= 2 ? ` = ${c.total.toString(2)}<sub>2</sub> &rarr; write <strong>${c.bit}</strong>, carry <strong>${c.cout}</strong>` : ` &rarr; write <strong>${c.bit}</strong>, no carry`) + '.';
+      }
+      if (step >= model.D) {
+        const back = parseInt(model.resultBits, 2);
+        note.className = 'check-note ok';
+        note.innerHTML = `Result: <strong style="font-family:var(--mono)">${model.resultBits}</strong><sub>2</sub> &nbsp;&middot;&nbsp; check in decimal: ${model.decs.join(' + ')} = ${model.sum}, and ${model.resultBits}<sub>2</sub> = ${back} ${back === model.sum ? '\u2713' : '\u2717'}`;
+      }
+    }
+
+    $('nextBtn').addEventListener('click', () => { if (model && step < model.D) { step++; render(); } });
+    $('backBtn').addEventListener('click', () => { if (step > 0) { step--; render(); } });
+    $('allBtn').addEventListener('click', () => { if (model) { step = model.D; render(); } });
+    $('resetBtn').addEventListener('click', () => { step = 0; render(); });
+    $('addOpBtn').addEventListener('click', () => { if (ops.length < 4) { ops.push(mode === 'bin' ? '1' : '1'); step = 0; renderOps(); render(); } });
+    document.querySelectorAll('#modeRow .op-btn').forEach(b => b.addEventListener('click', () => {
+      mode = b.dataset.mode;
+      document.querySelectorAll('#modeRow .op-btn').forEach(x => x.dataset.active = x === b ? 'true' : 'false');
+      ops = mode === 'bin' ? ['1011', '1100'] : ['11', '12']; step = 0; renderOps(); render();
+    }));
+
+    // ---- how many bits? ----
+    function renderBits() {
+      const raw = $('bitsInput').value.trim().replace(/,/g, ''), err = $('bitsErr'), out = $('bitsOut');
+      err.textContent = '';
+      if (!/^\d+$/.test(raw)) { err.textContent = 'Enter a whole number (0 or more).'; out.textContent = ''; return; }
+      const n = Number(raw);
+      if (n > 1e15) { err.textContent = 'Please use a number below 1,000,000,000,000,000.'; out.textContent = ''; return; }
+      let b = 0, p = 1; while (p <= n) { p *= 2; b++; }
+      if (n === 0) { out.innerHTML = '0 needs just <strong>1 bit</strong>.'; return; }
+      out.innerHTML = `2<sup>${b - 1}</sup> = ${(p / 2).toLocaleString()} &le; ${n.toLocaleString()} &lt; 2<sup>${b}</sup> = ${p.toLocaleString()}<br>` +
+        `So <strong>${b} bit${b === 1 ? '' : 's'}</strong> are needed. (${b} bits can count from 0 up to ${(p - 1).toLocaleString()}.)`;
+    }
+    $('bitsInput').addEventListener('input', renderBits);
+
+    renderOps(); render(); renderBits();
+  </script>
+</body>
+</html>

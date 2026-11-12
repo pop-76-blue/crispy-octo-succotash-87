@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Conditions: if, if-else, switch &amp; Compound Conditions</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  p code, td code, li code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  .center { text-align:center; }
+  .tabs { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:10px 0 16px; }
+  pre.code { background:#1e2430; color:#aab2c0; font-family:var(--mono); font-size:13.5px; padding:10px 0; border-radius:var(--radius); overflow-x:auto; line-height:1.55; margin:10px 0; }
+  pre.code .ln { display:block; padding:0 16px; white-space:pre; }
+  pre.code .ln.on { background:#3a3320; color:#fff6d8; box-shadow:inset 3px 0 0 #e0b84a; }
+  .field-row { display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0; font-family:var(--sans); font-size:14px; }
+  .field-row input[type="text"] { font-family:var(--mono); font-size:15px; padding:6px 10px; border:1px solid var(--line); border-radius:5px; width:130px; text-align:center; }
+  .term { background:#1e2430; color:#d8f3dc; font-family:var(--mono); font-size:14px; padding:12px 14px; border-radius:var(--radius); min-height:46px; overflow-x:auto; line-height:1.5; white-space:pre; }
+  .term .typed { color:#7cc4ff; }
+  .conds { font-family:var(--sans); font-size:14px; margin:10px 0; }
+  .conds .c { background:var(--accent-tint); border-radius:var(--radius); padding:8px 12px; margin:6px 0; }
+  .conds .c strong.T { color:#2e7d32; } .conds .c strong.F { color:#b3261e; }
+  .conds .c code { font-family:var(--mono); }
+  .note { font-family:var(--sans); font-size:13.5px; color:#8a5a00; background:#fff4d6; border-radius:var(--radius); padding:8px 12px; margin:8px 0; }
+  .input-box { font-family:var(--mono); font-size:16px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; width:100%; max-width:520px; }
+  .scroll-x { overflow-x:auto; }
+  table.steps { width:100%; border-collapse:collapse; margin:10px 0; font-size:14px; }
+  table.steps th, table.steps td { border:1px solid var(--line); padding:6px 11px; text-align:left; }
+  table.steps th { background:var(--accent-tint); font-family:var(--sans); } table.steps td.expr { font-family:var(--mono); white-space:nowrap; } table.steps td.n { width:36px; text-align:center; color:var(--ink-soft); font-family:var(--mono); }
+  .err { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+  .verdict { text-align:center; font-family:var(--sans); font-size:16px; margin:8px 0; } .verdict strong { font-family:var(--mono); }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Conditions in C</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Conditions: if, if-else, switch &amp; Compound Conditions</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; Taking different actions depending on a condition</p>
+
+    <div class="panel">
+      <p>A <strong>condition</strong> lets a program choose what to do. If the condition after <code>if</code> is true, the code in the braces under it runs. If it is false, that code is skipped, and an optional <code>else</code> block can run instead.</p>
+      <ul style="font-family:var(--sans); font-size:14.5px;">
+        <li>The condition goes in <strong>round brackets</strong> after <code>if</code>; the code that depends on it goes in <strong>curly braces</strong>, indented.</li>
+        <li>To test equality use <strong>two</strong> equal signs: <code>mark == 100</code>. One equal sign is the assignment operator (see the last example below for what goes wrong).</li>
+        <li>A <code>switch</code> is used when there are many choices. The variable must be a <code>char</code>, <code>short</code> or <code>int</code>. The value is compared with each <code>case</code> until one matches, and <code>default</code> runs if none does. A <code>break</code> is needed to leave the switch; <strong>without it the program keeps running into the next case</strong>, even though that case does not match.</li>
+        <li>A <strong>compound condition</strong> combines conditions: <code>&amp;&amp;</code> is AND, <code>||</code> is OR, and <code>!</code> is NOT.</li>
+        <li>A <strong>multi-way if</strong> (<code>if &hellip; else if &hellip; else</code>) handles more than two mutually exclusive cases; the conditions are checked in order and only the first true one runs.</li>
+      </ul>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Trace a program</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">Pick a program, type the values the user would enter, and see which lines run. The highlighted lines are the ones that executed.</p>
+      <div class="tabs" id="progTabs"></div>
+      <div id="progDesc" style="font-family:var(--sans); font-size:14px; text-align:center; color:var(--ink-soft);"></div>
+      <pre class="code" id="codeBox"></pre>
+      <div class="field-row" id="inputRow"></div>
+      <div class="field-row" id="toggleRow"></div>
+      <div class="term" id="transcript"></div>
+      <div class="conds" id="condList"></div>
+      <div id="noteBox"></div>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Test a compound condition</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">Type a condition the way you would write it in C and give the variables values. The tester shows each step in the order C uses (brackets, NOT, arithmetic, comparisons, AND, then OR).</p>
+      <div class="center"><input type="text" id="condIn" class="input-box" value="mark > 50 && mark < 60" autocomplete="off" spellcheck="false"></div>
+      <div class="center" style="margin-top:8px;"><input type="text" id="varsIn" class="input-box" style="max-width:360px;" value="mark = 55" autocomplete="off" spellcheck="false"></div>
+      <div class="center" style="margin:8px 0; display:flex; justify-content:center; gap:6px; flex-wrap:wrap;" id="condPresets"></div>
+      <div class="err" id="condErr"></div>
+      <div class="verdict" id="condVerdict"></div>
+      <div class="scroll-x"><table class="steps" id="condSteps"></table></div>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">What counts as true?</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">In C a whole number can be used as a condition: 0 means false, and any other value means true.</p>
+      <div class="field-row"><label>value: <input type="text" id="truthIn" value="-3" autocomplete="off" inputmode="numeric"></label></div>
+      <div class="verdict" id="truthOut"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> In the switch program, enter 2 with the breaks in place, predict the output with the breaks removed, and then check. Then use the &ldquo;one equal sign&rdquo; program with a mark of 86 and explain why it still prints Perfect Score.
+      <br><br><strong>Heads-up on the slides:</strong> slide 30 shows the sample output as &ldquo;Perfect score&rdquo; but the program on slide 29 prints &ldquo;Perfect Score&rdquo; with a capital S, and the multi-way if on slide 38 has a typing slip (a <code>{</code> where the closing <code>}</code> before the last <code>else</code> belongs). The programs here use the corrected, working versions. To submit a lab, always compile and run the real program in Ubuntu.
+    </div>
+  </div>
+
+  <script>
+/* ---- A small C-like printf + straight-line program interpreter (for teaching; output matches gcc/glibc) ---- */
+function exactFixed(x, p) { // |x| formatted with p decimals using the exact binary value, ties to even (like glibc)
+  const neg = x < 0 || Object.is(x, -0);
+  const dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, Math.abs(x));
+  const hi = dv.getUint32(0), lo = dv.getUint32(4), eb = (hi >>> 20) & 0x7ff;
+  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo), e;
+  if (eb === 0) e = -1074; else { mant |= (1n << 52n); e = eb - 1075; }
+  const scale = 10n ** BigInt(p); let N;
+  if (e >= 0) N = (mant << BigInt(e)) * scale;
+  else {
+    const num = mant * scale, den = 1n << BigInt(-e); let q = num / den; const r2 = (num % den) * 2n;
+    if (r2 > den || (r2 === den && (q & 1n) === 1n)) q += 1n; N = q;
+  }
+  let s = N.toString();
+  if (p > 0) { while (s.length <= p) s = '0' + s; s = s.slice(0, s.length - p) + '.' + s.slice(s.length - p); }
+  return (neg ? '-' : '') + s;
+}
+function parseCString(src, i) { // src[i] is the opening quote; returns {value, next}
+  let out = ''; i++;
+  while (i < src.length && src[i] !== '"') {
+    if (src[i] === '\\') {
+      const c = src[i + 1]; i += 2;
+      const map = { n: '\n', t: '\t', r: '\r', '\\': '\\', '"': '"', "'": "'", '0': '\0', a: '\x07', b: '\b' };
+      if (c in map) out += map[c]; else throw new Error('Unknown escape sequence \\' + c);
+    } else out += src[i++];
+  }
+  if (src[i] !== '"') throw new Error('A string is missing its closing quotation mark.');
+  return { value: out, next: i + 1 };
+}
+function padField(sign, digits, spec, allowZero) {
+  let body = sign + digits;
+  if (spec.width && body.length < spec.width) {
+    const fill = spec.width - body.length;
+    if (spec.flags.includes('-')) body += ' '.repeat(fill);
+    else if (spec.flags.includes('0') && allowZero) body = sign + '0'.repeat(fill) + digits;
+    else body = ' '.repeat(fill) + body;
+  }
+  return body;
+}
+function formatOne(spec, arg, warn) {
+  const conv = spec.conv, f = spec.flags;
+  const signFor = neg => neg ? '-' : (f.includes('+') ? '+' : (f.includes(' ') ? ' ' : ''));
+  if (conv === 'c') {
+    if (arg.kind !== 'int') { warn('%c expects a character or integer code.'); return '?'; }
+    const ch = String.fromCharCode(arg.v & 255); return padField('', ch, spec, false);
+  }
+  if (conv === 's') {
+    if (arg.kind !== 'str') { warn('%s expects a string in quotes; using it with a number would crash a real program.'); return '?'; }
+    let s = arg.v; if (spec.prec !== null) s = s.slice(0, spec.prec); return padField('', s, spec, false);
+  }
+  if (conv === 'f' || conv === 'F') {
+    if (arg.kind === 'str') { warn('%f expects a number.'); return '?'; }
+    if (arg.kind === 'int') { warn('%f expects a decimal (floating point) value but got an integer; a real program prints unpredictable output. Write the value with a decimal point.'); return '?'; }
+    const v = arg.v;
+    if (!isFinite(v)) return padField(signFor(v < 0), isNaN(v) ? 'nan' : 'inf', spec, false);
+    const p = spec.prec === null ? 6 : spec.prec; let d = exactFixed(v, p); let neg = false;
+    if (d[0] === '-') { neg = true; d = d.slice(1); }
+    if (f.includes('#') && p === 0) d += '.';
+    return padField(signFor(neg), d, spec, true);
+  }
+  if ('diuxXo'.includes(conv)) {
+    if (arg.kind === 'str') { warn('%' + conv + ' expects an integer.'); return '?'; }
+    if (arg.kind === 'dbl') { warn('%' + conv + ' expects an integer but got a decimal number; a real program prints unpredictable output.'); return '?'; }
+    const longMode = spec.len === 'l' || spec.len === 'll';
+    let v = arg.v, digits, sign = '', prefix = '';
+    if (conv === 'd' || conv === 'i') {
+      v = longMode ? v : (v | 0); sign = signFor(v < 0); digits = Math.abs(v).toString();
+    } else {
+      let u = longMode ? BigInt.asUintN(64, BigInt(v)) : BigInt(v >>> 0);
+      if (conv === 'u') digits = u.toString();
+      else if (conv === 'o') { digits = u.toString(8); if (f.includes('#') && digits[0] !== '0') digits = '0' + digits; }
+      else { digits = u.toString(16); if (conv === 'X') digits = digits.toUpperCase(); if (f.includes('#') && u !== 0n) prefix = conv === 'X' ? '0X' : '0x'; }
+    }
+    if (spec.prec !== null) { if (spec.prec === 0 && digits === '0') digits = ''; while (digits.length < spec.prec) digits = '0' + digits; }
+    const zeroOK = spec.prec === null;
+    return padField(sign + prefix, digits, spec, zeroOK);
+  }
+  warn('The format code %' + conv + ' is not covered here.'); return '?';
+}
+function cPrintf(fmt, args, warn) {
+  let out = '', ai = 0, i = 0;
+  while (i < fmt.length) {
+    const c = fmt[i];
+    if (c !== '%') { out += c; i++; continue; }
+    const m = /^%([-+ #0]*)(\d*)(?:\.(\d*))?(hh|h|ll|l|L|z)?([a-zA-Z%])/.exec(fmt.slice(i));
+    if (!m) { warn('A % in the format is not followed by a valid code.'); out += '%'; i++; continue; }
+    i += m[0].length;
+    if (m[5] === '%') { out += '%'; continue; }
+    const spec = { flags: m[1] || '', width: m[2] ? Number(m[2]) : 0, prec: m[3] === undefined ? null : (m[3] === '' ? 0 : Number(m[3])), len: m[4] || '', conv: m[5] };
+    if (ai >= args.length) { warn('The format has more codes than values; a real program would print unpredictable output for %' + spec.conv + '.'); out += '?'; continue; }
+    out += formatOne(spec, args[ai++], warn);
+  }
+  if (ai < args.length) warn('There are more values than % codes; the extra values are ignored.');
+  return out;
+}
+/* ---- typed expressions and statements ---- */
+const TYPES = { char: 'i', short: 'i', int: 'i', long: 'i', float: 'd', double: 'd' };
+function wrapTo(type, unsigned, v) {
+  if (TYPES[type] === 'd') return type === 'float' ? Math.fround(v) : v;
+  v = Math.trunc(v);
+  const bits = { char: 8, short: 16, int: 32, long: 64 }[type];
+  if (bits === 64) return unsigned ? Number(BigInt.asUintN(64, BigInt(v))) : Number(BigInt.asIntN(64, BigInt(v)));
+  return unsigned ? Number(BigInt.asUintN(bits, BigInt(v))) : Number(BigInt.asIntN(bits, BigInt(v)));
+}
+function evalExpr(src, vars) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m;
+    if ((m = /^0[xX][0-9a-fA-F]+/.exec(src.slice(i)))) { toks.push({ k: 'n', v: parseInt(m[0], 16), t: 'i' }); i += m[0].length; continue; }
+    if ((m = /^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(src.slice(i)))) { const isF = /[.eE]/.test(m[0]); toks.push({ k: 'n', v: Number(m[0]), t: isF ? 'd' : 'i' }); i += m[0].length; continue; }
+    if (c === "'") { const e = /^'(\\.|[^\\'])'/.exec(src.slice(i)); if (!e) throw new Error('A character in single quotes should look like \'A\'.'); const ch = e[1]; const map = { '\\n': 10, '\\t': 9, '\\0': 0, "\\'": 39, '\\\\': 92 }; toks.push({ k: 'n', v: ch in map ? map[ch] : ch.charCodeAt(0), t: 'i' }); i += e[0].length; continue; }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(i)))) {
+      const nm = m[0];
+      if (!(nm in vars)) throw new Error('The variable "' + nm + '" has not been declared.');
+      if (vars[nm].uninit) throw new Error('The variable "' + nm + '" is used before it is given a value.');
+      toks.push({ k: 'n', v: vars[nm].value, t: TYPES[vars[nm].type] }); i += nm.length; continue;
+    }
+    if ('+-*/%()'.includes(c)) { toks.push({ k: c }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '" in an expression.');
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  function prim() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early.');
+    if (t.k === 'n') { p++; return { v: t.v, t: t.t }; }
+    if (t.k === '(') { p++; const r = add(); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return r; }
+    throw new Error('An operand was expected here.');
+  }
+  function unary() { const t = peek(); if (t && (t.k === '-' || t.k === '+')) { p++; const r = unary(); return { v: t.k === '-' ? -r.v : r.v, t: r.t }; } return prim(); }
+  function mul() {
+    let l = unary();
+    while (peek() && '*/%'.includes(peek().k)) {
+      const op = toks[p++].k, r = unary(), isD = l.t === 'd' || r.t === 'd';
+      if (op === '*') l = { v: l.v * r.v, t: isD ? 'd' : 'i' };
+      else if (op === '/') { if (!isD && r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = isD ? { v: l.v / r.v, t: 'd' } : { v: Math.trunc(l.v / r.v), t: 'i' }; }
+      else { if (isD) throw new Error('The % (remainder) operator needs integers.'); if (r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = { v: l.v % r.v, t: 'i' }; }
+    }
+    return l;
+  }
+  function add() {
+    let l = mul();
+    while (peek() && (peek().k === '+' || peek().k === '-')) { const op = toks[p++].k, r = mul(), isD = l.t === 'd' || r.t === 'd'; l = { v: op === '+' ? l.v + r.v : l.v - r.v, t: isD ? 'd' : 'i' }; }
+    return l;
+  }
+  if (!toks.length) throw new Error('An expression is missing.');
+  const res = add();
+  if (p < toks.length) throw new Error('Unexpected "' + (toks[p].k === 'n' ? toks[p].v : toks[p].k) + '" in an expression.');
+  return res;
+}
+function splitTop(s, sepChar) { // split on a character at top level (outside quotes and brackets)
+  const parts = []; let depth = 0, cur = '', q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { cur += c; if (c === '\\') { cur += s[++i] || ''; } else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; cur += c; continue; }
+    if (c === '(') depth++; if (c === ')') depth--;
+    if (c === sepChar && depth === 0) { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur); return parts;
+}
+function evalArg(src, vars) {
+  const s = src.trim();
+  if (s[0] === '"') {
+    let value = '', i = 0;
+    while (i < s.length) {
+      if (s[i] === '"') { const r = parseCString(s, i); value += r.value; i = r.next; while (/\s/.test(s[i] || '')) i++; } else throw new Error('Unexpected text after a string: ' + s.slice(i));
+    }
+    return { kind: 'str', v: value };
+  }
+  const r = evalExpr(s, vars);
+  return r.t === 'd' ? { kind: 'dbl', v: r.v } : { kind: 'int', v: r.v };
+}
+function runProgram(src) {
+  const vars = {}, warnings = [], errors = [], calls = []; let out = '';
+  // strip comments and boilerplate lines
+  let text = src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  text = text.split('\n').filter(l => !/^\s*#include/.test(l) && !/^\s*(int|void)\s+main\s*\(/.test(l)).join('\n');
+  text = text.replace(/^\s*[{}]\s*$/gm, '');
+  const defs = {};
+  text = text.split('\n').filter(l => { const dm = /^\s*#define\s+([A-Za-z_]\w*)\s+(.+?)\s*$/.exec(l); if (dm) { defs[dm[1]] = dm[2]; return false; } return true; }).join('\n');
+  const stmts = splitTop(text.replace(/\n/g, ' '), ';').map(s => s.trim()).filter(Boolean);
+  for (let st of stmts) {
+    try {
+      let m;
+      if (/^return\b/.test(st)) continue;
+      const cm = /^([A-Za-z_]\w*)\s*[-+*\/]?=(?!=)/.exec(st);
+      if (cm && cm[1] in defs) throw new Error(cm[1] + ' is a symbolic constant, so its value cannot be changed while the program runs.');
+      st = substituteDefines(st, defs);
+      if ((m = /^printf\s*\(([\s\S]*)\)$/.exec(st))) {
+        const parts = splitTop(m[1], ',');
+        const fmt = evalArg(parts[0], vars);
+        if (fmt.kind !== 'str') throw new Error('printf needs the format in quotes as its first value.');
+        const args = parts.slice(1).map(a => evalArg(a, vars));
+        calls.push(fmt.v);
+        out += cPrintf(fmt.v, args, w => warnings.push(w));
+      } else if ((m = /^(unsigned\s+)?(char|short|int|long|float|double)\s+([\s\S]+)$/.exec(st))) {
+        const unsigned = !!m[1], type = m[2];
+        for (const d of splitTop(m[3], ',')) {
+          const dm = /^\s*([A-Za-z_]\w*)\s*(?:=\s*([\s\S]+))?$/.exec(d);
+          if (!dm) throw new Error('Could not read the declaration "' + d.trim() + '".');
+          if (dm[1] in vars) throw new Error('The variable "' + dm[1] + '" is declared twice.');
+          if (dm[2] === undefined) vars[dm[1]] = { type, unsigned, value: 0, uninit: true };
+          else { const r = evalExpr(dm[2], vars); vars[dm[1]] = { type, unsigned, value: wrapTo(type, unsigned, r.v) }; }
+        }
+      } else if ((m = /^([A-Za-z_]\w*)\s*(\+|-|\*|\/)?=\s*([\s\S]+)$/.exec(st))) {
+        const v = vars[m[1]]; if (!v) throw new Error('The variable "' + m[1] + '" has not been declared.');
+        let rhs = m[3]; if (m[2]) { if (v.uninit) throw new Error('The variable "' + m[1] + '" is used before it is given a value.'); rhs = m[1] + ' ' + m[2] + ' (' + rhs + ')'; }
+        const r = evalExpr(rhs, vars); v.value = wrapTo(v.type, v.unsigned, r.v); v.uninit = false;
+      } else throw new Error('This explorer does not understand: ' + st);
+    } catch (e) { errors.push(e.message); break; }
+  }
+  return { out, warnings, errors, vars, calls };
+}
+
+function substituteDefines(text, defs) {
+  const names = Object.keys(defs); if (!names.length) return text;
+  let out = '', i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '"' || c === "'") { let j = i + 1; while (j < text.length && text[j] !== c) { if (text[j] === '\\') j++; j++; } out += text.slice(i, j + 1); i = j + 1; continue; }
+    const m = /^[A-Za-z_]\w*/.exec(text.slice(i));
+    if (m) { out += (m[0] in defs) ? '(' + defs[m[0]] + ')' : m[0]; i += m[0].length; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+function scanNumber(line, kind) { // models scanf("%d") / scanf("%f") on one line of typed input
+  if (kind === 'float') { const hx = /^\s*([+-]?)0[xX]([0-9a-fA-F]+)/.exec(line); if (hx) return { ok: true, value: (hx[1] === '-' ? -1 : 1) * parseInt(hx[2], 16), rest: line.slice(hx[0].length) }; }
+  const m = (kind === 'int' ? /^\s*([+-]?\d+)/ : /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/).exec(line);
+  if (!m) return { ok: false, value: null, rest: line };
+  return { ok: true, value: Number(m[1]), rest: line.slice(m[0].length) };
+}
+function expandTabs(line, width) { let o = ''; for (const ch of line) { if (ch === '\t') { const n = width - (o.length % width); o += ' '.repeat(n); } else o += ch; } return o; }
+
+/* ---- Step-by-step evaluator: brackets, unary -/+ and NOT, * /, + -, comparisons, AND, OR (ties left to right) ---- */
+const EV_WORDS = { AND: '&&', BUT: '&&', OR: '||', NOT: '!' };
+function evTokenize(src, vars) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+    const two = src.slice(i, i + 2);
+    if (two === '&&') { toks.push({ k: 'op', v: '&&', txt: '&&' }); i += 2; continue; }
+    if (two === '||') { toks.push({ k: 'op', v: '||', txt: '||' }); i += 2; continue; }
+    if (two === '==') { toks.push({ k: 'op', v: '==', txt: '==' }); i += 2; continue; }
+    if (two === '!=') { toks.push({ k: 'op', v: '!=', txt: '!=' }); i += 2; continue; }
+    if (two === '<=') { toks.push({ k: 'op', v: '<=', txt: '<=' }); i += 2; continue; }
+    if (two === '>=') { toks.push({ k: 'op', v: '>=', txt: '>=' }); i += 2; continue; }
+    if (c === '=') { toks.push({ k: 'op', v: '==', txt: '=' }); i++; continue; }
+    if (c === '!') { toks.push({ k: 'op', v: '!', txt: '!' }); i++; continue; }
+    if ('<>+-*/'.includes(c)) { toks.push({ k: 'op', v: c, txt: c }); i++; continue; }
+    if (c === '\u00d7') { toks.push({ k: 'op', v: '*', txt: '\u00d7' }); i++; continue; }
+    if (c === '\u00f7') { toks.push({ k: 'op', v: '/', txt: '\u00f7' }); i++; continue; }
+    if (/[0-9.]/.test(c)) {
+      let j = i; while (j < src.length && /[0-9.]/.test(src[j])) j++;
+      const n = Number(src.slice(i, j)); if (isNaN(n)) throw new Error('"' + src.slice(i, j) + '" is not a valid number.');
+      toks.push({ k: 'num', v: n }); i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const w = src.slice(i, j), u = w.toUpperCase();
+      if (EV_WORDS[u]) toks.push({ k: 'op', v: EV_WORDS[u], txt: u });
+      else if (w === 'T' || u === 'TRUE') toks.push({ k: 'bool', v: 1 });
+      else if (w === 'F' || u === 'FALSE') toks.push({ k: 'bool', v: 0 });
+      else if (vars && Object.prototype.hasOwnProperty.call(vars, w)) { const val = vars[w]; toks.push(typeof val === 'boolean' ? { k: 'bool', v: val ? 1 : 0, sub: true } : { k: 'num', v: val, sub: true }); }
+      else throw new Error('The variable "' + w + '" has no value \u2014 add it to the variables box (for example ' + w + ' = 5).');
+      i = j; continue;
+    }
+    throw new Error('Unexpected character "' + c + '".');
+  }
+  return toks;
+}
+function parseVars(text) {
+  const vars = {};
+  text.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(part => {
+    const m = part.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+)$/);
+    if (!m) throw new Error('Could not read "' + part + '". Write variables like  a = 5, flag = true.');
+    const name = m[1], raw = m[2].trim(), u = raw.toUpperCase();
+    if (['AND', 'OR', 'NOT', 'BUT', 'TRUE', 'FALSE', 'T', 'F'].includes(name.toUpperCase())) throw new Error('"' + name + '" is a reserved word and cannot be a variable name.');
+    if (u === 'TRUE' || u === 'T') vars[name] = true;
+    else if (u === 'FALSE' || u === 'F') vars[name] = false;
+    else { const n = Number(raw); if (raw === '' || isNaN(n)) throw new Error('The value "' + raw + '" for ' + name + ' must be a number or true/false.'); vars[name] = n; }
+  });
+  return vars;
+}
+const isVal = t => !!t && (t.k === 'num' || t.k === 'bool');
+const isPrefix = (toks, k) => { const t = toks[k]; if (t.k !== 'op') return false; if (t.v === '!') return true; if (t.v === '-' || t.v === '+') { const p = toks[k - 1]; return !p || p.k === '(' || p.k === 'op'; } return false; };
+function fmtNum(v) { return Number.isInteger(v) ? String(v) : String(+v.toFixed(6)); }
+function fmtTok(t) { if (t.k === 'bool') return t.v ? 'T' : 'F'; if (t.k === 'num') return t.v < 0 ? '(' + fmtNum(t.v) + ')' : fmtNum(t.v); return t.txt || t.k; }
+function printToks(toks) {
+  let out = '';
+  toks.forEach((t, k) => {
+    const prev = toks[k - 1], s = fmtTok(t);
+    if (k === 0) { out += s; return; }
+    const prevPrefix = prev.k === 'op' && isPrefix(toks, k - 1) && prev.txt !== 'NOT';
+    if (prev.k === '(' || t.k === ')' || prevPrefix) out += s; else out += ' ' + s;
+  });
+  return out;
+}
+const OPNAME = { '+': 'addition', '-': 'subtraction', '*': 'multiplication', '/': 'division', '<': 'comparison', '>': 'comparison', '<=': 'comparison', '>=': 'comparison', '==': 'equality test', '!=': 'inequality test', '&&': 'AND', '||': 'OR' };
+function reduceOnce(toks) {
+  let lo = 0, hi = toks.length, open = -1, close = -1;
+  const j = toks.findIndex(t => t.k === ')');
+  if (j >= 0) {
+    let i = j - 1; while (i >= 0 && toks[i].k !== '(') i--;
+    if (i < 0) throw new Error('There is a closing bracket with no matching opening bracket.');
+    open = i; close = j; lo = i + 1; hi = j;
+  } else if (toks.some(t => t.k === '(')) throw new Error('A closing bracket is missing.');
+  if (hi - lo === 0) throw new Error('There is an empty pair of brackets.');
+  const find = pred => { for (let k = lo; k < hi; k++) if (pred(k)) return k; return -1; };
+  const binary = (set) => find(k => toks[k].k === 'op' && set.includes(toks[k].v) && !isPrefix(toks, k) && isVal(toks[k - 1]) && isVal(toks[k + 1]));
+  let k, desc, res, count = 1;
+  if ((k = find(k => isPrefix(toks, k) && k + 1 < hi && isVal(toks[k + 1]))) >= 0) {
+    const op = toks[k], a = toks[k + 1];
+    if (op.v === '!') {
+      if (a.k !== 'bool') throw new Error('NOT needs a TRUE/FALSE value, but got ' + fmtTok(a) + '.');
+      res = { k: 'bool', v: 1 - a.v }; desc = 'NOT: ' + (op.txt === 'NOT' ? 'NOT ' : '!') + fmtTok(a) + ' = ' + fmtTok(res);
+    } else {
+      if (a.k !== 'num') throw new Error('A minus/plus sign needs a number, but got ' + fmtTok(a) + '.');
+      res = { k: 'num', v: op.v === '-' ? -a.v : a.v }; desc = (op.v === '-' ? 'unary minus: \u2212' : 'unary plus: +') + fmtNum(a.v) + ' = ' + fmtTok(res);
+    }
+    toks.splice(k, 2, res);
+  } else {
+    const groups = [['*', '/'], ['+', '-'], ['<', '>', '<=', '>=', '==', '!='], ['&&'], ['||']];
+    for (const g of groups) { k = binary(g); if (k >= 0) break; }
+    if (k < 0) throw new Error('Cannot simplify further \u2014 check for a missing operator, a missing operand, or two values in a row.');
+    const op = toks[k], a = toks[k - 1], b = toks[k + 1], v = op.v;
+    if (['*', '/', '+', '-', '<', '>', '<=', '>='].includes(v) && (a.k !== 'num' || b.k !== 'num')) throw new Error('"' + op.txt + '" needs numbers on both sides, but got ' + fmtTok(a) + ' and ' + fmtTok(b) + '.');
+    if (['==', '!='].includes(v) && a.k !== b.k) throw new Error('Cannot compare a number with a TRUE/FALSE value (' + fmtTok(a) + ' ' + op.txt + ' ' + fmtTok(b) + ').');
+    if (['&&', '||'].includes(v) && (a.k !== 'bool' || b.k !== 'bool')) throw new Error('"' + op.txt + '" needs TRUE/FALSE on both sides, but got ' + fmtTok(a) + ' and ' + fmtTok(b) + '.');
+    const x = a.v, y = b.v;
+    switch (v) {
+      case '*': res = { k: 'num', v: x * y }; break;
+      case '/': if (y === 0) throw new Error('Division by zero.'); res = { k: 'num', v: x / y }; break;
+      case '+': res = { k: 'num', v: x + y }; break;
+      case '-': res = { k: 'num', v: x - y }; break;
+      case '<': res = { k: 'bool', v: x < y ? 1 : 0 }; break;
+      case '>': res = { k: 'bool', v: x > y ? 1 : 0 }; break;
+      case '<=': res = { k: 'bool', v: x <= y ? 1 : 0 }; break;
+      case '>=': res = { k: 'bool', v: x >= y ? 1 : 0 }; break;
+      case '==': res = { k: 'bool', v: Math.abs(x - y) < 1e-9 ? 1 : 0 }; break;
+      case '!=': res = { k: 'bool', v: Math.abs(x - y) < 1e-9 ? 0 : 1 }; break;
+      case '&&': res = { k: 'bool', v: x & y }; break;
+      default: res = { k: 'bool', v: x | y };
+    }
+    desc = OPNAME[v] + ': ' + fmtTok(a) + ' ' + op.txt + ' ' + fmtTok(b) + ' = ' + fmtTok(res);
+    toks.splice(k - 1, 3, res);
+  }
+  if (open >= 0 && toks[open + 2] && toks[open + 2].k === ')' && isVal(toks[open + 1])) { toks.splice(open + 2, 1); toks.splice(open, 1); desc += '  (brackets removed)'; }
+  return desc;
+}
+function evaluateSteps(src, vars) {
+  const toks = evTokenize(src, vars);
+  if (!toks.length) throw new Error('Type an expression first.');
+  const steps = [{ note: 'The expression as written', expr: src.trim().replace(/\s+/g, ' ') }];
+  if (toks.some(t => t.sub)) steps.push({ note: 'Replace each variable by its value', expr: printToks(toks) });
+  let guard = 0;
+  while (!(toks.length === 1 && isVal(toks[0]))) {
+    if (++guard > 200) throw new Error('This expression is too long to step through.');
+    if (toks.length === 1) throw new Error('The expression is incomplete.');
+    const d = reduceOnce(toks); steps.push({ note: d, expr: printToks(toks) });
+  }
+  return { steps, result: toks[0] };
+}
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    function readInt(str, initial) {
+      const r = scanNumber(str, 'int');
+      if (!str.trim()) return { value: initial, note: 'The input is blank, so scanf keeps waiting. Type a number.', waiting: true };
+      if (!r.ok) return { value: initial, note: `scanf could not read a number from \u201c${str}\u201d, so the variable keeps its starting value (${initial}).` };
+      return { value: r.value, note: r.rest.trim() !== '' ? `scanf read ${r.value} and left \u201c${r.rest}\u201d unread.` : '' };
+    }
+    const T = b => b ? 'TRUE' : 'FALSE';
+    const PROGRAMS = {
+      perfect: { title: 'Perfect score (if)', desc: 'Slide 29, example 1: a single if with no else.',
+        inputs: [{ id: 'mark', label: 'mark', def: '100' }],
+        prompts: v => ['mark: '],
+        code: ['#include <stdio.h>', '#define ONE_HUNDRED 100', 'int main() {', '    int mark = -1;', '    printf("mark: ");', '    int err = scanf("%d", &mark);', '    if (mark == ONE_HUNDRED) {', '        printf("Perfect Score");', '    }', '    return 0;', '}'],
+        run(v) { const m = readInt(v.mark, -1), ex = [2, 3, 4, 5, 6], c = [], notes = [m.note]; let out = ''; const t = m.value === 100;
+          c.push({ text: 'mark == ONE_HUNDRED', detail: `${m.value} == 100`, res: t }); if (t) { ex.push(7); out = 'Perfect Score'; } ex.push(9); return { ex, c, out, notes }; } },
+      credit: { title: 'Credit (if-else)', desc: 'Slide 29, example 2: if with an else for the false case.',
+        inputs: [{ id: 'mark', label: 'mark', def: '86' }],
+        prompts: v => ['mark: '],
+        code: ['#include <stdio.h>', '#define PASS 50', 'int main() {', '    int mark = -1;', '    printf("mark: ");', '    int err = scanf("%d", &mark);', '    if (mark >= PASS) {', '        printf("Credit granted");', '    }', '    else {', '        printf("Credit not granted");', '    }', '    return 0;', '}'],
+        run(v) { const m = readInt(v.mark, -1), ex = [2, 3, 4, 5, 6], c = [], t = m.value >= 50; let out;
+          c.push({ text: 'mark >= PASS', detail: `${m.value} >= 50`, res: t }); if (t) { ex.push(7); out = 'Credit granted'; } else { ex.push(10); out = 'Credit not granted'; } ex.push(12); return { ex, c, out, notes: [m.note] }; } },
+      sw: { title: 'Menu (switch)', desc: 'Slide 31: a switch with cases and a default. Untick the box to remove the breaks.',
+        inputs: [{ id: 'option', label: 'option', def: '2' }], toggles: [{ id: 'nobreak', label: 'remove the break statements' }],
+        prompts: v => ['Enter option: '],
+        codeFor(t) { const L = ['#include <stdio.h>', 'int main() {', '    int option = -1;', '    printf("Enter option: ");', '    scanf("%d", &option);', '    switch(option) {',
+            '        case 1 : printf("you chose 1");', '        BRK', '        case 2 : printf("you chose 2");', '        BRK', '        case 3 : printf("you chose 3");', '        BRK',
+            '        default: printf("you chose neither 1 nor 2 nor 3");', '        BRK', '    }', '    return 0;', '}'];
+          return L.filter(l => !(t.nobreak && l === '        BRK')).map(l => l === '        BRK' ? '                 break;' : l); },
+        run(v, t) { const m = readInt(v.option, -1), code = this.codeFor(t), ex = [1, 2, 3, 4, 5], c = []; let out = '';
+          const idx = s => code.findIndex(l => l.includes(s));
+          const cases = [[1, 'case 1', 'you chose 1'], [2, 'case 2', 'you chose 2'], [3, 'case 3', 'you chose 3'], [null, 'default', 'you chose neither 1 nor 2 nor 3']];
+          let start = cases.findIndex(k => k[0] === m.value); if (start < 0) start = 3;
+          c.push({ text: 'switch (option)', detail: `option is ${m.value}, so the match is ${start === 3 ? 'default (no case matches)' : cases[start][1]}`, res: null });
+          for (let i = start; i < cases.length; i++) { const li = idx(cases[i][1]); ex.push(li); out += cases[i][2]; if (!t.nobreak) { ex.push(li + 1); break; } }
+          ex.push(code.length - 2); return { ex, c, out, notes: [m.note].concat(t.nobreak && start < 3 ? ['Without break, the program runs on into the next cases, even though they do not match.'] : []), code }; } },
+      quad: { title: 'First quadrant (&&)', desc: 'Slide 36: a compound condition with AND.',
+        inputs: [{ id: 'x', label: 'x', def: '4' }, { id: 'y', label: 'y', def: '5' }],
+        prompts: v => ['x-coordinate: ', 'y-coordinate: '],
+        code: ['#include <stdio.h>', '// this program determines if the given point (x, y) is in the first quadrant', 'int main() {', '    int x;', '    int y;', '    int error;', '    printf("x-coordinate: ");', '    error = scanf("%d", &x);', '    printf("y-coordinate: ");', '    error = scanf("%d", &y);', '    printf("%s%d%s %d%s", "The point (", x, ",", y, ")");', '    if (x > 0 && y > 0) {', '        printf(" is in the first quadrant");', '    }', '    else {', '        printf(" is not in the first quadrant");', '    }', '    printf("\\n");', '    return 0;', '}'],
+        run(v) { const a = readInt(v.x, 0), b = readInt(v.y, 0), ex = [2, 6, 7, 8, 9, 10, 11], c = [];
+          const t1 = a.value > 0, t2 = b.value > 0, t = t1 && t2;
+          c.push({ text: 'x > 0 && y > 0', detail: `${a.value} > 0 is ${T(t1)}` + (t1 ? `, ${b.value} > 0 is ${T(t2)}` : ` \u2014 so && does not even check y (it is already FALSE)`), res: t });
+          let out = `The point (${a.value}, ${b.value})`; if (t) { ex.push(12); out += ' is in the first quadrant'; } else { ex.push(15); out += ' is not in the first quadrant'; } ex.push(17, 18); out += '\n'; return { ex, c, out, notes: [a.note, b.note] }; } },
+      multi: { title: 'Larger of two (else if)', desc: 'Slide 38: a multi-way if with three mutually exclusive cases.',
+        inputs: [{ id: 'n1', label: 'n1', def: '54' }, { id: 'n2', label: 'n2', def: '243' }],
+        prompts: v => ['Enter n1: ', 'Enter n2: '],
+        code: ['#include <stdio.h>', 'int main() {', '    int n1 = 0;', '    int n2 = 0;', '    printf("Enter n1: ");', '    scanf("%d", &n1);', '    printf("Enter n2: ");', '    scanf("%d", &n2);', '    if (n1 > n2) {', '        printf("%d %s\\n", n1, "is the larger number");', '    }', '    else if (n1 < n2) {', '        printf("%d %s\\n", n2, "is the larger number");', '    }', '    else {', '        printf("numbers are equal\\n");', '    }', '    return 0;', '}'],
+        run(v) { const a = readInt(v.n1, 0), b = readInt(v.n2, 0), ex = [1, 2, 3, 4, 5, 6, 7, 8], c = []; let out;
+          c.push({ text: 'n1 > n2', detail: `${a.value} > ${b.value}`, res: a.value > b.value });
+          if (a.value > b.value) { ex.push(9); out = `${a.value} is the larger number\n`; }
+          else { c.push({ text: 'n1 < n2', detail: `${a.value} < ${b.value}`, res: a.value < b.value }); ex.push(11); if (a.value < b.value) { ex.push(12); out = `${b.value} is the larger number\n`; } else { ex.push(14, 15); out = 'numbers are equal\n'; } }
+          ex.push(17); return { ex, c, out, notes: [a.note, b.note] }; } },
+      assign: { title: 'One equal sign (=)', desc: 'A classic mistake: = assigns, == compares. It compiles, but does not do what you meant.',
+        inputs: [{ id: 'mark', label: 'mark', def: '86' }],
+        prompts: v => ['mark: '],
+        code: ['#include <stdio.h>', '#define ONE_HUNDRED 100', 'int main() {', '    int mark = -1;', '    printf("mark: ");', '    int err = scanf("%d", &mark);', '    if (mark = ONE_HUNDRED) {', '        printf("Perfect Score");', '    }', '    printf("\\nmark is now %d\\n", mark);', '    return 0;', '}'],
+        run(v) { const m = readInt(v.mark, -1), ex = [2, 3, 4, 5, 6, 7, 9, 10];
+          return { ex, c: [{ text: 'mark = ONE_HUNDRED', detail: `this stores 100 in mark (replacing ${m.value}), and the value of the whole expression is 100, which counts as true`, res: true }], out: 'Perfect Score\nmark is now 100\n', notes: [m.note, 'It always prints Perfect Score, because 100 is not zero, and the typed mark has been overwritten.'] }; } }
+    };
+    let cur = 'perfect';
+    function build() {
+      const tabs = $('progTabs'); tabs.innerHTML = '';
+      Object.keys(PROGRAMS).forEach(k => { const b = document.createElement('button'); b.className = 'op-btn'; b.innerHTML = PROGRAMS[k].title; b.dataset.active = k === cur ? 'true' : 'false'; b.addEventListener('click', () => { cur = k; build(); }); tabs.appendChild(b); });
+      const P = PROGRAMS[cur]; $('progDesc').textContent = P.desc;
+      const row = $('inputRow'); row.innerHTML = '';
+      P.inputs.forEach(inp => { const l = document.createElement('label'); l.textContent = inp.label + ': '; const i = document.createElement('input'); i.type = 'text'; i.id = 'pin_' + inp.id; i.value = inp.def; i.autocomplete = 'off'; i.addEventListener('input', run); l.appendChild(i); row.appendChild(l); });
+      const tr = $('toggleRow'); tr.innerHTML = '';
+      (P.toggles || []).forEach(t => { const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.id = 'tg_' + t.id; c.addEventListener('change', run); l.appendChild(c); l.appendChild(document.createTextNode(' ' + t.label)); tr.appendChild(l); });
+      run();
+    }
+    function currentValues() { const v = {}; PROGRAMS[cur].inputs.forEach(i => v[i.id] = $('pin_' + i.id).value); return v; }
+    function currentToggles() { const t = {}; (PROGRAMS[cur].toggles || []).forEach(x => t[x.id] = $('tg_' + x.id).checked); return t; }
+    function run() {
+      const P = PROGRAMS[cur], v = currentValues(), t = currentToggles(), r = P.run(v, t), code = r.code || P.code;
+      const on = new Set(r.ex);
+      $('codeBox').innerHTML = code.map((l, i) => `<span class="ln ${on.has(i) ? 'on' : ''}">${esc(l) || ' '}</span>`).join('');
+      const prompts = P.prompts(v); let tx = '';
+      P.inputs.forEach((inp, i) => { tx += esc(prompts[i]) + `<span class="typed">${esc(v[inp.id])}</span>\n`; });
+      $('transcript').innerHTML = tx + esc(r.out);
+      $('condList').innerHTML = r.c.map(c => `<div class="c"><code>${esc(c.text)}</code> &nbsp;&rarr;&nbsp; ${esc(c.detail)}${c.res === null ? '' : ' &nbsp;&rarr;&nbsp; <strong class="' + (c.res ? 'T' : 'F') + '">' + T(c.res) + '</strong>'}</div>`).join('');
+      $('noteBox').innerHTML = r.notes.filter(Boolean).map(n => `<div class="note">${esc(n)}</div>`).join('');
+    }
+    // ---- compound condition tester ----
+    function cond() {
+      const err = $('condErr'), ver = $('condVerdict'), tb = $('condSteps'); err.textContent = ''; ver.innerHTML = ''; tb.innerHTML = '';
+      const src = $('condIn').value;
+      if (/(^|[^=!<>])=(?!=)/.test(src)) { err.textContent = 'A single = is assignment in C. To compare for equality, use ==.'; return; }
+      if (/\b(AND|OR|NOT)\b/i.test(src)) { err.textContent = 'In C the operators are written && for AND, || for OR, and ! for NOT.'; return; }
+      let res;
+      try { res = evaluateSteps(src, parseVars($('varsIn').value)); } catch (e) { err.textContent = e.message.replace('add it to the variables box', 'give it a value in the variables box'); return; }
+      const r = res.result;
+      ver.innerHTML = r.k === 'bool' ? `The condition is <strong>${r.v ? 'TRUE' : 'FALSE'}</strong>, so an <code>if</code> using it ${r.v ? 'runs its code' : 'skips its code'}.` : `The value is <strong>${r.v}</strong>.`;
+      tb.innerHTML = '<tr><th>#</th><th>What happened</th><th>Expression now</th></tr>' + res.steps.map((s, i) => `<tr><td class="n">${i}</td><td>${esc(s.note)}</td><td class="expr">${esc(s.expr)}</td></tr>`).join('');
+    }
+    [['mark > 50 && mark < 60', 'mark = 55'], ['age >= 16 || canadian != 0', 'age = 15, canadian = 1'], ['xCoordinate != 5', 'xCoordinate = 5'], ['!(a > b) && b != 0', 'a = 3, b = 7']].forEach(p => {
+      const b = document.createElement('button'); b.className = 'op-btn'; b.style.fontFamily = 'var(--mono)'; b.style.fontSize = '12.5px'; b.textContent = p[0];
+      b.addEventListener('click', () => { $('condIn').value = p[0]; $('varsIn').value = p[1]; cond(); }); $('condPresets').appendChild(b);
+    });
+    $('condIn').addEventListener('input', cond); $('varsIn').addEventListener('input', cond);
+    function truth() { const s = $('truthIn').value.trim(); if (!/^-?\d+$/.test(s)) { $('truthOut').textContent = 'Enter a whole number.'; return; } const n = Number(s); $('truthOut').innerHTML = `<code>if (${n})</code> is <strong>${n !== 0 ? 'TRUE' : 'FALSE'}</strong> &nbsp;&middot;&nbsp; <code>if (!${n})</code> is <strong>${n === 0 ? 'TRUE' : 'FALSE'}</strong>`; }
+    $('truthIn').addEventListener('input', truth);
+    build(); cond(); truth();
+  </script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Variables, Data Types, scanf() &amp; Constants</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  table.compare td.code, table.compare td.num { font-family:var(--mono); font-size:13px; }
+  table.compare td.num { white-space:nowrap; }
+  table.compare td.yes { color:#2e7d32; font-weight:700; text-align:center; } table.compare td.no { color:#b3261e; text-align:center; }
+  pre.src { background:#1e2430; color:#f1f1ee; font-family:var(--mono); font-size:13.5px; padding:12px 16px; border-radius:var(--radius); overflow-x:auto; line-height:1.5; margin:10px 0; }
+  p code, td code, li code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  .center { text-align:center; }
+  .scroll-x { overflow-x:auto; }
+  .field-row { display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin:12px 0; font-family:var(--sans); font-size:14px; }
+  .field-row input[type="text"], .field-row select { font-family:var(--mono); font-size:15px; padding:6px 10px; border:1px solid var(--line); border-radius:5px; }
+  .field-row input[type="text"] { width:200px; text-align:center; }
+  .btn { font-family:var(--sans); font-size:13.5px; padding:7px 14px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:5px; cursor:pointer; }
+  .btn.secondary { background:var(--surface); color:var(--ink); border-color:var(--line); }
+  .err { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+  .explain { font-family:var(--sans); font-size:14.5px; background:var(--accent-tint); border-radius:var(--radius); padding:12px 16px; margin-top:8px; text-align:center; }
+  .term { background:#1e2430; color:#d8f3dc; font-family:var(--mono); font-size:14px; padding:12px 14px; border-radius:var(--radius); min-height:46px; overflow-x:auto; line-height:1.5; white-space:pre; }
+  .term .typed { color:#7cc4ff; }
+  .bits { text-align:center; font-family:var(--mono); font-size:14px; word-break:break-all; margin-top:6px; color:var(--accent-dark); }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Variables, Types, scanf() &amp; Constants</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Variables, Data Types, scanf() &amp; Constants</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; Variables, input with scanf(), variable sizes, symbolic constants</p>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Variables</h2>
+      <p>A <strong>variable</strong> is a named placeholder that keeps a value in memory. In C every variable is <strong>typed</strong> (it holds text or a particular kind of number) and must be <strong>declared</strong> before use: the declaration gives its type, its name, and optionally a starting value. In standard C, declarations go at the beginning of the function.</p>
+<pre class="src">int count;               // whole number (signed)
+unsigned int level;      // whole number, never negative
+float temperature;       // decimal number, 32 bits
+double temperature2;     // decimal number, 64 bits
+char letter;             // a single character
+count = 12;              // assignment: put 12 in count
+count = count + 1;       // read count, add 1, store it back</pre>
+      <p>The single equal sign <code>=</code> is the <strong>assignment operator</strong>: it stores the value on the right into the variable on the left. It is <em>not</em> the equality of math (equality is a double equal sign, which comes later with conditions). Putting a value into a variable inside the program is called <strong>hard coding</strong> it.</p>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 6px;">Data types and sizes</h2>
+      <p>A variable uses up memory, and the number of bits decides the range of values it can hold. This is the same idea as the bit ranges in Unit 1: <em>n</em> bits give 2<sup><em>n</em></sup> patterns.</p>
+      <div class="scroll-x"><table class="compare" id="typeTable"></table></div>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Which types can hold this whole number?</h3>
+      <div class="field-row"><input type="text" id="fitInput" value="70000" inputmode="numeric" autocomplete="off"></div>
+      <div class="err" id="fitErr"></div>
+      <div class="scroll-x"><table class="compare" id="fitTable"></table></div>
+      <div class="explain" id="fitSummary"></div>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">What happens past the end of the range?</h3>
+      <p class="center" style="font-family:var(--sans); font-size:13.5px; color:var(--ink-soft);">Variables have a fixed number of bits, so counting past the largest value wraps around, exactly like an odometer. Pick a type, then step the value up or down.</p>
+      <div class="field-row">
+        <label>Type: <select id="wrapType"></select></label>
+        <label>Value: <input type="text" id="wrapVal" inputmode="numeric" autocomplete="off"></label>
+        <button class="btn" id="plusBtn">+ 1</button><button class="btn secondary" id="minusBtn">&minus; 1</button><button class="btn secondary" id="maxBtn">jump to the largest value</button>
+      </div>
+      <div class="err" id="wrapErr"></div>
+      <div class="explain" id="wrapOut"></div>
+      <div class="bits" id="wrapBits"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Input with scanf()</h2>
+      <p>Hard coding only works when you know the value while writing the program. To get a value from the user, <code>scanf()</code> reads what they type and stores it in a variable:</p>
+      <ul style="font-family:var(--sans); font-size:14.5px;">
+        <li>The <strong>format code</strong> must match the variable's type: <code>%d</code> for <code>int</code>, <code>%f</code> for <code>float</code>, <code>%lf</code> for <code>double</code>, <code>%c</code> for <code>char</code>. (Note that <code>printf()</code> will print a double with <code>%f</code>, but <code>scanf()</code> needs <code>%lf</code> to store into a double.)</li>
+        <li>The variable name is written with an <strong>&amp;</strong> in front: <code>&amp;age</code> means &ldquo;the address of age&rdquo;, which tells <code>scanf()</code> <em>where in memory</em> to put the value.</li>
+        <li><code>scanf()</code> returns how many values it read successfully (the programs below keep this in a variable named <code>error</code>). It reads only as much of what you typed as matches the code, so <code>%d</code> given <code>2.5</code> reads just <code>2</code>.</li>
+      </ul>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Run a scanf() program</h3>
+      <div class="field-row"><label>Program: <select id="progSel"><option value="age">Year of birth (age)</option><option value="pizza">Pizza price</option></select></label></div>
+      <pre class="src" id="progSrc"></pre>
+      <div class="field-row" id="inputRow"></div>
+      <div class="term" id="progOut"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Symbolic constants</h2>
+      <p>A <strong>symbolic constant</strong> is a name you create so that an actual number never appears in your code. It is made with <code>#define</code>, <strong>without a semicolon</strong>, normally before <code>main()</code>, and by convention in <strong>capital letters</strong>. While the program runs, it cannot be changed.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Try a symbolic constant</h3>
+<pre class="src">#include &lt;stdio.h&gt;
+#define PI 3.14
+int main() {
+    float radius;
+    scanf("%f", &amp;radius);
+    printf("%s %0.2f %s\n", "area:", PI * radius * radius, "square units");
+    return 0;
+}</pre>
+      <div class="field-row"><label>radius: <input type="text" id="radiusIn" value="5" inputmode="decimal" autocomplete="off"></label>
+        <label><input type="checkbox" id="changePi"> also try to change PI inside the program (<code>PI = 3;</code>)</label></div>
+      <div class="term" id="piOut"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Before you step it, predict what 65535 + 1 becomes in an <code>unsigned short</code>, and what 32767 + 1 becomes in a <code>short</code>. Then run the pizza program with a slice count of <code>2.5</code> and explain why only 2 slices are used.
+      <br><br><strong>A note about signed overflow:</strong> the C standard does not actually guarantee what happens when a <em>signed</em> variable goes past its range; on typical computers it wraps as shown here, but never write a program that depends on it.
+    </div>
+  </div>
+
+  <script>
+/* ---- A small C-like printf + straight-line program interpreter (for teaching; output matches gcc/glibc) ---- */
+function exactFixed(x, p) { // |x| formatted with p decimals using the exact binary value, ties to even (like glibc)
+  const neg = x < 0 || Object.is(x, -0);
+  const dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, Math.abs(x));
+  const hi = dv.getUint32(0), lo = dv.getUint32(4), eb = (hi >>> 20) & 0x7ff;
+  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo), e;
+  if (eb === 0) e = -1074; else { mant |= (1n << 52n); e = eb - 1075; }
+  const scale = 10n ** BigInt(p); let N;
+  if (e >= 0) N = (mant << BigInt(e)) * scale;
+  else {
+    const num = mant * scale, den = 1n << BigInt(-e); let q = num / den; const r2 = (num % den) * 2n;
+    if (r2 > den || (r2 === den && (q & 1n) === 1n)) q += 1n; N = q;
+  }
+  let s = N.toString();
+  if (p > 0) { while (s.length <= p) s = '0' + s; s = s.slice(0, s.length - p) + '.' + s.slice(s.length - p); }
+  return (neg ? '-' : '') + s;
+}
+function parseCString(src, i) { // src[i] is the opening quote; returns {value, next}
+  let out = ''; i++;
+  while (i < src.length && src[i] !== '"') {
+    if (src[i] === '\\') {
+      const c = src[i + 1]; i += 2;
+      const map = { n: '\n', t: '\t', r: '\r', '\\': '\\', '"': '"', "'": "'", '0': '\0', a: '\x07', b: '\b' };
+      if (c in map) out += map[c]; else throw new Error('Unknown escape sequence \\' + c);
+    } else out += src[i++];
+  }
+  if (src[i] !== '"') throw new Error('A string is missing its closing quotation mark.');
+  return { value: out, next: i + 1 };
+}
+function padField(sign, digits, spec, allowZero) {
+  let body = sign + digits;
+  if (spec.width && body.length < spec.width) {
+    const fill = spec.width - body.length;
+    if (spec.flags.includes('-')) body += ' '.repeat(fill);
+    else if (spec.flags.includes('0') && allowZero) body = sign + '0'.repeat(fill) + digits;
+    else body = ' '.repeat(fill) + body;
+  }
+  return body;
+}
+function formatOne(spec, arg, warn) {
+  const conv = spec.conv, f = spec.flags;
+  const signFor = neg => neg ? '-' : (f.includes('+') ? '+' : (f.includes(' ') ? ' ' : ''));
+  if (conv === 'c') {
+    if (arg.kind !== 'int') { warn('%c expects a character or integer code.'); return '?'; }
+    const ch = String.fromCharCode(arg.v & 255); return padField('', ch, spec, false);
+  }
+  if (conv === 's') {
+    if (arg.kind !== 'str') { warn('%s expects a string in quotes; using it with a number would crash a real program.'); return '?'; }
+    let s = arg.v; if (spec.prec !== null) s = s.slice(0, spec.prec); return padField('', s, spec, false);
+  }
+  if (conv === 'f' || conv === 'F') {
+    if (arg.kind === 'str') { warn('%f expects a number.'); return '?'; }
+    if (arg.kind === 'int') { warn('%f expects a decimal (floating point) value but got an integer; a real program prints unpredictable output. Write the value with a decimal point.'); return '?'; }
+    const v = arg.v;
+    if (!isFinite(v)) return padField(signFor(v < 0), isNaN(v) ? 'nan' : 'inf', spec, false);
+    const p = spec.prec === null ? 6 : spec.prec; let d = exactFixed(v, p); let neg = false;
+    if (d[0] === '-') { neg = true; d = d.slice(1); }
+    if (f.includes('#') && p === 0) d += '.';
+    return padField(signFor(neg), d, spec, true);
+  }
+  if ('diuxXo'.includes(conv)) {
+    if (arg.kind === 'str') { warn('%' + conv + ' expects an integer.'); return '?'; }
+    if (arg.kind === 'dbl') { warn('%' + conv + ' expects an integer but got a decimal number; a real program prints unpredictable output.'); return '?'; }
+    const longMode = spec.len === 'l' || spec.len === 'll';
+    let v = arg.v, digits, sign = '', prefix = '';
+    if (conv === 'd' || conv === 'i') {
+      v = longMode ? v : (v | 0); sign = signFor(v < 0); digits = Math.abs(v).toString();
+    } else {
+      let u = longMode ? BigInt.asUintN(64, BigInt(v)) : BigInt(v >>> 0);
+      if (conv === 'u') digits = u.toString();
+      else if (conv === 'o') { digits = u.toString(8); if (f.includes('#') && digits[0] !== '0') digits = '0' + digits; }
+      else { digits = u.toString(16); if (conv === 'X') digits = digits.toUpperCase(); if (f.includes('#') && u !== 0n) prefix = conv === 'X' ? '0X' : '0x'; }
+    }
+    if (spec.prec !== null) { if (spec.prec === 0 && digits === '0') digits = ''; while (digits.length < spec.prec) digits = '0' + digits; }
+    const zeroOK = spec.prec === null;
+    return padField(sign + prefix, digits, spec, zeroOK);
+  }
+  warn('The format code %' + conv + ' is not covered here.'); return '?';
+}
+function cPrintf(fmt, args, warn) {
+  let out = '', ai = 0, i = 0;
+  while (i < fmt.length) {
+    const c = fmt[i];
+    if (c !== '%') { out += c; i++; continue; }
+    const m = /^%([-+ #0]*)(\d*)(?:\.(\d*))?(hh|h|ll|l|L|z)?([a-zA-Z%])/.exec(fmt.slice(i));
+    if (!m) { warn('A % in the format is not followed by a valid code.'); out += '%'; i++; continue; }
+    i += m[0].length;
+    if (m[5] === '%') { out += '%'; continue; }
+    const spec = { flags: m[1] || '', width: m[2] ? Number(m[2]) : 0, prec: m[3] === undefined ? null : (m[3] === '' ? 0 : Number(m[3])), len: m[4] || '', conv: m[5] };
+    if (ai >= args.length) { warn('The format has more codes than values; a real program would print unpredictable output for %' + spec.conv + '.'); out += '?'; continue; }
+    out += formatOne(spec, args[ai++], warn);
+  }
+  if (ai < args.length) warn('There are more values than % codes; the extra values are ignored.');
+  return out;
+}
+/* ---- typed expressions and statements ---- */
+const TYPES = { char: 'i', short: 'i', int: 'i', long: 'i', float: 'd', double: 'd' };
+function wrapTo(type, unsigned, v) {
+  if (TYPES[type] === 'd') return type === 'float' ? Math.fround(v) : v;
+  v = Math.trunc(v);
+  const bits = { char: 8, short: 16, int: 32, long: 64 }[type];
+  if (bits === 64) return unsigned ? Number(BigInt.asUintN(64, BigInt(v))) : Number(BigInt.asIntN(64, BigInt(v)));
+  return unsigned ? Number(BigInt.asUintN(bits, BigInt(v))) : Number(BigInt.asIntN(bits, BigInt(v)));
+}
+function evalExpr(src, vars) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m;
+    if ((m = /^0[xX][0-9a-fA-F]+/.exec(src.slice(i)))) { toks.push({ k: 'n', v: parseInt(m[0], 16), t: 'i' }); i += m[0].length; continue; }
+    if ((m = /^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(src.slice(i)))) { const isF = /[.eE]/.test(m[0]); toks.push({ k: 'n', v: Number(m[0]), t: isF ? 'd' : 'i' }); i += m[0].length; continue; }
+    if (c === "'") { const e = /^'(\\.|[^\\'])'/.exec(src.slice(i)); if (!e) throw new Error('A character in single quotes should look like \'A\'.'); const ch = e[1]; const map = { '\\n': 10, '\\t': 9, '\\0': 0, "\\'": 39, '\\\\': 92 }; toks.push({ k: 'n', v: ch in map ? map[ch] : ch.charCodeAt(0), t: 'i' }); i += e[0].length; continue; }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(i)))) {
+      const nm = m[0];
+      if (!(nm in vars)) throw new Error('The variable "' + nm + '" has not been declared.');
+      if (vars[nm].uninit) throw new Error('The variable "' + nm + '" is used before it is given a value.');
+      toks.push({ k: 'n', v: vars[nm].value, t: TYPES[vars[nm].type] }); i += nm.length; continue;
+    }
+    if ('+-*/%()'.includes(c)) { toks.push({ k: c }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '" in an expression.');
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  function prim() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early.');
+    if (t.k === 'n') { p++; return { v: t.v, t: t.t }; }
+    if (t.k === '(') { p++; const r = add(); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return r; }
+    throw new Error('An operand was expected here.');
+  }
+  function unary() { const t = peek(); if (t && (t.k === '-' || t.k === '+')) { p++; const r = unary(); return { v: t.k === '-' ? -r.v : r.v, t: r.t }; } return prim(); }
+  function mul() {
+    let l = unary();
+    while (peek() && '*/%'.includes(peek().k)) {
+      const op = toks[p++].k, r = unary(), isD = l.t === 'd' || r.t === 'd';
+      if (op === '*') l = { v: l.v * r.v, t: isD ? 'd' : 'i' };
+      else if (op === '/') { if (!isD && r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = isD ? { v: l.v / r.v, t: 'd' } : { v: Math.trunc(l.v / r.v), t: 'i' }; }
+      else { if (isD) throw new Error('The % (remainder) operator needs integers.'); if (r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = { v: l.v % r.v, t: 'i' }; }
+    }
+    return l;
+  }
+  function add() {
+    let l = mul();
+    while (peek() && (peek().k === '+' || peek().k === '-')) { const op = toks[p++].k, r = mul(), isD = l.t === 'd' || r.t === 'd'; l = { v: op === '+' ? l.v + r.v : l.v - r.v, t: isD ? 'd' : 'i' }; }
+    return l;
+  }
+  if (!toks.length) throw new Error('An expression is missing.');
+  const res = add();
+  if (p < toks.length) throw new Error('Unexpected "' + (toks[p].k === 'n' ? toks[p].v : toks[p].k) + '" in an expression.');
+  return res;
+}
+function splitTop(s, sepChar) { // split on a character at top level (outside quotes and brackets)
+  const parts = []; let depth = 0, cur = '', q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { cur += c; if (c === '\\') { cur += s[++i] || ''; } else if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; cur += c; continue; }
+    if (c === '(') depth++; if (c === ')') depth--;
+    if (c === sepChar && depth === 0) { parts.push(cur); cur = ''; continue; }
+    cur += c;
+  }
+  parts.push(cur); return parts;
+}
+function evalArg(src, vars) {
+  const s = src.trim();
+  if (s[0] === '"') {
+    let value = '', i = 0;
+    while (i < s.length) {
+      if (s[i] === '"') { const r = parseCString(s, i); value += r.value; i = r.next; while (/\s/.test(s[i] || '')) i++; } else throw new Error('Unexpected text after a string: ' + s.slice(i));
+    }
+    return { kind: 'str', v: value };
+  }
+  const r = evalExpr(s, vars);
+  return r.t === 'd' ? { kind: 'dbl', v: r.v } : { kind: 'int', v: r.v };
+}
+function runProgram(src) {
+  const vars = {}, warnings = [], errors = [], calls = []; let out = '';
+  // strip comments and boilerplate lines
+  let text = src.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  text = text.split('\n').filter(l => !/^\s*#include/.test(l) && !/^\s*(int|void)\s+main\s*\(/.test(l)).join('\n');
+  text = text.replace(/^\s*[{}]\s*$/gm, '');
+  const defs = {};
+  text = text.split('\n').filter(l => { const dm = /^\s*#define\s+([A-Za-z_]\w*)\s+(.+?)\s*$/.exec(l); if (dm) { defs[dm[1]] = dm[2]; return false; } return true; }).join('\n');
+  const stmts = splitTop(text.replace(/\n/g, ' '), ';').map(s => s.trim()).filter(Boolean);
+  for (let st of stmts) {
+    try {
+      let m;
+      if (/^return\b/.test(st)) continue;
+      const cm = /^([A-Za-z_]\w*)\s*[-+*\/]?=(?!=)/.exec(st);
+      if (cm && cm[1] in defs) throw new Error(cm[1] + ' is a symbolic constant, so its value cannot be changed while the program runs.');
+      st = substituteDefines(st, defs);
+      if ((m = /^printf\s*\(([\s\S]*)\)$/.exec(st))) {
+        const parts = splitTop(m[1], ',');
+        const fmt = evalArg(parts[0], vars);
+        if (fmt.kind !== 'str') throw new Error('printf needs the format in quotes as its first value.');
+        const args = parts.slice(1).map(a => evalArg(a, vars));
+        calls.push(fmt.v);
+        out += cPrintf(fmt.v, args, w => warnings.push(w));
+      } else if ((m = /^(unsigned\s+)?(char|short|int|long|float|double)\s+([\s\S]+)$/.exec(st))) {
+        const unsigned = !!m[1], type = m[2];
+        for (const d of splitTop(m[3], ',')) {
+          const dm = /^\s*([A-Za-z_]\w*)\s*(?:=\s*([\s\S]+))?$/.exec(d);
+          if (!dm) throw new Error('Could not read the declaration "' + d.trim() + '".');
+          if (dm[1] in vars) throw new Error('The variable "' + dm[1] + '" is declared twice.');
+          if (dm[2] === undefined) vars[dm[1]] = { type, unsigned, value: 0, uninit: true };
+          else { const r = evalExpr(dm[2], vars); vars[dm[1]] = { type, unsigned, value: wrapTo(type, unsigned, r.v) }; }
+        }
+      } else if ((m = /^([A-Za-z_]\w*)\s*(\+|-|\*|\/)?=\s*([\s\S]+)$/.exec(st))) {
+        const v = vars[m[1]]; if (!v) throw new Error('The variable "' + m[1] + '" has not been declared.');
+        let rhs = m[3]; if (m[2]) { if (v.uninit) throw new Error('The variable "' + m[1] + '" is used before it is given a value.'); rhs = m[1] + ' ' + m[2] + ' (' + rhs + ')'; }
+        const r = evalExpr(rhs, vars); v.value = wrapTo(v.type, v.unsigned, r.v); v.uninit = false;
+      } else throw new Error('This explorer does not understand: ' + st);
+    } catch (e) { errors.push(e.message); break; }
+  }
+  return { out, warnings, errors, vars, calls };
+}
+
+function substituteDefines(text, defs) {
+  const names = Object.keys(defs); if (!names.length) return text;
+  let out = '', i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === '"' || c === "'") { let j = i + 1; while (j < text.length && text[j] !== c) { if (text[j] === '\\') j++; j++; } out += text.slice(i, j + 1); i = j + 1; continue; }
+    const m = /^[A-Za-z_]\w*/.exec(text.slice(i));
+    if (m) { out += (m[0] in defs) ? '(' + defs[m[0]] + ')' : m[0]; i += m[0].length; continue; }
+    out += c; i++;
+  }
+  return out;
+}
+function scanNumber(line, kind) { // models scanf("%d") / scanf("%f") on one line of typed input
+  if (kind === 'float') { const hx = /^\s*([+-]?)0[xX]([0-9a-fA-F]+)/.exec(line); if (hx) return { ok: true, value: (hx[1] === '-' ? -1 : 1) * parseInt(hx[2], 16), rest: line.slice(hx[0].length) }; }
+  const m = (kind === 'int' ? /^\s*([+-]?\d+)/ : /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/).exec(line);
+  if (!m) return { ok: false, value: null, rest: line };
+  return { ok: true, value: Number(m[1]), rest: line.slice(m[0].length) };
+}
+function expandTabs(line, width) { let o = ''; for (const ch of line) { if (ch === '\t') { const n = width - (o.length % width); o += ' '.repeat(n); } else o += ch; } return o; }
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const IT = [
+      { name: 'char', bits: 8, signed: true, desc: 'a single character (256 different characters)' },
+      { name: 'short', bits: 16, signed: true, desc: 'whole number' },
+      { name: 'unsigned short', bits: 16, signed: false, desc: 'whole number, never negative' },
+      { name: 'int', bits: 32, signed: true, desc: 'whole number' },
+      { name: 'unsigned int', bits: 32, signed: false, desc: 'whole number, never negative' },
+      { name: 'long', bits: 64, signed: true, desc: 'large whole number' },
+      { name: 'unsigned long', bits: 64, signed: false, desc: 'large whole number, never negative' }
+    ];
+    const rng = t => t.signed ? [-(1n << BigInt(t.bits - 1)), (1n << BigInt(t.bits - 1)) - 1n] : [0n, (1n << BigInt(t.bits)) - 1n];
+    const fmt = b => b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    function typeTable() {
+      let h = '<tr><th>Declaration</th><th>Bits</th><th>Holds</th><th>Smallest</th><th>Largest</th></tr>';
+      IT.forEach(t => { const [lo, hi] = rng(t); h += `<tr><td class="code">${t.name}</td><td>${t.bits}</td><td>${t.desc}</td><td class="num">${fmt(lo)}</td><td class="num">${fmt(hi)}</td></tr>`; });
+      h += '<tr><td class="code">float</td><td>32</td><td>decimal number, about 6\u20137 digits of precision</td><td class="num">\u22123.4 \u00d7 10<sup>38</sup></td><td class="num">3.4 \u00d7 10<sup>38</sup></td></tr>';
+      h += '<tr><td class="code">double</td><td>64</td><td>decimal number, about 15\u201317 digits of precision</td><td class="num">\u22121.8 \u00d7 10<sup>308</sup></td><td class="num">1.8 \u00d7 10<sup>308</sup></td></tr>';
+      h += '<tr><td class="code">short, int, long</td><td colspan="4">as a <strong>boolean</strong>: the value 0 means false, and anything else means true</td></tr>';
+      $('typeTable').innerHTML = h;
+    }
+    function fit() {
+      const raw = $('fitInput').value.trim().replace(/,/g, ''); $('fitErr').textContent = '';
+      if (!/^-?\d{1,25}$/.test(raw)) { $('fitErr').textContent = 'Enter a whole number (digits only, optional minus sign).'; $('fitTable').innerHTML = ''; $('fitSummary').textContent = ''; return; }
+      const v = BigInt(raw), fits = [];
+      let h = '<tr><th>Type</th><th>Range</th><th>Holds it?</th></tr>';
+      IT.forEach(t => { const [lo, hi] = rng(t), ok = v >= lo && v <= hi; if (ok) fits.push(t); h += `<tr><td class="code">${t.name}</td><td class="num">${fmt(lo)} to ${fmt(hi)}</td><td class="${ok ? 'yes' : 'no'}">${ok ? '\u2713 yes' : '\u2717 no'}</td></tr>`; });
+      $('fitTable').innerHTML = h;
+      const digits = raw.replace('-', '').replace(/^0+(?=\d)/, '').length;
+      let s = fits.length ? `The smallest type that holds ${fmt(v)} is <strong>${fits[0].name}</strong> (${fits[0].bits} bits).` : `${fmt(v)} is too big for every whole-number type in the table.`;
+      if (digits > 7) s += ` As a <code>float</code> it could not be stored exactly: a float keeps only about 6\u20137 digits.`;
+      $('fitSummary').innerHTML = s;
+    }
+    function wrapUI() {
+      const sel = $('wrapType'); IT.forEach((t, i) => { const o = document.createElement('option'); o.value = i; o.textContent = t.name; sel.appendChild(o); }); sel.value = '2';
+      $('wrapVal').value = '65535';
+      const cur = () => IT[Number(sel.value)];
+      const show = () => {
+        const t = cur(), raw = $('wrapVal').value.trim(); $('wrapErr').textContent = '';
+        if (!/^-?\d{1,25}$/.test(raw)) { $('wrapErr').textContent = 'Enter a whole number.'; $('wrapOut').textContent = ''; $('wrapBits').textContent = ''; return null; }
+        const [lo, hi] = rng(t), v = BigInt(raw);
+        if (v < lo || v > hi) { $('wrapErr').textContent = `${fmt(v)} does not fit in a ${t.name}; it must be between ${fmt(lo)} and ${fmt(hi)}.`; return null; }
+        const u = BigInt.asUintN(t.bits, v); let b = u.toString(2).padStart(t.bits, '0').replace(/(.{4})/g, '$1 ').trim();
+        $('wrapBits').textContent = `${t.bits}-bit pattern: ${b}   (hex ${u.toString(16).toUpperCase().padStart(t.bits / 4, '0')})`;
+        return v;
+      };
+      const step = d => {
+        const t = cur(), v = show(); if (v === null) return;
+        const nv = t.signed ? BigInt.asIntN(t.bits, v + BigInt(d)) : BigInt.asUintN(t.bits, v + BigInt(d));
+        const [lo, hi] = rng(t), wrapped = (v + BigInt(d)) < lo || (v + BigInt(d)) > hi;
+        $('wrapOut').innerHTML = `${fmt(v)} ${d > 0 ? '+' : '\u2212'} 1 = <strong>${fmt(nv)}</strong>` + (wrapped ? ' &mdash; it wrapped around to the other end of the range.' : '');
+        $('wrapVal').value = nv.toString(); show();
+      };
+      $('plusBtn').addEventListener('click', () => step(1)); $('minusBtn').addEventListener('click', () => step(-1));
+      $('maxBtn').addEventListener('click', () => { $('wrapVal').value = rng(cur())[1].toString(); $('wrapOut').textContent = ''; show(); });
+      sel.addEventListener('change', () => { $('wrapVal').value = rng(cur())[1].toString(); $('wrapOut').textContent = ''; show(); });
+      $('wrapVal').addEventListener('input', () => { $('wrapOut').textContent = ''; show(); });
+      show();
+    }
+    // ---- scanf programs ----
+    const PROGS = {
+      age: { src: '#include <stdio.h>\nint main() {\n    int error;\n    int age;\n    printf("%s ", "Enter your age:");\n    error = scanf("%d", &age);\n    printf("%s %d\\n", "I was born around the year", 2024 - age);\n}',
+        prompts: [{ text: 'Enter your age: ', kind: 'int', name: 'age', def: '16' }],
+        finish: v => runProgram('int age = ' + v[0] + ';\nprintf("%s %d\\n", "I was born around the year", 2024 - age);').out },
+      pizza: { src: '#include <stdio.h>\nint main() {\n    float price;\n    int   slices;\n    int   error;\n    printf("%s ", "Price of one slice of pizza:");\n    error = scanf("%f", &price);\n    printf("%s ", "Number of slices?");\n    error = scanf("%d", &slices);\n    printf("%s %0.2f\\n", "Final price: $", (price * slices) * 1.13);\n}',
+        prompts: [{ text: 'Price of one slice of pizza: ', kind: 'float', name: 'price', def: '3.50' }, { text: 'Number of slices? ', kind: 'int', name: 'slices', def: '2' }],
+        finish: v => runProgram('float price = ' + v[0] + ';\nint slices = ' + v[1] + ';\nprintf("%s %0.2f\\n", "Final price: $", (price * slices) * 1.13);').out }
+    };
+    function runScanf() {
+      const P = PROGS[$('progSel').value]; $('progSrc').textContent = P.src;
+      const vals = [], lines = P.prompts.map((p, i) => ($('in' + i) || { value: p.def }).value);
+      let out = '', ok = true;
+      for (let i = 0; i < P.prompts.length; i++) {
+        const p = P.prompts[i]; out += esc(P.prompts[i].text) + `<span class="typed">${esc(lines[i])}</span>\n`;
+        if (!lines[i].trim()) { out += '(scanf keeps waiting: a blank line is skipped, so type a value)'; ok = false; break; }
+        const r = scanNumber(lines[i], p.kind);
+        if (!r.ok) { out += `scanf could not read a number from \u201c${esc(lines[i])}\u201d, so ${p.name} is not changed. It was never given a value, so the program would go on using whatever happened to be in memory.`; ok = false; break; }
+        vals.push(r.value);
+        if (r.rest.trim() !== '') out += `<span style="color:#e0b84a">(scanf used ${esc(String(r.value))} and left \u201c${esc(r.rest)}\u201d unread)</span>\n`;
+      }
+      if (ok) out += esc(P.finish(vals));
+      $('progOut').innerHTML = out;
+    }
+    function buildInputs() {
+      const P = PROGS[$('progSel').value], row = $('inputRow'); row.innerHTML = '';
+      P.prompts.forEach((p, i) => { const l = document.createElement('label'); l.innerHTML = esc(p.name) + ': '; const inp = document.createElement('input'); inp.type = 'text'; inp.id = 'in' + i; inp.value = p.def; inp.autocomplete = 'off'; inp.addEventListener('input', runScanf); l.appendChild(inp); row.appendChild(l); });
+      runScanf();
+    }
+    function runPi() {
+      const r = $('radiusIn').value.trim(), sc = scanNumber(r, 'float');
+      if (!sc.ok) { $('piOut').textContent = 'scanf could not read a number, so radius keeps an unpredictable value.'; return; }
+      const src = '#define PI 3.14\nfloat radius = ' + sc.value + ';\n' + ($('changePi').checked ? 'PI = 3;\n' : '') + 'printf("%s %0.2f %s\\n", "area:", PI * radius * radius, "square units");';
+      const res = runProgram(src);
+      $('piOut').textContent = res.errors.length ? 'Compile error: ' + res.errors[0] : res.out;
+    }
+    $('progSel').addEventListener('change', buildInputs); $('radiusIn').addEventListener('input', runPi); $('changePi').addEventListener('change', runPi);
+    $('fitInput').addEventListener('input', fit);
+    typeTable(); fit(); wrapUI(); buildInputs(); runPi();
+  </script>
+</body>
+</html>

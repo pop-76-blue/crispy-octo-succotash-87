@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Reading Circuits — Gates to Expressions</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  .expr-input { width:100%; max-width:520px; font-family:var(--mono); font-size:17px; padding:9px 12px; border:1px solid var(--line); border-radius:6px; }
+  .center { text-align:center; }
+  .btn { font-family:var(--sans); font-size:13.5px; padding:7px 14px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:5px; cursor:pointer; }
+  .btn.secondary { background:var(--surface); color:var(--ink); border-color:var(--line); }
+  .btn-row { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .switch-row { display:flex; justify-content:center; gap:22px; margin:14px 0 4px; }
+  .switch-block { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .switch-block .label { font-family:var(--mono); font-size:13px; color:var(--ink-soft); }
+  .svg-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); background:#fff; margin:10px 0; }
+  #circuitSvg { display:block; margin:0 auto; }
+  .gate path, .gate circle { fill:#fff; stroke:#1e2430; stroke-width:2; }
+  .gate text { font-family:monospace; font-size:10px; fill:#565d6b; }
+  .bus-label { font-family:monospace; font-size:14px; font-weight:700; fill:#1e2430; }
+  .y-label { font-family:monospace; font-size:15px; font-weight:700; fill:#6b5313; }
+  .wire-label { font-family:monospace; font-size:12px; font-weight:700; fill:#8a6d1a; }
+  .verdict { text-align:center; font-family:var(--sans); font-size:14.5px; margin-top:10px; min-height:22px; }
+  .verdict.ok { color:#2e7d32; font-weight:700; }
+  .verdict.bad { color:#b3261e; font-weight:700; }
+  .info-line { text-align:center; font-family:var(--sans); font-size:13.5px; color:var(--ink-soft); margin:4px 0; }
+  .info-line strong { color:var(--ink); font-family:var(--mono); }
+  .error-text { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+  .hint-box { font-family:var(--sans); font-size:14.5px; background:var(--accent-tint); border-radius:var(--radius); padding:12px 18px; margin:12px 0; display:none; }
+  .hint-box.show { display:block; }
+  .hint-box ol { margin:6px 0 0 0; padding-left:22px; font-family:var(--mono); font-size:14px; }
+  .hint-box li { margin:4px 0; }
+  .legend { display:flex; justify-content:center; gap:18px; font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); }
+  .legend span::before { content:""; display:inline-block; width:22px; height:3px; margin-right:6px; vertical-align:middle; }
+  .legend .l1::before { background:#2e7d32; } .legend .l0::before { background:#9aa0aa; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Reading Circuits</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Reading Circuits — Gates to Expressions</h1>
+    <p class="subtitle">Unit 2 &nbsp;&middot;&nbsp; 2.8 Digital Gates &mdash; practise the other direction: look at a circuit, write its expression</p>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">The method from your notes (Example 4)</h2>
+      <p>The drawer turned an expression into a circuit. To go the other way, <strong>work backwards from the output Y</strong>, using temporary variables:</p>
+      <ol>
+        <li>Look at the gate that feeds Y. Name its inputs with temporary letters (say P and Q) and write <span style="font-family:var(--mono)">Y = P (operator) Q</span> &mdash; or <span style="font-family:var(--mono)">Y = NOT P</span> for a NOT gate.</li>
+        <li>If an input comes straight from a circuit input (A, B, C&hellip;), write that letter instead of a temporary one.</li>
+        <li>Take each temporary letter in turn: find the gate that produces it and write what it equals in terms of <em>its</em> inputs.</li>
+        <li>Stop when only A, B, C&hellip; are left, then substitute back, adding brackets so the grouping is kept.</li>
+      </ol>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Practice circuit <span id="numLabel"></span></h3>
+      <div class="switch-row" id="switchRow"></div>
+      <div class="legend"><span class="l1">wire carries 1</span><span class="l0">wire carries 0</span></div>
+      <div class="svg-wrap"><svg id="circuitSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="info-line" id="yLine"></div>
+
+      <div class="center" style="margin-top:14px; font-family:var(--sans); font-size:13px; color:var(--ink-soft);">Your expression for Y</div>
+      <div class="center"><input type="text" id="answerInput" class="expr-input" placeholder="e.g.  (A AND B) OR C" autocomplete="off" spellcheck="false"></div>
+      <div class="error-text" id="errBox"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="info-line" id="liveCompare"></div>
+
+      <div class="btn-row">
+        <button class="btn secondary" id="hintBtn">Show the wire names (hint)</button>
+        <button class="btn secondary" id="revealBtn">Reveal an answer</button>
+        <button class="btn" id="nextBtn">Next circuit &rarr;</button>
+      </div>
+      <div class="hint-box" id="hintBox"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Before checking, test your expression the way Exercise 6 asks: set the inputs with the switches, work out the expression's value by hand, and compare it with the circuit's output Y. Your expression is accepted when it gives the same output as the circuit for <em>every</em> combination &mdash; so two differently written but equivalent expressions can both be right.
+    </div>
+  </div>
+
+  <script>
+/* ---- Boolean expression core (follows the course order of operations: brackets, NOT, AND, OR; ties left to right) ---- */
+const OPWORDS = ['AND','BUT','OR','NOT','XOR','XNOR','NAND','NOR'];
+function tokenize(src) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    if (c === '(' || c === ')') { toks.push({ k: c }); i++; continue; }
+    if (src.startsWith('&&', i)) { toks.push({ k: 'op', v: 'AND' }); i += 2; continue; }
+    if (c === '&') { toks.push({ k: 'op', v: 'AND' }); i++; continue; }
+    if (src.startsWith('||', i)) { toks.push({ k: 'op', v: 'OR' }); i += 2; continue; }
+    if (c === '|') { toks.push({ k: 'op', v: 'OR' }); i++; continue; }
+    if (c === '!' || c === '~') { toks.push({ k: 'op', v: 'NOT' }); i++; continue; }
+    if (c === '^') { toks.push({ k: 'op', v: 'XOR' }); i++; continue; }
+    if (/[A-Za-z_]/.test(c)) {
+      let j = i; while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const w = src.slice(i, j), u = w.toUpperCase();
+      if (OPWORDS.includes(u)) toks.push({ k: 'op', v: u === 'BUT' ? 'AND' : u });
+      else if (w === 'T' || u === 'TRUE') toks.push({ k: 'const', v: 1 });
+      else if (w === 'F' || u === 'FALSE') toks.push({ k: 'const', v: 0 });
+      else toks.push({ k: 'var', v: w });
+      i = j; continue;
+    }
+    if (c === '0' || c === '1') { toks.push({ k: 'const', v: Number(c) }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '"');
+  }
+  return toks;
+}
+function parseExpr(src, opts) {
+  opts = opts || {};
+  const toks = tokenize(src); let p = 0;
+  if (!toks.length) throw new Error('Type an expression first.');
+  const levels = opts.xorSameAsOr
+    ? [['OR', 'NOR', 'XOR', 'XNOR'], ['AND', 'NAND']]
+    : [['OR', 'NOR'], ['XOR', 'XNOR'], ['AND', 'NAND']];
+  const isOp = set => toks[p] && toks[p].k === 'op' && set.includes(toks[p].v);
+  function level(idx) {
+    if (idx === levels.length) return unary();
+    let left = level(idx + 1);
+    while (isOp(levels[idx])) { const op = toks[p++].v; const right = level(idx + 1); left = { t: 'bin', op, l: left, r: right }; }
+    return left;
+  }
+  function unary() {
+    if (isOp(['NOT'])) { p++; return { t: 'not', a: unary() }; }
+    return primary();
+  }
+  function primary() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early \u2014 something is missing after the last operator.');
+    if (t.k === '(') { p++; const e = level(0); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return e; }
+    if (t.k === 'var') { p++; return { t: 'var', name: t.v }; }
+    if (t.k === 'const') { p++; return { t: 'const', v: t.v }; }
+    if (t.k === ')') throw new Error('There is a closing bracket with no matching opening bracket.');
+    throw new Error('An operand (a variable or a bracket) was expected here, but found "' + t.v + '".');
+  }
+  const e = level(0);
+  if (p < toks.length) {
+    const t = toks[p];
+    throw new Error(t.k === ')' ? 'There is a closing bracket with no matching opening bracket.' : 'Unexpected "' + (t.v || t.k) + '" \u2014 is an operator missing before it?');
+  }
+  return e;
+}
+function evalNode(n, env) {
+  if (n.t === 'var') return env[n.name];
+  if (n.t === 'const') return n.v;
+  if (n.t === 'not') return 1 - evalNode(n.a, env);
+  const a = evalNode(n.l, env), b = evalNode(n.r, env);
+  switch (n.op) {
+    case 'AND': return a & b; case 'OR': return a | b; case 'XOR': return a ^ b;
+    case 'NAND': return 1 - (a & b); case 'NOR': return 1 - (a | b); default: return 1 - (a ^ b);
+  }
+}
+function varsOf(n, acc) {
+  acc = acc || [];
+  if (n.t === 'var') { if (!acc.includes(n.name)) acc.push(n.name); }
+  else if (n.t === 'not') varsOf(n.a, acc);
+  else if (n.t === 'bin') { varsOf(n.l, acc); varsOf(n.r, acc); }
+  return acc;
+}
+function textOf(n, wrap) {
+  if (n.t === 'var') return n.name;
+  if (n.t === 'const') return n.v ? 'T' : 'F';
+  if (n.t === 'not') { const s = 'NOT ' + textOf(n.a, true); return (wrap && n.a.t !== 'bin') ? '(' + s + ')' : s; }
+  const s = textOf(n.l, true) + ' ' + n.op + ' ' + textOf(n.r, true);
+  return wrap ? '(' + s + ')' : s;
+}
+function stepsOf(n, out, seen) {
+  out = out || []; seen = seen || {};
+  if (n.t === 'not') stepsOf(n.a, out, seen);
+  else if (n.t === 'bin') { stepsOf(n.l, out, seen); stepsOf(n.r, out, seen); }
+  if (n.t !== 'var' && n.t !== 'const') { const lab = textOf(n, false); if (!seen[lab]) { seen[lab] = 1; out.push({ node: n, label: lab }); } }
+  return out;
+}
+function expandNegated(n) {
+  if (n.t === 'not') return { t: 'not', a: expandNegated(n.a) };
+  if (n.t !== 'bin') return n;
+  const l = expandNegated(n.l), r = expandNegated(n.r);
+  const base = { NAND: 'AND', NOR: 'OR', XNOR: 'XOR' }[n.op];
+  return base ? { t: 'not', a: { t: 'bin', op: base, l, r } } : { t: 'bin', op: n.op, l, r };
+}
+function allRows(vars) {
+  const n = vars.length, N = 1 << n, rows = [];
+  for (let k = 0; k < N; k++) { const env = {}; vars.forEach((v, i) => { env[v] = ((N - 1 - k) >> (n - 1 - i)) & 1; }); rows.push(env); }
+  return rows;
+}
+
+/* ---- Circuit drawing (shared by the drawer and the circuit reader) ---- */
+const GW = 50, NW = 42, GH = 36, SLOT = 60, BUSGAP = 28, LEFT = 34, TOP = 56;
+function annotate(n, e) { // sets .val on every node
+  if (n.t === 'var') n.val = e[n.name];
+  else if (n.t === 'not') { annotate(n.a, e); n.val = 1 - n.a.val; }
+  else { annotate(n.l, e); annotate(n.r, e); n.val = evalNode(n, e); }
+}
+function hasConst(n) { return n.t === 'const' || (n.t === 'not' && hasConst(n.a)) || (n.t === 'bin' && (hasConst(n.l) || hasConst(n.r))); }
+const wcol = v => v ? '#2e7d32' : '#9aa0aa';
+function circuitSvg(d, vars, env) {
+  annotate(d, env);
+  let slot = 0;
+  (function walk(n) { if (n.t === 'var') n.y = TOP + slot++ * SLOT; else if (n.t === 'not') walk(n.a); else { walk(n.l); walk(n.r); } })(d);
+  (function lay(n) {
+    if (n.t === 'var') { n.lev = 0; return; }
+    if (n.t === 'not') { lay(n.a); n.lev = n.a.lev + 1; n.y = n.a.y; return; }
+    lay(n.l); lay(n.r); n.lev = 1 + Math.max(n.l.lev, n.r.lev); n.y = (n.l.y + n.r.y) / 2;
+  })(d);
+  const nv = vars.length, busX = {}; vars.forEach((v, i) => busX[v] = LEFT + i * BUSGAP);
+  const busEnd = LEFT + nv * BUSGAP + 8, COLW = GW + 58;
+  const cxOf = lev => busEnd + 34 + (lev - 1) * COLW + GW / 2;
+  const wires = [], gates = [], labels = [];
+  const pinOut = n => n.t === 'var' ? { x: busX[n.name], y: n.y } : { x: cxOf(n.lev) + (n.t === 'not' ? NW : GW) / 2, y: n.y };
+  const pinX = n => n.op === 'XOR' ? -GW / 2 - 2 : n.op === 'OR' ? -GW / 2 + 5 : -GW / 2;
+  function wire(from, to, v) {
+    let mx = to.x - 14; if (mx < from.x + 6) mx = (from.x + to.x) / 2;
+    wires.push(`<path d="M${from.x} ${from.y} H${mx} V${to.y} H${to.x}" fill="none" stroke="${wcol(v)}" stroke-width="2.6" stroke-linejoin="round"/>`);
+  }
+  (function emit(n) {
+    if (n.t === 'var') return;
+    const cx = cxOf(n.lev), cy = n.y, x0 = cx - GW / 2, y0 = cy - GH / 2;
+    if (n.label) { const o = pinOut(n); labels.push(`<text class="wire-label" x="${o.x + 6}" y="${cy - 8}">${n.label}</text>`); }
+    if (n.t === 'not') {
+      emit(n.a);
+      const xn = cx - NW / 2;
+      wire(pinOut(n.a), { x: xn, y: cy }, n.a.val);
+      gates.push(`<g class="gate" data-op="NOT"><path d="M${xn} ${cy - 18} L${xn + 34} ${cy} L${xn} ${cy + 18} Z"/><circle cx="${xn + 38}" cy="${cy}" r="4"/><text x="${cx}" y="${cy + 32}" text-anchor="middle">NOT</text></g>`);
+      wires.push(`<line x1="${xn + 42}" y1="${cy}" x2="${xn + 46}" y2="${cy}" stroke="${wcol(n.val)}" stroke-width="2.6"/>`);
+      return;
+    }
+    emit(n.l); emit(n.r);
+    const px = cx + pinX(n);
+    wire(pinOut(n.l), { x: px, y: cy - 9 }, n.l.val);
+    wire(pinOut(n.r), { x: px, y: cy + 9 }, n.r.val);
+    let shape;
+    if (n.op === 'AND') shape = `<path d="M${x0} ${y0} H${x0 + 28} A22 18 0 0 1 ${x0 + 28} ${y0 + GH} H${x0} Z"/>`;
+    else shape = `<path d="M${x0} ${y0} Q${x0 + 30} ${y0} ${x0 + 50} ${cy} Q${x0 + 30} ${y0 + GH} ${x0} ${y0 + GH} Q${x0 + 14} ${cy} ${x0} ${y0} Z"/>` +
+      (n.op === 'XOR' ? `<path d="M${x0 - 7} ${y0} Q${x0 + 7} ${cy} ${x0 - 7} ${y0 + GH}" style="fill:none"/>` : '');
+    gates.push(`<g class="gate" data-op="${n.op}">${shape}<text x="${cx}" y="${cy + 32}" text-anchor="middle">${n.op}</text></g>`);
+  })(d);
+  const root = pinOut(d), W = cxOf(d.lev) + GW / 2 + 110, H = TOP + (slot - 1) * SLOT + 62;
+  wires.push(`<line x1="${root.x + (d.t === 'not' ? 4 : 0)}" y1="${root.y}" x2="${root.x + 52}" y2="${root.y}" stroke="${wcol(d.val)}" stroke-width="2.6"/>`);
+  const taps = [];
+  (function collect(n) { if (n.t === 'var') taps.push(n); else if (n.t === 'not') collect(n.a); else { collect(n.l); collect(n.r); } })(d);
+  const buses = vars.map(v => {
+    const ys = taps.filter(t => t.name === v).map(t => t.y), bottom = Math.max(...ys) + 8;
+    return `<line x1="${busX[v]}" y1="${TOP - 24}" x2="${busX[v]}" y2="${bottom}" stroke="${wcol(env[v])}" stroke-width="2.6"/>` +
+      `<text class="bus-label" x="${busX[v]}" y="${TOP - 32}" text-anchor="middle">${v}</text>`;
+  }).join('');
+  const tapDots = taps.map(t => `<circle cx="${busX[t.name]}" cy="${t.y}" r="4" fill="${wcol(env[t.name])}"/>`).join('');
+  const html = buses + wires.join('') + tapDots + gates.join('') + labels.join('') +
+    `<text class="y-label" x="${root.x + 58}" y="${root.y + 5}">Y = ${d.val}</text>`;
+  return { html, w: W, h: H, y: d.val };
+}
+
+    const $ = id => document.getElementById(id);
+    // practice bank (original circuits, kept different from the assigned exercise circuits)
+    const bank = [
+      'A AND NOT B',
+      '(A AND B) OR C',
+      'NOT A OR (B AND C)',
+      '(A OR B) AND NOT C',
+      'NOT (A AND B) AND C',
+      '(A XOR B) AND C',
+      'NOT ((A OR B) AND C)',
+      '(A AND NOT B) OR (NOT A AND B)',
+      '(A OR NOT B) AND (NOT A OR B)',
+      'NOT (A OR B) OR (A AND C)'
+    ];
+    let idx = 0, env = { A: 1, B: 1, C: 1 }, hintOn = false, hidden, vars;
+
+    function nameGates(d) { // breadth-first from the output; Y for the root, then P, Q, R, S, T, U
+      const names = ['P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W'], eqs = []; let ni = 0;
+      d.label = 'Y'; const queue = [d];
+      while (queue.length) {
+        const n = queue.shift();
+        const nm = c => { if (c.t === 'var') return c.name; if (!c.label) c.label = names[ni++]; queue.push(c); return c.label; };
+        if (n.t === 'not') eqs.push(`${n.label} = NOT ${nm(n.a)}`);
+        else eqs.push(`${n.label} = ${nm(n.l)} ${n.op} ${nm(n.r)}`);
+      }
+      return eqs;
+    }
+    function clearLabels(n) { delete n.label; if (n.t === 'not') clearLabels(n.a); else if (n.t === 'bin') { clearLabels(n.l); clearLabels(n.r); } }
+
+    function render() {
+      $('numLabel').textContent = `${idx + 1} of ${bank.length}`;
+      hidden = parseExpr(bank[idx]); vars = varsOf(hidden);
+      vars.forEach(v => { if (env[v] === undefined) env[v] = 1; });
+      const sw = $('switchRow'); sw.innerHTML = '';
+      vars.forEach(v => {
+        const b = document.createElement('div'); b.className = 'switch-block';
+        const bit = document.createElement('div'); bit.className = 'bit'; bit.dataset.on = env[v]; bit.textContent = env[v];
+        bit.addEventListener('click', () => { env[v] = env[v] ? 0 : 1; render(); });
+        const l = document.createElement('div'); l.className = 'label'; l.textContent = v;
+        b.appendChild(bit); b.appendChild(l); sw.appendChild(b);
+      });
+      const d = expandNegated(hidden);
+      let eqs = [];
+      if (hintOn) eqs = nameGates(d);
+      const r = circuitSvg(d, vars, env);
+      const svg = $('circuitSvg');
+      svg.setAttribute('width', r.w); svg.setAttribute('height', r.h); svg.setAttribute('viewBox', `0 0 ${r.w} ${r.h}`);
+      svg.innerHTML = r.html;
+      $('yLine').innerHTML = `Circuit output <strong>Y = ${r.y}</strong> for ` + vars.map(v => `${v} = ${env[v]}`).join(', ');
+      const hb = $('hintBox');
+      if (hintOn) { hb.className = 'hint-box show'; hb.innerHTML = 'Work through these one at a time, starting from Y:<ol>' + eqs.map(e => `<li>${e}</li>`).join('') + '</ol>'; }
+      else { hb.className = 'hint-box'; hb.innerHTML = ''; }
+      check();
+    }
+
+    function check() {
+      const err = $('errBox'), verdict = $('verdict'), live = $('liveCompare');
+      err.textContent = ''; verdict.textContent = ''; verdict.className = 'verdict'; live.textContent = '';
+      const txt = $('answerInput').value;
+      if (!txt.trim()) return;
+      let mine;
+      try { mine = parseExpr(txt); } catch (e) { err.textContent = e.message; return; }
+      const allV = varsOf(hidden); varsOf(mine, allV);
+      if (allV.length > 6) { err.textContent = 'Too many different variables.'; return; }
+      const rows = allRows(allV);
+      const bad = rows.filter(e => evalNode(mine, e) !== evalNode(hidden, e));
+      // live comparison for the current switch settings (Exercise 6 style)
+      const known = Object.assign({}, env); allV.forEach(v => { if (known[v] === undefined) known[v] = 0; });
+      live.innerHTML = `With these inputs your expression gives <strong>${evalNode(mine, known)}</strong>; the circuit gives <strong>${evalNode(hidden, known)}</strong>.`;
+      if (bad.length === 0) { verdict.textContent = '\u2713 Correct \u2014 your expression matches the circuit on all ' + rows.length + ' input combinations.'; verdict.className = 'verdict ok'; }
+      else {
+        const e = bad[0];
+        verdict.textContent = 'Not yet \u2014 for ' + allV.map(v => v + ' = ' + e[v]).join(', ') + ' the circuit gives ' + evalNode(hidden, e) + ' but your expression gives ' + evalNode(mine, e) + '.';
+        verdict.className = 'verdict bad';
+      }
+    }
+
+    $('answerInput').addEventListener('input', check);
+    $('hintBtn').addEventListener('click', () => { hintOn = !hintOn; $('hintBtn').textContent = hintOn ? 'Hide the wire names' : 'Show the wire names (hint)'; render(); });
+    $('revealBtn').addEventListener('click', () => { $('answerInput').value = bank[idx]; render(); });
+    $('nextBtn').addEventListener('click', () => { idx = (idx + 1) % bank.length; hintOn = false; $('hintBtn').textContent = 'Show the wire names (hint)'; $('answerInput').value = ''; render(); });
+    render();
+  </script>
+</body>
+</html>

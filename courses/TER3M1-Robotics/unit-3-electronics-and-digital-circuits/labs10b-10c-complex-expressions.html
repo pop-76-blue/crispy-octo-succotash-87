@@ -94,7 +94,8 @@
       </div>
       <div class="decimal-readout" id="rHaveResult"></div>
       <div class="check-note" id="rNote"></div>
-      <p style="text-align:center; font-size:13px; color:var(--ink-soft);">The slides don't give the battery voltage for these labs; 6 V (four 1.5 V cells) is assumed, as in Lab 9. Change it if yours differs.</p>
+      <div style="display:flex; justify-content:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;" id="vPresets"></div>
+      <p style="text-align:center; font-size:13px; color:var(--ink-soft);">The slides for Labs 10b and 10c don't state the battery voltage, and different labs use different supplies: Lab 9 used 6 V (four 1.5 V cells), Lab 10g and Lab 14 use 4.5 V, and Labs 11&ndash;12 use 5 V. Use the voltage of the circuit you are building. The resistor changes a lot with the supply, so check this first.</p>
     </div>
 
     <div class="callout">
@@ -190,6 +191,7 @@
     }
     ['rVs','rVL','rI','rRc','rHave'].forEach(id => document.getElementById(id).addEventListener('input', renderResistor));
 
+    [['4.5 V', '4.5'], ['5 V', '5'], ['6 V', '6']].forEach(p => { const b = document.createElement('button'); b.className = 'op-btn'; b.textContent = p[0]; b.addEventListener('click', () => { document.getElementById('rVs').value = p[1]; renderResistor(); }); document.getElementById('vPresets').appendChild(b); });
     render(); renderResistor();
   </script>
 </body>
