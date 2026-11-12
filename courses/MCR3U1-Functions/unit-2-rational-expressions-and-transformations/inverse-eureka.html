@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Inverse of a Function: The Extended Explanation — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">Inverse: Extended Explanation</span>
+  </div>
+  <div class="wrap">
+    <h1>Inverse of a Function: The Extended Explanation</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 2 &middot; Section 2.7 &middot; Extended explanation</p>
+
+    <div class="callout">Inverses feel hard because the steps are taught before the idea. This page goes the other way: start with the idea (an inverse is the <strong>undo button</strong>), see why every rule follows from it, then practise from easy to hard.</div>
+    
+    <div class="topic-card"><h2>Eureka 1: an inverse is the undo button</h2><p>A function is a little machine: something goes in, rules happen, something comes out. The <strong>inverse</strong> is the same machine run <em>backwards</em>, so it takes the output and gives you back the input that made it.</p><p>Think of getting dressed: socks on, <em>then</em> shoes on. To undo it you take the shoes off <em>first</em>, then the socks. Two things happen when you undo: <strong>the order reverses</strong> and <strong>each step is undone</strong> (on becomes off).</p><div class='example'>f(x) = 2x − 3 means: <em>multiply by 2, then subtract 3</em>.<br>Its inverse undoes that: <em>add 3 first, then divide by 2</em>. So f<sup>−1</sup>(x) = <span class="frac"><span>x + 3</span><span>2</span></span>.</div></div>
+    <div class="panel tool">
+      <h2>Try the undo machine</h2>
+      <p>Pick a function and an input. Watch it run forward, then watch the inverse run <strong>backwards</strong> and bring you home.</p>
+      <div class="choice-row" id="mFns"></div>
+      <label>Input x &nbsp;<input type="number" id="mIn" value="4" step="1"></label>
+      <div class="readout" id="mOut"></div>
+    </div><div class="topic-card"><h2>Eureka 2: &ldquo;swap x and y&rdquo; just means the machine runs the other way</h2><p>Here are the input and output columns for f(x) = 2x − 3. The inverse uses the <em>same pairs</em> with the columns swapped, because its inputs are f's outputs.</p><table style='border-collapse:collapse;margin:0.5rem 0;'><tr><th style='padding:4px 14px;text-align:left;'>f: x</th><th style='padding:4px 14px;text-align:left;'>f(x)</th><th style='padding:4px 28px;text-align:left;'>f<sup>−1</sup>: x</th><th style='padding:4px 14px;text-align:left;'>f<sup>−1</sup>(x)</th></tr><tr><td style='padding:4px 14px;'>0</td><td style='padding:4px 14px;'>−3</td><td style='padding:4px 28px;'>−3</td><td style='padding:4px 14px;'>0</td></tr><tr><td style='padding:4px 14px;'>1</td><td style='padding:4px 14px;'>−1</td><td style='padding:4px 28px;'>−1</td><td style='padding:4px 14px;'>1</td></tr><tr><td style='padding:4px 14px;'>2</td><td style='padding:4px 14px;'>1</td><td style='padding:4px 28px;'>1</td><td style='padding:4px 14px;'>2</td></tr><tr><td style='padding:4px 14px;'>3</td><td style='padding:4px 14px;'>3</td><td style='padding:4px 28px;'>3</td><td style='padding:4px 14px;'>3</td></tr></table><p>So when an equation says <strong>swap x and y, then solve for y</strong>, it is doing exactly this: re-labelling inputs and outputs, then rewriting the rule so y is alone again.</p></div><div class="topic-card"><h2>Eureka 3: the mirror line is y = x</h2><p>Swapping the coordinates sends the point (a, b) to (b, a). The line <strong>y = x</strong> is the set of points where the two coordinates are equal, and every swapped pair is a <strong>mirror image across that line</strong>: (2, 5) goes to (5, 2), (−1, 4) goes to (4, −1).</p><p>Picture folding the graph paper along the diagonal. The graph of f lands exactly on the graph of f<sup>−1</sup>. That's why you can graph an inverse by swapping the coordinates of a few points and joining them. Try it in the <a href='inverse-explorer.html'>Inverse Explorer</a>.</p></div><div class="topic-card"><h2>Eureka 4: domain and range trade places</h2><p>Inputs of f are outputs of f<sup>−1</sup>, and outputs of f are inputs of f<sup>−1</sup>. So:</p><ul><li><strong>domain of f<sup>−1</sup> = range of f</strong></li><li><strong>range of f<sup>−1</sup> = domain of f</strong></li></ul><div class='example'>f(x) = √(x − 1) has domain x ≥ 1 and range y ≥ 0. Its inverse x² + 1 only &ldquo;lives&rdquo; on x ≥ 0 (f's range), and its outputs are y ≥ 1 (f's domain). That is why the inverse of a square root is half a parabola, not a whole one.</div></div><div class="topic-card"><h2>Eureka 5: why some functions have no inverse <em>function</em></h2><p>Let f(x) = x². Both 2 and −2 go in and 4 comes out. Now try to undo: <em>&ldquo;the answer was 4; what went in?&rdquo;</em> You can't tell. It could be 2 or −2. The undo button has <strong>two</strong> answers, and a function is only allowed one output per input.</p><p>This is what the <strong>horizontal line test</strong> checks. If a horizontal line hits the graph twice, two different inputs share one output, so the undo is ambiguous: <strong>many-to-one, no inverse function</strong>. If no horizontal line hits twice, every output came from exactly one input: <strong>one-to-one, inverse is a function</strong>.</p><p><strong>The fix:</strong> use only one side. Restrict f to x ≥ 0 (or x ≤ 0). Now each output has only one possible source, and the undo has a single answer.</p></div><div class="topic-card"><h2>Two ways to find an inverse</h2><ol><li><strong>Undo in reverse order</strong> (fast, when x appears only once): list what f does to x, then write the opposite steps in reverse. Great for 3x − 4 or 2(x + 1) − 7.</li><li><strong>Swap and solve</strong> (always works): write y = f(x), swap x and y, solve for y. You need this for anything with a squared term, such as x² − 4x + 3.</li></ol><p>Either way, <strong>check with a point</strong>: if (3, 1) is on f, then (1, 3) must be on f<sup>−1</sup>. Or check that f<sup>−1</sup>(f(x)) comes back to x.</p></div>
+    <div class="panel">
+      <h2>Worked examples, from easy to hard</h2>
+      <p>Pick an example, then step through it one line at a time.</p>
+      <div class="choice-row" id="exChoices"></div>
+      <div id="problemBox" class="problem-box">Pick an example above.</div>
+      <div id="stepsArea"></div>
+      <button class="choice-btn" id="nextBtn" disabled>Show next step</button>
+    </div>
+    <div class="topic-card"><h2>Mistakes to avoid</h2><ul><li><strong>f<sup>−1</sup>(x) is not 1/f(x).</strong> The &minus;1 is a name for &ldquo;inverse&rdquo;, not an exponent. The inverse of 4x is x/4, not 1/(4x).</li><li><strong>Forgetting to swap the domain and range</strong> when asked to state them for the inverse.</li><li><strong>Forgetting a restriction.</strong> The inverse of √(x − 1) is x² + 1 <em>only for x ≥ 0</em>.</li><li><strong>Assuming an inverse function always exists.</strong> Check the horizontal line test first.</li><li><strong>Undoing in the wrong order.</strong> Undo the last step first.</li></ul></div>
+    <div class="panel">
+      <h2>Check yourself</h2>
+      <p>Five quick questions. Click an answer to see why it is right or wrong.</p>
+      <div id="chk"></div>
+    </div>
+    <div class="callout"><strong>Try this:</strong> Before opening example 3, write down what f(x) = 2(x + 1) − 7 does to x, in order. Then write the undo steps in reverse. You've just found its inverse without any algebra.</div>
+    <div class="panel"><h2>More practice elsewhere</h2><ul><li><a href="https://www.jensenmath.ca/new-home-page-1-1-2" target="_blank" rel="noopener">Jensen Math — Grade 11 (MCR3U)</a></li><li><a href="https://cemc.uwaterloo.ca/resources/courseware/grade-9-10-11-mathematics" target="_blank" rel="noopener">CEMC Grade 9/10/11 Courseware</a></li></ul></div>
+  </div>
+<script>
+const groups = [{"name": "1. f(x) = x + 5", "problem": "Find the inverse of f(x) = x + 5.", "steps": [["What does f do?", "It adds 5."], ["Undo it", "Subtract 5."], ["Inverse", "f<sup>−1</sup>(x) = x − 5", true], ["Check with a point", "f(2) = 7. Run it back: f<sup>−1</sup>(7) = 7 − 5 = 2 ✓"]]}, {"name": "2. f(x) = 3x − 4", "problem": "Find the inverse of f(x) = 3x − 4 two ways.", "steps": [["Way A: list what f does", "Multiply by 3, then subtract 4."], ["Undo in reverse order", "Add 4 first, then divide by 3."], ["Result of way A", "f<sup>−1</sup>(x) = <span class=\"frac\"><span>x + 4</span><span>3</span></span>", true], ["Way B: swap and solve", "y = 3x − 4 → x = 3y − 4 → x + 4 = 3y → y = <span class=\"frac\"><span>x + 4</span><span>3</span></span>"], ["Same answer both ways", "That is a good sign you have it right."], ["Composition check", "f(f<sup>−1</sup>(x)) = 3 · <span class=\"frac\"><span>x + 4</span><span>3</span></span> − 4 = x + 4 − 4 = x ✓"]]}, {"name": "3. f(x) = 2(x + 1) − 7", "problem": "Find the inverse of f(x) = 2(x + 1) − 7.", "steps": [["What does f do, in order?", "Add 1, multiply by 2, subtract 7."], ["Undo in reverse order", "Add 7, divide by 2, subtract 1."], ["Write it out", "f<sup>−1</sup>(x) = <span class=\"frac\"><span>x + 7</span><span>2</span></span> − 1 = <span class=\"frac\"><span>x + 5</span><span>2</span></span>", true], ["Check with swap and solve", "x = 2(y + 1) − 7 → x + 7 = 2y + 2 → y = <span class=\"frac\"><span>x + 5</span><span>2</span></span> ✓"], ["Check with a point", "f(3) = 2(4) − 7 = 1. Then f<sup>−1</sup>(1) = (1 + 5)/2 = 3 ✓"]]}, {"name": "4. f(x) = x² + 1 for x ≥ 0", "problem": "Find the inverse of f(x) = x² + 1, where x ≥ 0, and state its domain and range.", "steps": [["Why the restriction matters", "Without x ≥ 0, f(2) = f(−2) = 5 and the undo is ambiguous. With x ≥ 0, each output has one source."], ["What does f do?", "Square, then add 1. Undo: subtract 1, then take the square root."], ["Inverse", "f<sup>−1</sup>(x) = √(x − 1)", true], ["Domain and range trade places", "f has domain x ≥ 0 and range y ≥ 1. So f<sup>−1</sup> has domain x ≥ 1 and range y ≥ 0.", true], ["Check with a point", "f(2) = 5. f<sup>−1</sup>(5) = √4 = 2 ✓"]]}, {"name": "5. f(x) = √(x − 1)", "problem": "Find the inverse of f(x) = √(x − 1).", "steps": [["What does f do?", "Subtract 1, then take the square root. Undo: square, then add 1."], ["Inverse", "f<sup>−1</sup>(x) = x² + 1", true], ["The catch", "f's range is y ≥ 0, so the inverse's <strong>domain is x ≥ 0</strong>. Only the right half of the parabola x² + 1 is the inverse.", true], ["Range of the inverse", "f's domain is x ≥ 1, so the inverse's range is y ≥ 1."], ["Check with a point", "f(5) = 2. f<sup>−1</sup>(2) = 4 + 1 = 5 ✓"]]}, {"name": "6. f(x) = x² − 4x + 3 (the full story)", "problem": "Find the inverse of f(x) = x² − 4x + 3 and decide how to make it a function.", "steps": [["Swap x and y", "x = y² − 4y + 3"], ["x appears twice, so undo-in-order won't work. Complete the square in y", "x = (y − 2)² − 1"], ["Solve for y", "(y − 2)² = x + 1, so y = 2 ± √(x + 1)"], ["Eureka 5 in action", "For x = 3 this gives y = 4 <em>and</em> y = 0. Two answers, so the inverse isn't a function."], ["Fix 1: restrict f to x ≥ 2", "f<sup>−1</sup>(x) = 2 + √(x + 1), domain x ≥ −1, range y ≥ 2", true], ["Fix 2: restrict f to x ≤ 2", "f<sup>−1</sup>(x) = 2 − √(x + 1), domain x ≥ −1, range y ≤ 2", true], ["Mirror check", "f has vertex (2, −1). The inverse's turning point is the swapped point (−1, 2)."]]}];
+let current = null, idx = 0;
+const choices = document.getElementById('exChoices');
+const stepsArea = document.getElementById('stepsArea');
+const nextBtn = document.getElementById('nextBtn');
+const problemBox = document.getElementById('problemBox');
+groups.forEach((ex, i) => {
+  const b = document.createElement('button');
+  b.className = 'choice-btn'; b.textContent = ex.name;
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#exChoices .choice-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active'); load(i);
+  });
+  choices.appendChild(b);
+});
+function load(i) {
+  current = groups[i]; idx = 0;
+  problemBox.innerHTML = current.problem;
+  stepsArea.innerHTML = current.steps.map((s, n) =>
+    `<div class="step" id="st${n}"><span class="tag">${s[0]}</span><br><span class="${s[2] ? 'final' : ''}">${s[1]}</span></div>`).join('');
+  nextBtn.disabled = false; nextBtn.textContent = "Show next step";
+}
+nextBtn.addEventListener('click', () => {
+  if (!current) return;
+  if (idx < current.steps.length) { document.getElementById('st' + idx).classList.add('shown'); idx++; }
+  if (idx >= current.steps.length) { nextBtn.disabled = true; nextBtn.textContent = "All steps shown"; }
+});
+
+(function () {
+  const r3 = v => String(Math.round(v * 1000) / 1000).replace('-', '−');
+  const M = [
+    { name: 'f(x) = 2x − 3', ops: [['× 2', v => v * 2, v => v / 2, '÷ 2'], ['− 3', v => v - 3, v => v + 3, '+ 3']] },
+    { name: 'f(x) = 5 − 2x', ops: [['× (−2)', v => v * -2, v => v / -2, '÷ (−2)'], ['+ 5', v => v + 5, v => v - 5, '− 5']] },
+    { name: 'f(x) = (x + 4) ÷ 3', ops: [['+ 4', v => v + 4, v => v - 4, '− 4'], ['÷ 3', v => v / 3, v => v * 3, '× 3']] },
+    { name: 'f(x) = √(x − 1)', ops: [['− 1', v => v - 1, v => v + 1, '+ 1'], ['√', v => Math.sqrt(v), v => v * v, 'square']], domain: x => x >= 1, domMsg: 'x must be 1 or more, or the square root is undefined.' },
+    { name: 'f(x) = x²', ops: [['square', v => v * v, null, '± √']], ambiguous: true }
+  ];
+  let cur = 0;
+  const chip = (t, bold) => `<span style="display:inline-block;padding:2px 10px;margin:2px;border:1px solid #bbb;border-radius:6px;background:${bold ? '#e8ebf6' : '#fff'};font-weight:${bold ? 700 : 400}">${t}</span>`;
+  const arrow = l => `<span style="margin:0 4px;color:#555">→ <small>${l}</small> →</span>`;
+  function run() {
+    const m = M[cur], x = parseFloat(document.getElementById('mIn').value), out = document.getElementById('mOut');
+    if (isNaN(x)) { out.innerHTML = '<div>Enter a number.</div>'; return; }
+    if (m.domain && !m.domain(x)) { out.innerHTML = `<div>${m.domMsg}</div>`; return; }
+    let v = x, fwd = chip(r3(x), true);
+    m.ops.forEach(o => { v = o[1](v); fwd += arrow(o[0]) + chip(r3(v), false); });
+    const y = v;
+    let html = `<div><span class="k">Forward:</span><br>${fwd}</div>`;
+    if (m.ambiguous) {
+      const s = Math.sqrt(y);
+      html += `<div style="margin-top:0.6rem;"><span class="k">Undo:</span><br>${chip(r3(y), true)}${arrow('± √')}${chip('+' + r3(s) + ' or −' + r3(s), false)}</div>
+        <div style="margin-top:0.6rem;"><strong style="color:#b3311d">Two possible answers.</strong> The undo button can't tell whether ${r3(x)} or ${r3(-x)} went in, so f(x) = x² has no inverse <em>function</em> unless you restrict it.</div>`;
+      out.innerHTML = html; return;
+    }
+    let back = chip(r3(y), true), w = y;
+    for (let i = m.ops.length - 1; i >= 0; i--) { w = m.ops[i][2](w); back += arrow(m.ops[i][3]) + chip(r3(w), i === 0); }
+    html += `<div style="margin-top:0.6rem;"><span class="k">Undo (reverse order):</span><br>${back}</div>
+      <div style="margin-top:0.6rem;">You end where you started: <strong>${r3(w)}</strong>. Notice the steps ran in the opposite order and each one was reversed.</div>`;
+    out.innerHTML = html;
+  }
+  const row = document.getElementById('mFns');
+  M.forEach((m, i) => { const b = document.createElement('button'); b.className = 'choice-btn' + (i === 0 ? ' active' : ''); b.textContent = m.name;
+    b.addEventListener('click', () => { cur = i; document.querySelectorAll('#mFns .choice-btn').forEach(x => x.classList.remove('active')); b.classList.add('active'); run(); }); row.appendChild(b); });
+  document.getElementById('mIn').addEventListener('input', run); run();
+
+  const Q = [
+    ['What is the inverse of f(x) = x + 7?', ['x − 7', '7 − x', '1/(x + 7)', 'x + 7'], 0, 'Undo adding 7 by subtracting 7. The 1/(x + 7) option confuses the inverse with the reciprocal.'],
+    ['What is the inverse of f(x) = 4x?', ['x/4', '1/(4x)', '4/x', '−4x'], 0, 'Undo multiplying by 4 by dividing by 4. f⁻¹(x) is not 1/f(x).'],
+    ['The point (3, 8) is on the graph of f. Which point must be on the graph of f⁻¹?', ['(8, 3)', '(3, 8)', '(−3, −8)', '(3, 1/8)'], 0, 'The inverse swaps coordinates, which reflects the point in the line y = x.'],
+    ['Why does f(x) = x² (all real x) not have an inverse that is a function?', ['Two different inputs, 2 and −2, give the same output 4', 'It has no y-intercept', 'It is not a function itself', 'Its range is all real numbers'], 0, 'The output 4 comes from both 2 and −2, so undoing it has two answers. The horizontal line y = 4 hits the parabola twice.'],
+    ['The domain of f⁻¹ is the same as which of these for f?', ['the range of f', 'the domain of f', 'the y-intercept of f', 'the vertex of f'], 0, 'Inputs and outputs trade places, so the inverse takes f\'s outputs as its inputs.']
+  ];
+  const box = document.getElementById('chk'); let score = 0, done = 0;
+  const head = document.createElement('div'); head.className = 'progress-label'; box.appendChild(head);
+  const upd = () => head.textContent = `Answered ${done} of ${Q.length} · ${score} correct`; upd();
+  Q.forEach((q, i) => {
+    const c = document.createElement('div'); c.className = 'q-card';
+    c.innerHTML = `<div class="q-prompt"><strong>${i + 1}.</strong> ${q[0]}</div><div class="choice-row" style="flex-direction:column;align-items:flex-start;">` +
+      q[1].map((o, j) => `<button class="choice-btn" data-q="${i}" data-o="${j}">${'ABCD'[j]}. ${o}</button>`).join('') + `</div><div class="answer-box" id="chkEx${i}"></div>`;
+    box.appendChild(c);
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button[data-q]'); if (!b || b.parentNode.dataset.locked) return;
+    const i = +b.dataset.q, j = +b.dataset.o, q = Q[i]; b.parentNode.dataset.locked = '1'; done++;
+    const ok = j === q[2]; if (ok) score++;
+    b.parentNode.querySelectorAll('button').forEach((x, k) => { x.disabled = true; if (k === q[2]) x.style.background = '#e4f3e9'; if (k === j && !ok) x.style.background = '#fbe9e6'; });
+    const ex = document.getElementById('chkEx' + i); ex.classList.add('shown');
+    ex.innerHTML = (ok ? '<strong style="color:#1a7a3c">Correct.</strong> ' : `<strong style="color:#b3311d">Not quite.</strong> The answer is ${'ABCD'[q[2]]}. `) + q[3]; upd();
+  });
+})();
+</script>
+</body>
+</html>
