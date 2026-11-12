@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forces Unit Test Practice - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .qcard {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 14px;
+  }
+  .qcard.correct { border-left: 4px solid #1a6b3a; }
+  .qcard.incorrect { border-left: 4px solid #a83232; }
+  .qnum {
+    display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    background: var(--accent-tint); color: var(--accent-dark); padding: 2px 8px; border-radius: 10px;
+    margin-bottom: 8px;
+  }
+  .qprompt { font-size: 15px; margin-bottom: 10px; }
+  .qoptions { display: flex; flex-direction: column; gap: 6px; }
+  .qoptions label { display: flex; gap: 8px; align-items: center; font-size: 14.5px; cursor: pointer; }
+  .qnumeric input {
+    font-family: var(--mono); font-size: 15px; padding: 6px 10px; border: 1px solid var(--line);
+    border-radius: 6px; width: 140px;
+  }
+  .qfeedback { margin-top: 10px; font-size: 14px; padding-top: 10px; border-top: 1px dashed var(--line); display: none; }
+  .qfeedback.show { display: block; }
+  .qfeedback.correct-text { color: #1a6b3a; }
+  .qfeedback.incorrect-text { color: #a83232; }
+  #scoreBox {
+    text-align: center; padding: 20px; background: var(--accent-tint); border-radius: var(--radius);
+    margin: 20px 0; display: none;
+  }
+  #scoreBox.show { display: block; }
+  #scoreBox .score-num { font-size: 32px; font-weight: 700; color: var(--accent-dark); font-family: var(--mono); }
+  #scoreBox .part-scores { font-size: 14px; margin-top: 6px; color: var(--ink-soft); }
+  #submitBtn { display: block; margin: 20px auto; }
+  .retry-note { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: -10px; margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Forces Unit Test Practice</span>
+</div>
+
+<div class="wrap">
+  <h1>Forces Unit Test &mdash; Practice Test</h1>
+  <p class="subtitle">20 questions: Part A covers Chapter 3 (Newton's laws), Part B covers Chapter 4 (gravity, friction, ramps, pulleys).</p>
+
+  <div class="callout">
+    The test covers sections 3.1 to 3.5 and 4.1 to 4.3. Try this under test conditions &mdash; no
+    notes &mdash; then hit <strong>Submit</strong> to grade yourself. Use g = 9.8 N/kg and the
+    coefficient table on the <a href="friction.html">friction page</a> where needed.
+  </div>
+
+  <div id="quizContainer"></div>
+
+  <button class="op-btn" id="submitBtn" data-active="true">Submit Test</button>
+
+  <div id="scoreBox">
+    <div class="score-num" id="scoreNum">0 / 20</div>
+    <div class="part-scores" id="partScores"></div>
+    <div id="scoreMsg" style="margin-top: 8px; font-size: 14px; color: var(--ink-soft);"></div>
+  </div>
+  <p class="retry-note" id="retryNote"></p>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ---------- Part A: Chapter 3 ----------
+  {
+    part: "A", type: "mc", tag: "Types of Forces",
+    prompt: "A rope is attached to a wagon and pulled forward. The tension force on the wagon points:",
+    options: ["Away from the rope", "Toward the rope", "Perpendicular to the rope", "Opposite to the wagon's motion"],
+    correct: 1,
+    explain: "A rope can only pull, so the tension on an object always points toward the rope."
+  },
+  {
+    part: "A", type: "mc", tag: "Newton's First Law",
+    prompt: "A bus brakes suddenly and standing passengers lurch forward. The best explanation is:",
+    options: [
+      "A forward force pushes the passengers",
+      "Inertia: the passengers tend to keep moving at their original velocity",
+      "Gravity pulls the passengers forward",
+      "The bus exerts a reaction force forward on them"
+    ],
+    correct: 1,
+    explain: "No new forward force appears. The bus slows down, but the passengers' bodies tend to keep their original velocity \u2014 that's inertia (Newton's first law)."
+  },
+  {
+    part: "A", type: "numeric", tag: "Types of Forces",
+    prompt: "What is the force of gravity on a 65 kg person, in N? (use g = 9.8 N/kg)",
+    correct: 637, tolerance: 2,
+    explain: "F_g = mg = 65 \u00d7 9.8 = 637 N."
+  },
+  {
+    part: "A", type: "numeric", tag: "Newton's Second Law",
+    prompt: "Two horizontal forces act on a 10 kg object: 50 N [E] and 20 N [W]. What is the magnitude of its acceleration, in m/s\u00b2?",
+    correct: 3, tolerance: 0.1,
+    explain: "F_net = 50 \u2212 20 = 30 N [E]. a = F_net/m = 30/10 = 3 m/s\u00b2."
+  },
+  {
+    part: "A", type: "numeric", tag: "Newton's Second Law",
+    prompt: "A net force of 84 N gives an object an acceleration of 3.5 m/s\u00b2. What is its mass, in kg?",
+    correct: 24, tolerance: 0.5,
+    explain: "m = F_net / a = 84 / 3.5 = 24 kg."
+  },
+  {
+    part: "A", type: "mc", tag: "Newton's Third Law",
+    prompt: "A bat hits a ball with a force of 800 N. The force of the ball on the bat is:",
+    options: [
+      "800 N in the same direction as the bat's force",
+      "800 N in the opposite direction",
+      "Less than 800 N, because the ball has less mass",
+      "Zero, because the forces would cancel"
+    ],
+    correct: 1,
+    explain: "Newton's third law: equal magnitude, opposite direction. The forces don't cancel because they act on different objects (the ball and the bat)."
+  },
+  {
+    part: "A", type: "numeric", tag: "Using Newton's Laws",
+    prompt: "A 15 kg object hangs at rest from a rope. What is the tension in the rope, in N? (g = 9.8 N/kg)",
+    correct: 147, tolerance: 1,
+    explain: "At rest means F_net = 0, so the tension equals the weight: F_T = mg = 15 \u00d7 9.8 = 147 N."
+  },
+  {
+    part: "A", type: "numeric", tag: "Using Newton's Laws",
+    prompt: "A 6.0 kg object (front) and a 4.0 kg object (back) are tied together with a string on a frictionless surface. A 50 N horizontal force pulls the front object forward. What is the tension in the string, in N?",
+    correct: 20, tolerance: 0.5,
+    explain: "Whole system: a = 50/10.0 = 5.0 m/s\u00b2. The string is the only horizontal force on the back object, so F_T = m_back \u00d7 a = 4.0 \u00d7 5.0 = 20 N."
+  },
+  {
+    part: "A", type: "numeric", tag: "Using Newton's Laws",
+    prompt: "A 5.0 kg box is pushed across a floor with an applied force of 20 N. Friction is 30% of the applied force. What is the box's acceleration, in m/s\u00b2?",
+    correct: 2.8, tolerance: 0.1,
+    explain: "Friction = 0.30 \u00d7 20 = 6 N. F_net = 20 \u2212 6 = 14 N. a = 14/5.0 = 2.8 m/s\u00b2."
+  },
+  {
+    part: "A", type: "numeric", tag: "Forces + Kinematics",
+    prompt: "A 2.0 kg cart starts at rest and a constant net force of 6.0 N acts on it for 4.0 s. How far does it move, in m?",
+    correct: 24, tolerance: 0.5,
+    explain: "a = F_net/m = 6.0/2.0 = 3.0 m/s\u00b2. Then \u0394d = v\u2081\u0394t + \u00bda\u0394t\u00b2 = 0 + \u00bd(3.0)(4.0)\u00b2 = 24 m."
+  },
+  // ---------- Part B: Chapter 4 ----------
+  {
+    part: "B", type: "mc", tag: "Friction",
+    prompt: "For the same pair of surfaces, which is generally larger?",
+    options: ["Kinetic friction", "The maximum static friction", "They are always exactly equal", "Neither \u2014 friction doesn't depend on the surfaces"],
+    correct: 1,
+    explain: "It takes more force to start an object moving (maximum static friction) than to keep it sliding (kinetic friction), so F_Smax is generally larger than F_K."
+  },
+  {
+    part: "B", type: "numeric", tag: "Friction",
+    prompt: "A 20 kg box slides along a horizontal floor. The coefficient of kinetic friction is 0.30. What is the kinetic friction force, in N? (g = 9.8 N/kg)",
+    correct: 58.8, tolerance: 1,
+    explain: "F_N = mg = 20 \u00d7 9.8 = 196 N. F_K = \u03bc_K F_N = 0.30 \u00d7 196 \u2248 58.8 N."
+  },
+  {
+    part: "B", type: "numeric", tag: "Friction",
+    prompt: "A 10 kg box is pushed horizontally with 50 N. The coefficient of kinetic friction is 0.20. What is its acceleration, in m/s\u00b2? (g = 9.8 N/kg)",
+    correct: 3.04, tolerance: 0.1,
+    explain: "F_N = 98 N, so F_K = 0.20 \u00d7 98 = 19.6 N. F_net = 50 \u2212 19.6 = 30.4 N. a = 30.4/10 \u2248 3.04 m/s\u00b2."
+  },
+  {
+    part: "B", type: "numeric", tag: "Friction",
+    prompt: "A box slides across a floor at constant velocity while a 25 N horizontal force pushes it. What is the magnitude of the kinetic friction, in N?",
+    correct: 25, tolerance: 0.5,
+    explain: "Constant velocity means F_net = 0 (Newton's first law), so friction exactly balances the applied force: 25 N."
+  },
+  {
+    part: "B", type: "mc", tag: "Friction",
+    prompt: "In which direction does friction act on a sliding object?",
+    options: [
+      "Perpendicular to the surface, away from it",
+      "Parallel to the surface, opposite the motion or attempted motion",
+      "Parallel to the surface, in the direction of motion",
+      "Straight down"
+    ],
+    correct: 1,
+    explain: "Friction is parallel to the surface and opposes the motion (or attempted motion). The perpendicular force from the surface is the normal force."
+  },
+  {
+    part: "B", type: "mc", tag: "Terminal Speed",
+    prompt: "A skydiver is falling at terminal speed. Which statement is true?",
+    options: [
+      "Gravity has stopped acting on her",
+      "Air resistance equals her weight, so F_net = 0",
+      "Air resistance is zero",
+      "Her acceleration is 9.8 m/s\u00b2 downward"
+    ],
+    correct: 1,
+    explain: "At terminal speed the upward air resistance exactly balances the downward force of gravity, so F_net = 0 and she falls at constant speed."
+  },
+  {
+    part: "B", type: "numeric", tag: "Friction",
+    prompt: "A 15 kg box on the floor needs a 60 N horizontal push to just start moving. What is the coefficient of static friction? (g = 9.8 N/kg, 2 decimals)",
+    correct: 0.41, tolerance: 0.01,
+    explain: "F_N = 15 \u00d7 9.8 = 147 N. At the instant it starts to move F_S,max = 60 N, so \u03bc_S = 60/147 \u2248 0.41."
+  },
+  {
+    part: "B", type: "numeric", tag: "Friction",
+    prompt: "The same 15 kg box, once moving, accelerates at 1.2 m/s\u00b2 under the same 60 N push. What is the coefficient of kinetic friction? (2 decimals)",
+    correct: 0.29, tolerance: 0.01,
+    explain: "F_net = ma = 15(1.2) = 18 N, so F_K = 60 \u2212 18 = 42 N. \u03bc_K = 42/147 \u2248 0.29."
+  },
+  {
+    part: "B", type: "numeric", tag: "Ramps",
+    prompt: "A 3.0 kg block slides down a 25\u00b0 ramp. The coefficient of kinetic friction is 0.20. What is its acceleration, in m/s\u00b2? (g = 9.8 N/kg)",
+    correct: 2.4, tolerance: 0.1,
+    explain: "a = g(sin\u03b8 \u2212 \u03bc_K cos\u03b8) = 9.8(0.4226 \u2212 0.20 \u00d7 0.9063) \u2248 2.4 m/s\u00b2."
+  },
+  {
+    part: "B", type: "numeric", tag: "Pulleys",
+    prompt: "A 6.0 kg block on a table (\u03bc = 0.25) is tied by a string over a pulley to a 4.0 kg hanging mass. What is the acceleration of the system, in m/s\u00b2? (g = 9.8 N/kg)",
+    correct: 2.45, tolerance: 0.1,
+    explain: "Driving force: 4.0(9.8) = 39.2 N. Friction: 0.25(6.0)(9.8) = 14.7 N. a = (39.2 \u2212 14.7)/(4.0 + 6.0) = 2.45 m/s\u00b2."
+  },
+];
+
+const container = document.getElementById('quizContainer');
+let lastPart = null;
+
+QUESTIONS.forEach((q, i) => {
+  if (q.part !== lastPart) {
+    const h = document.createElement('h2');
+    h.textContent = q.part === "A" ? "Part A \u2014 Chapter 3: Newton's Laws" : "Part B \u2014 Chapter 4: Gravity \u0026 Friction";
+    container.appendChild(h);
+    lastPart = q.part;
+  }
+  const card = document.createElement('div');
+  card.className = 'qcard';
+  card.dataset.index = i;
+
+  let inner = '<div class="qnum">Q' + (i+1) + ' \u00b7 ' + q.tag + '</div>';
+  inner += '<div class="qprompt">' + q.prompt + '</div>';
+
+  if (q.type === 'mc') {
+    inner += '<div class="qoptions">';
+    q.options.forEach((opt, oi) => {
+      inner += '<label><input type="radio" name="q' + i + '" value="' + oi + '"> ' + opt + '</label>';
+    });
+    inner += '</div>';
+  } else {
+    inner += '<div class="qnumeric"><input type="text" id="q' + i + 'input" placeholder="your answer"></div>';
+  }
+
+  inner += '<div class="qfeedback" id="q' + i + 'feedback"></div>';
+  card.innerHTML = inner;
+  container.appendChild(card);
+});
+
+document.getElementById('submitBtn').addEventListener('click', function() {
+  let score = 0, scoreA = 0, scoreB = 0, totalA = 0, totalB = 0;
+  QUESTIONS.forEach((q, i) => {
+    const card = document.querySelector('.qcard[data-index="' + i + '"]');
+    const fb = document.getElementById('q' + i + 'feedback');
+    let isCorrect = false;
+
+    if (q.type === 'mc') {
+      const checked = document.querySelector('input[name="q' + i + '"]:checked');
+      if (checked) isCorrect = Number(checked.value) === q.correct;
+    } else {
+      const val = document.getElementById('q' + i + 'input').value.trim();
+      const num = Number(val);
+      if (val !== "" && !isNaN(num)) isCorrect = Math.abs(num - q.correct) <= q.tolerance;
+    }
+
+    if (q.part === "A") totalA++; else totalB++;
+    if (isCorrect) { score++; if (q.part === "A") scoreA++; else scoreB++; }
+
+    card.classList.remove('correct', 'incorrect');
+    card.classList.add(isCorrect ? 'correct' : 'incorrect');
+    fb.classList.add('show');
+    fb.classList.remove('correct-text', 'incorrect-text');
+    fb.classList.add(isCorrect ? 'correct-text' : 'incorrect-text');
+    const correctText = q.type === 'mc' ? q.options[q.correct] : q.correct;
+    fb.innerHTML = (isCorrect ? '<strong>Correct!</strong> ' : ('<strong>Not quite.</strong> Correct answer: ' + correctText + '. ')) + q.explain;
+  });
+
+  document.getElementById('scoreBox').classList.add('show');
+  document.getElementById('scoreNum').textContent = score + " / " + QUESTIONS.length;
+  document.getElementById('partScores').textContent =
+    "Part A (Ch. 3): " + scoreA + " / " + totalA + "  \u00b7  Part B (Ch. 4): " + scoreB + " / " + totalB;
+  let msg;
+  if (score >= 18) msg = "Excellent \u2014 you're ready for the test.";
+  else if (score >= 14) msg = "Solid! Review the ones you missed, then you're set.";
+  else if (score >= 10) msg = "Getting there \u2014 revisit the Forces pages for anything you missed.";
+  else msg = "Worth another pass through the unit pages before the test.";
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('retryNote').textContent = "Reload this page for a fresh attempt.";
+  document.getElementById('scoreBox').scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+</script>
+
+</body>
+</html>

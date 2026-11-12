@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forces Unit Test Prep - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .quickref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  @media (max-width: 650px) { .quickref-grid { grid-template-columns: 1fr; } }
+  .quickref-box {
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: var(--radius); padding: 14px 18px;
+  }
+  .quickref-box h3 { margin-top: 0; }
+  details.practice {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 18px; margin-bottom: 12px;
+  }
+  details.practice summary { cursor: pointer; font-weight: 600; color: var(--accent-dark); padding: 4px 0; }
+  details.practice .ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .topic-tag {
+    display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    background: var(--accent-tint); color: var(--accent-dark); padding: 2px 8px; border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .checklist-box { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+  .checklist-box ul { margin: 8px 0; padding-left: 20px; }
+  .checklist-box li { margin-bottom: 6px; font-family: var(--mono); font-size: 14px; }
+  .resource-links { display: flex; flex-direction: column; gap: 6px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Forces Unit Test Prep</span>
+</div>
+
+<div class="wrap">
+  <h1>Forces Unit Test Prep &mdash; Chapters 3 &amp; 4</h1>
+  <p class="subtitle">The big ideas from sections 3.1&ndash;3.5 and 4.1&ndash;4.3, with worked examples and a checklist.</p>
+
+  <div class="callout">
+    <strong>Scope:</strong> only textbook questions labelled 3.1 to 3.5 and 4.1 to 4.3.
+    (4.4 onward &mdash; automotive technology, sports, and the snow-tire issue &mdash; is not on the test.)
+  </div>
+
+  <h2>The Big Ideas</h2>
+  <div class="quickref-grid">
+    <div class="quickref-box">
+      <h3>3.1 Free-Body Diagrams</h3>
+      <p>Show only the real forces on one object. <strong>F<sub>net</sub> never appears on the diagram</strong>
+      &mdash; it's the sum of the forces that do.</p>
+      <a href="free-body-diagrams.html">&rarr; Review + rock quiz</a>
+    </div>
+    <div class="quickref-box">
+      <h3>3.2&ndash;3.4 Newton's Laws</h3>
+      <p>1st: inertia (rest or constant velocity unless F<sub>net</sub> &ne; 0). 2nd: F<sub>net</sub> = ma.
+      3rd: force pairs are simultaneous and act on <em>two different</em> objects.</p>
+      <a href="newtons-first-law.html">1st</a> &middot;
+      <a href="newtons-second-law.html">2nd</a> &middot;
+      <a href="newtons-third-law.html">3rd</a>
+    </div>
+    <div class="quickref-box">
+      <h3>3.5 Problem Solving</h3>
+      <p>FBD &rarr; F<sub>net</sub> in x and y separately &rarr; F<sub>net</sub> = 0 for rest or constant
+      velocity, F<sub>net</sub> = ma for an accelerating object.</p>
+      <a href="using-newtons-laws.html">&rarr; Tension &amp; connected objects</a>
+    </div>
+    <div class="quickref-box">
+      <h3>4.1 Gravity &amp; Terminal Speed</h3>
+      <p>g is greatest near Earth's surface. With air resistance, an object reaches terminal speed when
+      F<sub>air</sub> = F<sub>g</sub>.</p>
+      <a href="gravity-terminal-speed.html">&rarr; Terminal speed simulator</a>
+    </div>
+    <div class="quickref-box">
+      <h3>4.2 &amp; 4.3 Friction</h3>
+      <p>Static: F<sub>S</sub> &le; &mu;<sub>S</sub>F<sub>N</sub>. Kinetic: F<sub>K</sub> = &mu;<sub>K</sub>F<sub>N</sub>.
+      Handle ramps (F<sub>N</sub> = mg cos&theta;) and pulleys by isolating each object.</p>
+      <a href="friction.html">&rarr; Friction</a> &middot;
+      <a href="solving-friction-problems.html">&rarr; Ramps &amp; pulleys</a>
+    </div>
+  </div>
+
+  <h2>Worked Examples</h2>
+  <p>Try each on paper first, then reveal.</p>
+
+  <details class="practice">
+    <summary><span class="topic-tag">Friction</span><br>A 12 kg box at rest on the floor needs a horizontal force of 47 N to start moving. Once moving, the same 47 N makes it accelerate at 1.1 m/s&sup2;. Find (a) &mu;<sub>S</sub> and (b) &mu;<sub>K</sub>.</summary>
+    <div class="ans">
+      F<sub>N</sub> = F<sub>g</sub> = 12(9.8) = 117.6 N.<br>
+      (a) Just starting to move, F<sub>net</sub> = 0, so F<sub>S,max</sub> = 47 N:
+      &mu;<sub>S</sub> = 47/117.6 = <strong>0.40</strong>.<br>
+      (b) Once moving: F<sub>net</sub> = ma = 12(1.1) = 13.2 N = 47 &minus; F<sub>K</sub>, so
+      F<sub>K</sub> = 33.8 N and &mu;<sub>K</sub> = 33.8/117.6 = <strong>0.29</strong>.<br>
+      Note that &mu;<sub>S</sub> &gt; &mu;<sub>K</sub>, as it should be.
+    </div>
+  </details>
+
+  <details class="practice">
+    <summary><span class="topic-tag">Ramp</span><br>A 4 kg wood block starts at rest on a 35&deg; wooden ramp 4 m long (&mu;<sub>S</sub> = 0.42, &mu;<sub>K</sub> = 0.30). (a) Does it slide? (b) Find its acceleration. (c) Find its speed at the bottom.</summary>
+    <div class="ans">
+      (a) tan 35&deg; = 0.70 &gt; &mu;<sub>S</sub> = 0.42, so <strong>yes, it slides</strong>.<br>
+      (b) a = g(sin&theta; &minus; &mu;<sub>K</sub>cos&theta;) = 9.8(0.574 &minus; 0.30 &times; 0.819) &asymp; <strong>3.2 m/s&sup2;</strong>.<br>
+      (c) v&sup2; = 2a&Delta;d = 2(3.2)(4) &rarr; v &asymp; <strong>5.1 m/s</strong>.<br>
+      <span style="font-size:13.5px; color:var(--ink-soft);">If your class answer key says 5.2 m/s, that's just a
+      rounding difference (using a = 3.4 would give 5.2); the method is what matters. Check numbers on the
+      <a href="solving-friction-problems.html">ramp calculator</a>.</span>
+    </div>
+  </details>
+
+  <details class="practice">
+    <summary><span class="topic-tag">Ramp (continued)</span><br>The same block then slides onto dry concrete (use &mu;<sub>K</sub> = 0.68). How long does it take to stop?</summary>
+    <div class="ans">
+      On the flat, F<sub>K</sub> is the only horizontal force: a = &minus;&mu;<sub>K</sub>g = &minus;0.68(9.8) = &minus;6.66 m/s&sup2;.<br>
+      t = (v<sub>2</sub> &minus; v<sub>1</sub>)/a = (0 &minus; 5.1)/(&minus;6.66) &asymp; <strong>0.76 s</strong>
+      (about 0.78 s if you carry 5.2 m/s forward).
+    </div>
+  </details>
+
+  <details class="practice">
+    <summary><span class="topic-tag">Pulley</span><br>A 10 kg block sits on a table (&mu; = 0.07) tied to a 7.5 kg hanging mass over a pulley. Find the acceleration and the tension.</summary>
+    <div class="ans">
+      Driving force: m<sub>1</sub>g = 7.5(9.8) = 73.5 N. Friction on the table block: 0.07(10)(9.8) = 6.86 N.<br>
+      a = (73.5 &minus; 6.86)/(7.5 + 10) = <strong>3.81 m/s&sup2;</strong>.<br>
+      Tension (hanging mass alone): T = m<sub>1</sub>(g &minus; a) = 7.5(9.8 &minus; 3.81) = <strong>44.9 N</strong>.
+    </div>
+  </details>
+
+  <details class="practice">
+    <summary><span class="topic-tag">FBD</span><br>Draw the free-body diagram of a sled being pulled up a hill by a string parallel to the hill. Which forces are on it?</summary>
+    <div class="ans">
+      Four forces: gravity (straight down), the normal force (perpendicular to the hill, away from it),
+      tension (up the slope, parallel to the hill), and friction (down the slope, opposite the motion, if the
+      hill isn't frictionless). F<sub>net</sub> is <em>not</em> drawn.
+    </div>
+  </details>
+
+  <h2>Textbook Practice (Nelson Physics 11)</h2>
+  <div class="checklist-box">
+    <ul>
+      <li>Unit 2 Self-Quiz: p. 206</li>
+      <li>Unit 2 Review: p. 208 (only questions labelled 3.1&ndash;3.5 and 4.1&ndash;4.3)</li>
+      <li>Problem solving: #38, 40, 41, 43, 44, 52, 54</li>
+      <li>Plus the problems on the class review sheet, and your own made-up ramp and pulley problems</li>
+    </ul>
+    <p style="font-family: var(--sans); font-size: 13.5px; color: var(--ink-soft);">As before, this is a checklist of
+    problem numbers only &mdash; work them in your textbook or its PDF.</p>
+  </div>
+
+  <h2>Online Resources</h2>
+  <div class="panel">
+    <div class="resource-links">
+      <a href="https://www.physicsclassroom.com/concept-builder/newtons-laws/balanced-vs-unbalanced-forces/launch" target="_blank" rel="noopener">Balanced vs. Unbalanced Forces Concept Builder (The Physics Classroom)</a>
+      <a href="https://iamtechartist.com/newtons-laws-of-motion/" target="_blank" rel="noopener">Newton's Laws of Motion &mdash; a 3D holographic book</a>
+      <a href="https://ophysics.com/f3.html" target="_blank" rel="noopener">Pulley simulator &mdash; make your own pulley questions (ophysics.com)</a>
+    </div>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin-top:10px;">For ramps, use the
+    <a href="solving-friction-problems.html">ramp calculator</a> and the hanging-mass pulley tool on this site's 4.3 page.</p>
+  </div>
+
+  <div class="callout">
+    <strong>Try this:</strong> Take the <a href="forces-practice-test.html">20-question forces practice test</a>
+    under test conditions. Then make up your own ramp problem (pick a mass, angle, and surfaces), solve it on
+    paper, and check it on the 4.3 ramp calculator &mdash; if you can predict the calculator, you're ready.
+  </div>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+</body>
+</html>

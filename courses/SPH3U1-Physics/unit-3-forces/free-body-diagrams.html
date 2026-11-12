@@ -114,11 +114,26 @@
     <div class="status-box" id="statusBox"></div>
   </div>
 
+  <h2>Try it: Which Forces Act on the Rock?</h2>
+  <div class="demo">
+    <p>Tick every force that acts <em>on the rock</em> in the situation below, then check. Remember:
+    there is never a "force of motion" &mdash; objects keep moving because of inertia, not because
+    something keeps pushing them.</p>
+    <div id="fbdScenario" style="font-size:16px; font-weight:600; margin: 12px 0; color: var(--accent-dark);"></div>
+    <div id="fbdOptions" style="display:grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; margin: 10px 0;"></div>
+    <div style="text-align:center; margin-top:10px;">
+      <button class="op-btn" id="fbdCheck" data-active="true">Check</button>
+      <button class="op-btn" id="fbdNext">New Situation</button>
+    </div>
+    <div id="fbdFeedback" style="text-align:center; font-size:14.5px; margin-top:12px; min-height:44px;"></div>
+  </div>
+
   <div class="callout">
     <strong>Try this:</strong> Set Force 1 to 40 N at 90&deg; (up) and Force 2 to 40 N at 270&deg;
     (down), with Force 3 at 0 N. Before looking at the status box, predict whether this object is in
     equilibrium. Then try changing Force 3's magnitude away from 0 and see how little it takes to
-    unbalance things.
+    unbalance things. Afterward, for each situation in the rock quiz, sketch the free-body diagram on
+    paper <em>before</em> ticking any boxes.
   </div>
 
   <p class="page-foot">SPH3U Study Hub</p>
@@ -193,6 +208,59 @@ function render() {
   document.getElementById('ang'+i).addEventListener('input', render);
 });
 render();
+
+// ---- Which forces act? quiz ----
+const FORCE_OPTIONS = [
+  {id:'Fg',   label:'Gravity (F_g)'},
+  {id:'FN',   label:'Normal force (F_N)'},
+  {id:'FT',   label:'Tension (F_T)'},
+  {id:'FK',   label:'Kinetic friction (F_K)'},
+  {id:'FS',   label:'Static friction (F_S)'},
+  {id:'Fair', label:'Air resistance (F_air)'},
+  {id:'Fmot', label:'A "force of motion" in the direction it is moving'},
+];
+const FBD_SCENARIOS = [
+  {text:"The rock hangs at rest from a single vertical string.", ans:['Fg','FT'],
+   why:"Only gravity (down) and tension (up). They balance because the rock is at rest."},
+  {text:"The rock is in free fall (ignore air resistance).", ans:['Fg'],
+   why:"Free fall means gravity is the only force."},
+  {text:"The rock rests on a flat table.", ans:['Fg','FN'],
+   why:"Gravity down, normal force up from the table. Equal in size, since it isn't accelerating."},
+  {text:"The rock slides down a frictionless ramp.", ans:['Fg','FN'],
+   why:"Gravity, plus the normal force perpendicular to the ramp. Nothing else \u2014 'down the slope' is just part of gravity."},
+  {text:"The rock slides along a frictionless flat surface at constant speed.", ans:['Fg','FN'],
+   why:"Gravity and normal force only. It keeps moving because of inertia, so there's no forward force."},
+  {text:"The rock slides across a rough floor and is slowing down.", ans:['Fg','FN','FK'],
+   why:"Gravity, normal force, and kinetic friction pointing opposite to the motion."},
+  {text:"The rock falls at its terminal speed.", ans:['Fg','Fair'],
+   why:"Gravity down and air resistance up. They are equal, so the speed is constant."},
+  {text:"The rock is at the very top of its parabolic path (ignore air resistance).", ans:['Fg'],
+   why:"Even at the top, gravity is the only force. It still accelerates downward at 9.8 m/s\u00b2."},
+  {text:"The rock is held at rest on a rough ramp by static friction.", ans:['Fg','FN','FS'],
+   why:"Gravity, the normal force, and static friction pointing up the slope."},
+  {text:"The rock is pulled straight up by a rope and is accelerating upward.", ans:['Fg','FT'],
+   why:"Gravity and tension only. Tension is bigger than gravity, so F_net points up."},
+];
+let fbdCurrent = null;
+
+function fbdNew() {
+  fbdCurrent = FBD_SCENARIOS[Math.floor(Math.random() * FBD_SCENARIOS.length)];
+  document.getElementById('fbdScenario').textContent = fbdCurrent.text;
+  document.getElementById('fbdOptions').innerHTML = FORCE_OPTIONS.map(o =>
+    '<label style="display:flex; gap:8px; align-items:center; font-size:14px;"><input type="checkbox" value="' + o.id + '"> ' + o.label + '</label>').join('');
+  document.getElementById('fbdFeedback').textContent = "";
+  document.getElementById('fbdFeedback').style.color = "";
+}
+document.getElementById('fbdNext').addEventListener('click', fbdNew);
+document.getElementById('fbdCheck').addEventListener('click', function() {
+  const chosen = Array.from(document.querySelectorAll('#fbdOptions input:checked')).map(i => i.value).sort();
+  const right = fbdCurrent.ans.slice().sort();
+  const ok = chosen.length === right.length && chosen.every((v, i) => v === right[i]);
+  const fb = document.getElementById('fbdFeedback');
+  fb.style.color = ok ? "#1a6b3a" : "#a83232";
+  fb.textContent = (ok ? "Correct! " : "Not quite. ") + fbdCurrent.why;
+});
+fbdNew();
 </script>
 
 </body>

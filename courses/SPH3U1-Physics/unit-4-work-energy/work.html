@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Work - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .graph-wrap { max-width: 480px; margin: 10px auto; }
+  svg { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .ground { stroke: #8a6d1a; stroke-width: 2; }
+  .box { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 2; }
+  .f-arrow { stroke: #b5452e; color: #b5452e; stroke-width: 3; }
+  .d-arrow { stroke: #1a6b3a; color: #1a6b3a; stroke-width: 3; }
+  .svg-label { font-size: 12px; fill: var(--ink); font-family: var(--sans); }
+  .slider-block { margin: 12px 0; }
+  .slider-block label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .slider-block input[type=range] { width: 100%; }
+  .readout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  @media (max-width: 650px) { .readout-grid { grid-template-columns: 1fr; } }
+  .readout-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .readout-box .num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--accent-dark); }
+  .readout-box .lbl { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .status-box { text-align: center; padding: 12px; border-radius: 8px; margin-top: 14px; font-weight: 600; }
+  .status-box.pos { background: #e3f3e8; color: #1a6b3a; }
+  .status-box.zero { background: var(--accent-tint); color: var(--accent-dark); }
+  .status-box.neg { background: #fbe9e6; color: #a83232; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Work</span>
+</div>
+
+<div class="wrap">
+  <h1>5.1 Work</h1>
+  <p class="subtitle">Mechanical work: a force acting over a displacement.</p>
+
+  <div class="panel">
+    <p><strong>Mechanical work</strong> is done when a force acts on an object while it moves through a
+    displacement. Work is a <strong>scalar</strong>. Only the part of the force <em>along</em> the
+    displacement does work:</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:18px;">W = F (cos&theta;) &Delta;d</p>
+    <p>&theta; is the angle between the force and the displacement. Units: 1 N&middot;m = 1 <strong>joule (J)</strong>.</p>
+    <ul>
+      <li><strong>Positive work</strong> (0&deg; &le; &theta; &lt; 90&deg;): the force has a component in the direction of motion.</li>
+      <li><strong>Zero work</strong>: the force doesn't displace the object, or acts at 90&deg; to the displacement
+      (e.g. gravity and the normal force on a box sliding along a flat floor).</li>
+      <li><strong>Negative work</strong> (90&deg; &lt; &theta; &le; 180&deg;): the force acts against the motion
+      (e.g. friction).</li>
+    </ul>
+  </div>
+
+  <h2>Try it: Work Calculator</h2>
+  <div class="demo">
+    <p>A force acts on a box that moves to the right. Change the force, its angle to the motion, and
+    the distance moved.</p>
+
+    <div class="graph-wrap"><svg id="workSvg" viewBox="0 0 480 200"></svg></div>
+
+    <div class="slider-block"><label><span>Force (F)</span> <span id="fLabel">99 N</span></label><input type="range" id="fSlider" min="0" max="200" value="99" step="1"></div>
+    <div class="slider-block"><label><span>Angle between force and displacement (&theta;)</span> <span id="angLabel">23&deg;</span></label><input type="range" id="angSlider" min="0" max="180" value="23" step="1"></div>
+    <div class="slider-block"><label><span>Displacement (&Delta;d)</span> <span id="dLabel">3.2 m</span></label><input type="range" id="dSlider" min="0" max="20" value="3.2" step="0.1"></div>
+
+    <div class="readout-grid">
+      <div class="readout-box"><div class="num" id="fparOut">0 N</div><div class="lbl">Force component along motion (F cos&theta;)</div></div>
+      <div class="readout-box"><div class="num" id="wOut">0 J</div><div class="lbl">Work done by this force</div></div>
+      <div class="readout-box"><div class="num" id="signOut">&mdash;</div><div class="lbl">Sign of the work</div></div>
+    </div>
+    <div class="status-box zero" id="statusBox"></div>
+  </div>
+
+  <div class="callout">
+    <strong>Try this:</strong> A 99 N tension force at 23&deg; to the floor pulls a 20 kg box 3.2 m along the floor.
+    Before using the sliders, calculate the work done by the tension. Then answer the bonus: do gravity or
+    the normal force do any work on the box? (Think about their angle to the displacement.) Finally, drag the angle to 90&deg;
+    and then past it &mdash; what happens to the sign?
+  </div>
+
+  <div class="panel">
+    <p>Textbook practice for this section: p. 229 #1&ndash;5, 7&ndash;9, 11.</p>
+  </div>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+<script>
+const svgNS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById('workSvg');
+function el(tag, attrs) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+function arrow(x1, y1, x2, y2, cls) {
+  if (Math.hypot(x2-x1, y2-y1) < 2) return;
+  svg.appendChild(el('line', {class: cls, x1, y1, x2, y2}));
+  const a = Math.atan2(y2-y1, x2-x1), h = 9;
+  svg.appendChild(el('polygon', {class: cls, fill:'currentColor',
+    points: x2+","+y2+" "+(x2-h*Math.cos(a-Math.PI/6))+","+(y2-h*Math.sin(a-Math.PI/6))+" "+(x2-h*Math.cos(a+Math.PI/6))+","+(y2-h*Math.sin(a+Math.PI/6))}));
+}
+
+function render() {
+  const F = Number(document.getElementById('fSlider').value);
+  const ang = Number(document.getElementById('angSlider').value);
+  const d = Number(document.getElementById('dSlider').value);
+  document.getElementById('fLabel').textContent = F + " N";
+  document.getElementById('angLabel').textContent = ang + "\u00b0";
+  document.getElementById('dLabel').textContent = d.toFixed(1) + " m";
+
+  const rad = ang * Math.PI / 180;
+  const Fpar = F * Math.cos(rad);
+  const W = Fpar * d;
+  document.getElementById('fparOut').textContent = Fpar.toFixed(1) + " N";
+  document.getElementById('wOut').textContent = W.toFixed(1) + " J";
+
+  const status = document.getElementById('statusBox');
+  let sign, cls, msg;
+  if (F === 0 || d === 0 || Math.abs(Fpar) < 0.05) {
+    sign = "zero"; cls = "zero";
+    msg = (d === 0) ? "No displacement, so no work is done." : (F === 0 ? "No force, so no work." : "The force is perpendicular to the displacement (\u03b8 = 90\u00b0): no work.");
+  } else if (W > 0) { sign = "positive"; cls = "pos"; msg = "Positive work: the force helps the motion."; }
+  else { sign = "negative"; cls = "neg"; msg = "Negative work: the force opposes the motion (like friction)."; }
+  document.getElementById('signOut').textContent = sign;
+  status.className = "status-box " + cls;
+  status.textContent = msg;
+
+  svg.innerHTML = "";
+  svg.appendChild(el('line', {class:'ground', x1:20, y1:150, x2:460, y2:150}));
+  svg.appendChild(el('rect', {class:'box', x:190, y:110, width:70, height:40, rx:4}));
+  // displacement arrow below the ground line
+  const dLen = 20 + (d / 20) * 190;
+  arrow(190, 175, 190 + dLen, 175, 'd-arrow');
+  const dl = el('text', {class:'svg-label', x:190, y:192}); dl.textContent = "displacement"; svg.appendChild(dl);
+  // force arrow from the box centre at angle (counter-clockwise from +x)
+  const fLen = 10 + (F / 200) * 90;
+  const cx = 225, cy = 130;
+  arrow(cx, cy, cx + fLen * Math.cos(rad), cy - fLen * Math.sin(rad), 'f-arrow');
+  const fl = el('text', {class:'svg-label', x:cx + fLen * Math.cos(rad) + 6, y:cy - fLen * Math.sin(rad) - 6}); fl.textContent = "F"; svg.appendChild(fl);
+}
+['fSlider','angSlider','dSlider'].forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+</script>
+
+</body>
+</html>

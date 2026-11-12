@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Efficiency &amp; Power - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .slider-block { margin: 12px 0; }
+  .slider-block label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .slider-block input[type=range] { width: 100%; }
+  .field-row { margin-bottom: 12px; }
+  .field-row label { display: block; font-size: 13.5px; color: var(--ink-soft); margin-bottom: 4px; }
+  .field-row input { width: 100%; padding: 8px 10px; font-family: var(--mono); font-size: 15px; border: 1px solid var(--line); border-radius: 6px; }
+  .readout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  @media (max-width: 650px) { .readout-grid { grid-template-columns: 1fr; } }
+  .readout-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .readout-box .num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--accent-dark); }
+  .readout-box .lbl { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .eff-bar { height: 28px; background: #fbe9e6; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 14px; position: relative; }
+  .eff-fill { height: 100%; background: #1a6b3a; transition: width 0.1s ease; }
+  .eff-text { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 650px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Efficiency &amp; Power</span>
+</div>
+
+<div class="wrap">
+  <h1>5.4 &amp; 5.5 Efficiency and Power</h1>
+  <p class="subtitle">How much of the energy put in is useful, and how fast energy is used.</p>
+
+  <div class="panel">
+    <p><strong>Efficiency</strong> is the fraction of the input energy that comes out as useful output energy:</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:17px;">percent efficiency = (E<sub>out</sub> / E<sub>in</sub>) &times; 100%</p>
+    <p>No real device is 100% efficient &mdash; the "missing" energy usually ends up as heat (a bulb that feels
+    hot is wasting energy as heat instead of light).</p>
+    <p><strong>Power</strong> is the rate at which energy is transferred or converted:</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:17px;">P = E / t &nbsp; (or P = W / t)</p>
+    <p>Units: 1 watt (W) = 1 J/s. Rearranged, energy used = P &times; t. Electricity is often billed in
+    <strong>kilowatt-hours (kW&middot;h)</strong>: 1 kW&middot;h = 1000 W &times; 3600 s = 3.6 &times; 10<sup>6</sup> J.</p>
+  </div>
+
+  <h2>Try it: Efficiency Calculator</h2>
+  <div class="demo">
+    <div class="slider-block"><label><span>Input energy</span> <span id="einLabel">780 J</span></label><input type="range" id="einSlider" min="10" max="2000" value="780" step="10"></div>
+    <div class="slider-block"><label><span>Useful output energy</span> <span id="eoutLabel">31 J</span></label><input type="range" id="eoutSlider" min="0" max="2000" value="31" step="1"></div>
+    <div class="eff-bar"><div class="eff-fill" id="effFill"></div></div>
+    <div class="eff-text" id="effText"></div>
+    <div class="readout-grid">
+      <div class="readout-box"><div class="num" id="effOut">0 %</div><div class="lbl">Efficiency</div></div>
+      <div class="readout-box"><div class="num" id="wasteOut">0 J</div><div class="lbl">Energy wasted (E<sub>in</sub> &minus; E<sub>out</sub>)</div></div>
+      <div class="readout-box"><div class="num" id="checkOut">&mdash;</div><div class="lbl">Check</div></div>
+    </div>
+  </div>
+
+  <h2>Try it: Appliance Power &amp; Cost</h2>
+  <div class="demo">
+    <div class="two-col">
+      <div>
+        <div class="field-row"><label>Energy used (J)</label><input type="number" id="appE" value="72000"></div>
+        <div class="field-row"><label>Time (s)</label><input type="number" id="appT" value="50"></div>
+        <div class="field-row"><label>Hours of use per week</label><input type="number" id="appH" value="1"></div>
+        <div class="field-row"><label>Price of electricity (cents per kW&middot;h)</label><input type="number" id="appPrice" value="25"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px; justify-content:center;">
+        <div class="readout-box"><div class="num" id="powerOut">&mdash;</div><div class="lbl">Power (P = E/t)</div></div>
+        <div class="readout-box"><div class="num" id="kwhOut">&mdash;</div><div class="lbl">Energy used in a year</div></div>
+        <div class="readout-box"><div class="num" id="costOut">&mdash;</div><div class="lbl">Cost per year</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Try this:</strong> A light bulb takes in 780 J and gives out 31 J of light. Before moving the
+    sliders, calculate its efficiency by hand (it's about 4%). Then use the appliance tool for a toaster that
+    uses 72 000 J in 50 s: find its power, then work out by hand how many kW&middot;h it uses in a year if it
+    runs one hour per week (52 weeks) and what that costs at 25 cents per kW&middot;h.
+  </div>
+
+  <div class="panel">
+    <p>Textbook practice: p. 249 #1&ndash;6 (efficiency) and p. 254 #1&ndash;4 (power). Section 5.6, on renewable and non-renewable
+    electricity generation, is reading and discussion rather than calculations.</p>
+  </div>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+<script>
+function renderEff() {
+  const ein = Number(document.getElementById('einSlider').value);
+  const eout = Number(document.getElementById('eoutSlider').value);
+  document.getElementById('einLabel').textContent = ein + " J";
+  document.getElementById('eoutLabel').textContent = eout + " J";
+  const fill = document.getElementById('effFill');
+  if (eout > ein) {
+    document.getElementById('effOut').textContent = "\u2014";
+    document.getElementById('wasteOut').textContent = "\u2014";
+    document.getElementById('checkOut').textContent = "Impossible";
+    document.getElementById('effText').textContent = "Output can't exceed input \u2014 that would create energy!";
+    fill.style.width = "100%";
+    return;
+  }
+  const eff = eout / ein * 100;
+  fill.style.width = eff + "%";
+  document.getElementById('effOut').textContent = eff.toFixed(1) + " %";
+  document.getElementById('wasteOut').textContent = (ein - eout) + " J";
+  document.getElementById('checkOut').textContent = "OK";
+  document.getElementById('effText').textContent = "Green = useful output, pink = wasted (usually as heat).";
+}
+['einSlider','eoutSlider'].forEach(id => document.getElementById(id).addEventListener('input', renderEff));
+renderEff();
+
+function renderApp() {
+  const E = Number(document.getElementById('appE').value);
+  const t = Number(document.getElementById('appT').value);
+  const h = Number(document.getElementById('appH').value);
+  const price = Number(document.getElementById('appPrice').value);
+  if (!t || t <= 0 || isNaN(E) || isNaN(h) || isNaN(price)) {
+    ['powerOut','kwhOut','costOut'].forEach(id => document.getElementById(id).textContent = "\u2014");
+    return;
+  }
+  const P = E / t;
+  const kwhYear = (P / 1000) * h * 52;
+  document.getElementById('powerOut').textContent = P.toLocaleString('en-US', {maximumFractionDigits: 1}) + " W";
+  document.getElementById('kwhOut').textContent = kwhYear.toFixed(1) + " kW\u00b7h";
+  document.getElementById('costOut').textContent = "$" + (kwhYear * price / 100).toFixed(2);
+}
+['appE','appT','appH','appPrice'].forEach(id => document.getElementById(id).addEventListener('input', renderApp));
+renderApp();
+</script>
+
+</body>
+</html>

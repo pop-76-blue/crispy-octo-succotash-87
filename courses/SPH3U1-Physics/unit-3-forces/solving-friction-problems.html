@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solving Friction Problems - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .graph-wrap { max-width: 520px; margin: 10px auto; }
+  svg { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .ramp-poly { fill: #efe8d8; stroke: #8a6d1a; stroke-width: 2; }
+  .block-rect { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 2; }
+  .svg-label { font-size: 12px; fill: var(--ink); font-family: var(--sans); }
+  .rope-line { stroke: var(--ink-soft); stroke-width: 2; fill: none; }
+  .slider-block { margin: 12px 0; }
+  .slider-block label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .slider-block input[type=range] { width: 100%; }
+  select { font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; width: 100%; background: var(--surface); }
+  table.calc-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  table.calc-table th, table.calc-table td { border: 1px solid var(--line); padding: 8px 10px; text-align: center; }
+  table.calc-table th { background: var(--accent-tint); color: var(--accent-dark); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 650px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Solving Friction Problems</span>
+</div>
+
+<div class="wrap">
+  <h1>4.3 Solving Friction Problems</h1>
+  <p class="subtitle">Combining free-body diagrams, F = ma, and friction &mdash; on flat floors, ramps, and with pulleys.</p>
+
+  <div class="panel">
+    <p>The strategy is the same every time:</p>
+    <ol>
+      <li>Draw the <strong>free-body diagram</strong> (F<sub>net</sub> doesn't appear on it &mdash; it's the sum of the real forces).</li>
+      <li>Pick axes and calculate F<sub>net</sub> <strong>separately</strong> in each direction.</li>
+      <li>Perpendicular to the surface there's no acceleration, so find F<sub>N</sub> there.</li>
+      <li>Along the surface: F<sub>net</sub> = 0 if at rest or at constant velocity; otherwise F<sub>net</sub> = ma.</li>
+      <li>Friction: F<sub>K</sub> = &mu;<sub>K</sub>F<sub>N</sub> if sliding; at most &mu;<sub>S</sub>F<sub>N</sub> if not.</li>
+    </ol>
+    <p><strong>Flat floor:</strong> F<sub>N</sub> = mg.<br>
+    <strong>Ramp at angle &theta;:</strong> F<sub>N</sub> = mg cos&theta;, and the part of gravity pulling the
+    object down the slope is mg sin&theta;. It slides only if mg sin&theta; &gt; &mu;<sub>S</sub>F<sub>N</sub>,
+    which simplifies to tan&theta; &gt; &mu;<sub>S</sub>.</p>
+  </div>
+
+  <h2>Try it: Block on a Ramp</h2>
+  <div class="demo">
+    <div class="slider-block">
+      <label>Surfaces</label>
+      <select id="rampSurface">
+        <option value="0.42,0.30">Wood on wood</option>
+        <option value="0.74,0.57">Steel on steel</option>
+        <option value="0.53,0.36">Copper on steel</option>
+        <option value="0.14,0.05">Waxed ski on snow</option>
+      </select>
+    </div>
+    <div class="slider-block"><label><span>Mass</span> <span id="rMassLabel">4 kg</span></label><input type="range" id="rMass" min="1" max="30" value="4" step="1"></div>
+    <div class="slider-block"><label><span>Ramp angle (&theta;)</span> <span id="rAngLabel">35&deg;</span></label><input type="range" id="rAng" min="5" max="75" value="35" step="1"></div>
+    <div class="slider-block"><label><span>Ramp length</span> <span id="rLenLabel">4 m</span></label><input type="range" id="rLen" min="1" max="10" value="4" step="1"></div>
+
+    <div class="graph-wrap"><svg id="rampSvg" viewBox="0 0 500 260"></svg></div>
+    <table class="calc-table"><tbody id="rampResults"></tbody></table>
+  </div>
+
+  <h2>Try it: Hanging Mass &amp; Pulley</h2>
+  <div class="demo">
+    <p>Mass m<sub>2</sub> sits on a flat table with friction; a string runs over a pulley to a hanging mass m<sub>1</sub>.
+    (For simplicity one coefficient &mu; is used for both static and kinetic friction.)</p>
+    <div class="slider-block"><label><span>Hanging mass m<sub>1</sub></span> <span id="pM1Label">7.5 kg</span></label><input type="range" id="pM1" min="1" max="20" value="7.5" step="0.5"></div>
+    <div class="slider-block"><label><span>Table mass m<sub>2</sub></span> <span id="pM2Label">10 kg</span></label><input type="range" id="pM2" min="1" max="20" value="10" step="0.5"></div>
+    <div class="slider-block"><label><span>Coefficient of friction &mu;</span> <span id="pMuLabel">0.07</span></label><input type="range" id="pMu" min="0" max="1" value="0.07" step="0.01"></div>
+    <table class="calc-table"><tbody id="pulleyResults"></tbody></table>
+  </div>
+
+  <div class="callout">
+    <strong>Try this:</strong> Set the ramp to wood on wood, 4 kg, 35&deg;, 4 m. Before reading the
+    table: (1) will it slide? (compare tan&theta; with &mu;<sub>S</sub>), (2) find the acceleration with
+    a = g(sin&theta; &minus; &mu;<sub>K</sub>cos&theta;), (3) find the speed at the bottom using v&sup2; = 2a&Delta;d.
+    Then, in the pulley tool, find the smallest m<sub>1</sub> that gets m<sub>2</sub> = 10 kg moving when
+    &mu; = 0.40, and check it against m<sub>1</sub> &gt; &mu;m<sub>2</sub>.
+  </div>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+<script>
+const G = 9.8;
+const svgNS = "http://www.w3.org/2000/svg";
+const rampSvg = document.getElementById('rampSvg');
+function el(tag, attrs) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+function renderRamp() {
+  const [muS, muK] = document.getElementById('rampSurface').value.split(',').map(Number);
+  const m = Number(document.getElementById('rMass').value);
+  const angDeg = Number(document.getElementById('rAng').value);
+  const L = Number(document.getElementById('rLen').value);
+  document.getElementById('rMassLabel').textContent = m + " kg";
+  document.getElementById('rAngLabel').textContent = angDeg + "\u00b0";
+  document.getElementById('rLenLabel').textContent = L + " m";
+
+  const th = angDeg * Math.PI / 180;
+  const FN = m * G * Math.cos(th);
+  const par = m * G * Math.sin(th);
+  const fsMax = muS * FN, fk = muK * FN;
+  const slides = par > fsMax;
+  const a = slides ? (par - fk) / m : 0;
+  const v = slides ? Math.sqrt(2 * a * L) : 0;
+  const t = slides ? v / a : 0;
+
+  // drawing
+  rampSvg.innerHTML = "";
+  const baseX = 40, baseY = 230, run = 400 * 0.95;
+  const rise = Math.tan(th) * run;
+  const scale = Math.min(1, 190 / rise);
+  const runS = run * scale, riseS = rise * scale;
+  rampSvg.appendChild(el('polygon', {class:'ramp-poly', points: baseX+","+baseY+" "+(baseX+runS)+","+baseY+" "+baseX+","+(baseY-riseS)}));
+  // block sitting on the slope, 30% of the way down from the top
+  const along = 0.30;
+  const topX = baseX, topY = baseY - riseS;
+  const cx = topX + runS * along, cy = topY + riseS * along;
+  const g = el('g', {transform: "translate(" + cx + "," + cy + ") rotate(" + angDeg + ")"});
+  g.appendChild(el('rect', {class:'block-rect', x:-16, y:-30, width:32, height:30}));
+  rampSvg.appendChild(g);
+  const lab = el('text', {class:'svg-label', x:baseX + runS - 70, y:baseY - 8}); lab.textContent = angDeg + "\u00b0"; rampSvg.appendChild(lab);
+
+  document.getElementById('rampResults').innerHTML =
+    "<tr><th>Quantity</th><th>Value</th></tr>" +
+    "<tr><td>Normal force F<sub>N</sub> = mg cos&theta;</td><td>" + FN.toFixed(1) + " N</td></tr>" +
+    "<tr><td>Gravity along the slope, mg sin&theta;</td><td>" + par.toFixed(1) + " N</td></tr>" +
+    "<tr><td>Max static friction &mu;<sub>S</sub>F<sub>N</sub></td><td>" + fsMax.toFixed(1) + " N</td></tr>" +
+    "<tr><td>tan&theta; vs &mu;<sub>S</sub></td><td>" + Math.tan(th).toFixed(2) + " vs " + muS.toFixed(2) + "</td></tr>" +
+    "<tr><td>Does it slide?</td><td><strong>" + (slides ? "Yes" : "No \u2014 static friction holds it (F_S = " + par.toFixed(1) + " N)") + "</strong></td></tr>" +
+    (slides
+      ? "<tr><td>Kinetic friction F<sub>K</sub> = &mu;<sub>K</sub>F<sub>N</sub></td><td>" + fk.toFixed(1) + " N</td></tr>" +
+        "<tr><td>Acceleration a = (mg sin&theta; &minus; F<sub>K</sub>)/m</td><td>" + a.toFixed(2) + " m/s\u00b2</td></tr>" +
+        "<tr><td>Speed at the bottom, v = &radic;(2a&Delta;d)</td><td>" + v.toFixed(2) + " m/s</td></tr>" +
+        "<tr><td>Time to reach the bottom</td><td>" + t.toFixed(2) + " s</td></tr>"
+      : "");
+}
+
+function renderPulley() {
+  const m1 = Number(document.getElementById('pM1').value);
+  const m2 = Number(document.getElementById('pM2').value);
+  const mu = Number(document.getElementById('pMu').value);
+  document.getElementById('pM1Label').textContent = m1 + " kg";
+  document.getElementById('pM2Label').textContent = m2 + " kg";
+  document.getElementById('pMuLabel').textContent = mu.toFixed(2);
+
+  const pull = m1 * G;            // weight of hanging mass drives the system
+  const fsMax = mu * m2 * G;      // max friction on table mass
+  const moves = pull > fsMax;
+  let rows = "<tr><th>Quantity</th><th>Value</th></tr>" +
+    "<tr><td>Weight of m<sub>1</sub> (drives the motion)</td><td>" + pull.toFixed(1) + " N</td></tr>" +
+    "<tr><td>Friction limit on m<sub>2</sub>, &mu;m<sub>2</sub>g</td><td>" + fsMax.toFixed(1) + " N</td></tr>" +
+    "<tr><td>Does the system move?</td><td><strong>" + (moves ? "Yes" : "No \u2014 friction holds it (tension = " + pull.toFixed(1) + " N)") + "</strong></td></tr>";
+  if (moves) {
+    const a = (pull - fsMax) / (m1 + m2);
+    const T = m1 * (G - a);
+    rows += "<tr><td>Acceleration a = (m<sub>1</sub>g &minus; &mu;m<sub>2</sub>g)/(m<sub>1</sub>+m<sub>2</sub>)</td><td>" + a.toFixed(2) + " m/s\u00b2</td></tr>" +
+            "<tr><td>Tension T = m<sub>1</sub>(g &minus; a)</td><td>" + T.toFixed(1) + " N</td></tr>";
+  }
+  document.getElementById('pulleyResults').innerHTML = rows;
+}
+
+['rampSurface','rMass','rAng','rLen'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderRamp);
+  document.getElementById(id).addEventListener('change', renderRamp);
+});
+['pM1','pM2','pMu'].forEach(id => document.getElementById(id).addEventListener('input', renderPulley));
+renderRamp();
+renderPulley();
+</script>
+
+</body>
+</html>

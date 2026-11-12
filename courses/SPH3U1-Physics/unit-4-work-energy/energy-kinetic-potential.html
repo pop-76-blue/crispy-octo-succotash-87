@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Energy: Kinetic &amp; Potential - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .slider-block { margin: 12px 0; }
+  .slider-block label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .slider-block input[type=range] { width: 100%; }
+  .readout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  @media (max-width: 650px) { .readout-grid { grid-template-columns: 1fr; } }
+  .readout-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .readout-box .num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--accent-dark); }
+  .readout-box .lbl { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .solver-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 12px; margin: 14px 0; }
+  .solver-field label { display:block; font-size:13px; color: var(--ink-soft); margin-bottom: 4px; }
+  .solver-field input { width: 100%; padding: 8px 10px; font-family: var(--mono); font-size: 15px; border: 1px solid var(--line); border-radius: 6px; }
+  .res-line { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 14px; margin-top: 10px; font-family: var(--mono); font-size: 14.5px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Energy: Kinetic &amp; Potential</span>
+</div>
+
+<div class="wrap">
+  <h1>5.2 Energy: Kinetic &amp; Potential</h1>
+  <p class="subtitle">Energy of motion, energy of position, and how work changes them.</p>
+
+  <div class="panel">
+    <p><strong>Energy</strong> is the capacity to do work (units: joules). Two forms matter right now:</p>
+    <p><strong>Kinetic energy</strong> &mdash; energy due to motion:</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:18px;">E<sub>K</sub> = &frac12;mv&sup2;</p>
+    <p>Notice the <strong>v&sup2;</strong>: doubling the speed makes the kinetic energy four times as big.
+    Check the units: kg&middot;(m/s)&sup2; = kg&middot;m&sup2;/s&sup2; = N&middot;m = J.</p>
+    <p><strong>Gravitational potential energy</strong> &mdash; energy due to position above a reference level
+    (usually the ground):</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:18px;">E<sub>g</sub> = mgh</p>
+    <p><strong>Mechanical energy</strong> is the sum: E<sub>M</sub> = E<sub>K</sub> + E<sub>g</sub>.</p>
+    <p><strong>The Work&ndash;Energy Principle:</strong> the net work done on an object equals its change in
+    kinetic energy:</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:18px;">W<sub>net</sub> = &Delta;E<sub>K</sub> = &frac12;mv<sub>2</sub>&sup2; &minus; &frac12;mv<sub>1</sub>&sup2;</p>
+  </div>
+
+  <h2>Try it: Kinetic Energy Explorer</h2>
+  <div class="demo">
+    <div class="slider-block"><label><span>Mass</span> <span id="kMassLabel">1000 kg</span></label><input type="range" id="kMass" min="1" max="2000" value="1000" step="1"></div>
+    <div class="slider-block"><label><span>Speed</span> <span id="kSpeedLabel">10 m/s</span></label><input type="range" id="kSpeed" min="0" max="40" value="10" step="1"></div>
+    <div class="readout-grid">
+      <div class="readout-box"><div class="num" id="kOut">0 J</div><div class="lbl">Kinetic energy</div></div>
+      <div class="readout-box"><div class="num" id="kDoubleSpeed">0 J</div><div class="lbl">If the speed were doubled</div></div>
+      <div class="readout-box"><div class="num" id="kDoubleMass">0 J</div><div class="lbl">If the mass were doubled</div></div>
+    </div>
+  </div>
+
+  <h2>Try it: Work&ndash;Energy Solver</h2>
+  <div class="demo">
+    <p>Fill in <strong>four</strong> of the five fields (mass, initial speed, final speed, distance, force) and leave the one
+    you want blank. Force is the net force along the motion.</p>
+    <div class="solver-grid">
+      <div class="solver-field"><label>m (kg)</label><input type="text" id="wm" value="0.175"></div>
+      <div class="solver-field"><label>v&#8321; (m/s)</label><input type="text" id="wv1" value="0"></div>
+      <div class="solver-field"><label>v&#8322; (m/s)</label><input type="text" id="wv2" value="21"></div>
+      <div class="solver-field"><label>&Delta;d (m)</label><input type="text" id="wd" value="0.90"></div>
+      <div class="solver-field"><label>F<sub>net</sub> (N)</label><input type="text" id="wf" value=""></div>
+    </div>
+    <button class="op-btn" id="wSolve" data-active="true">Solve</button>
+    <div id="wResult"></div>
+  </div>
+
+  <h2>Try it: Gravitational Potential Energy</h2>
+  <div class="demo">
+    <div class="slider-block"><label><span>Mass</span> <span id="gMassLabel">0.6 kg</span></label><input type="range" id="gMass" min="0.1" max="100" value="0.6" step="0.1"></div>
+    <div class="slider-block"><label><span>Height above the ground</span> <span id="gHeightLabel">50 m</span></label><input type="range" id="gHeight" min="0" max="500" value="50" step="1"></div>
+    <div class="readout-grid">
+      <div class="readout-box"><div class="num" id="gOut">0 J</div><div class="lbl">Gravitational potential energy</div></div>
+      <div class="readout-box"><div class="num" id="gSpeed">0 m/s</div><div class="lbl">Speed on reaching the ground if dropped (no air resistance)</div></div>
+      <div class="readout-box"><div class="num" id="gKmh">0 km/h</div><div class="lbl">Same speed in km/h</div></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Try this:</strong> A 175 g hockey puck leaves a stick at 21 m/s after being accelerated over 90 cm
+    (the solver is pre-filled with these numbers, in SI units). Before clicking Solve, find the force by hand:
+    first &Delta;E<sub>K</sub>, then F = W/&Delta;d. Next, predict how many times bigger E<sub>K</sub> gets if you triple the
+    speed, and test it in the explorer.
+  </div>
+
+  <div class="panel">
+    <p>Textbook practice for this section: p. 235 #1&ndash;6.</p>
+  </div>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+<script>
+const G = 9.8;
+function fmt(x) {
+  if (x === 0) return "0 J";
+  if (Math.abs(x) >= 1e5 || Math.abs(x) < 0.01) return x.toExponential(2) + " J";
+  return (Math.round(x * 100) / 100).toLocaleString('en-US') + " J";
+}
+
+function renderK() {
+  const m = Number(document.getElementById('kMass').value);
+  const v = Number(document.getElementById('kSpeed').value);
+  document.getElementById('kMassLabel').textContent = m + " kg";
+  document.getElementById('kSpeedLabel').textContent = v + " m/s";
+  document.getElementById('kOut').textContent = fmt(0.5 * m * v * v);
+  document.getElementById('kDoubleSpeed').textContent = fmt(0.5 * m * (2*v) * (2*v));
+  document.getElementById('kDoubleMass').textContent = fmt(0.5 * (2*m) * v * v);
+}
+['kMass','kSpeed'].forEach(id => document.getElementById(id).addEventListener('input', renderK));
+renderK();
+
+function num(id) { const v = document.getElementById(id).value.trim(); return v === "" ? null : Number(v); }
+document.getElementById('wSolve').addEventListener('click', function() {
+  const m = num('wm'), v1 = num('wv1'), v2 = num('wv2'), d = num('wd'), F = num('wf');
+  const out = document.getElementById('wResult');
+  const blanks = ['wm','wv1','wv2','wd','wf'].filter(id => num(id) === null);
+  if (blanks.length !== 1) { out.innerHTML = '<div class="res-line" style="color:#a83232;">Leave exactly one field blank.</div>'; return; }
+  let line = "";
+  if (F === null) {
+    const dEk = 0.5*m*v2*v2 - 0.5*m*v1*v1;
+    line = "\u0394E_K = " + dEk.toFixed(2) + " J, so F_net = \u0394E_K/\u0394d = <strong>" + (dEk / d).toFixed(2) + " N</strong>";
+  } else if (d === null) {
+    const dEk = 0.5*m*v2*v2 - 0.5*m*v1*v1;
+    line = "\u0394d = \u0394E_K/F_net = " + dEk.toFixed(2) + "/" + F + " = <strong>" + (dEk / F).toFixed(3) + " m</strong>";
+  } else if (m === null) {
+    const denom = 0.5*v2*v2 - 0.5*v1*v1;
+    line = denom === 0 ? "Mass can't be found if the speed doesn't change." : "m = F\u0394d / (\u00bdv\u2082\u00b2 \u2212 \u00bdv\u2081\u00b2) = <strong>" + (F*d/denom).toFixed(3) + " kg</strong>";
+  } else if (v2 === null) {
+    const s = v1*v1 + 2*F*d/m;
+    line = s < 0 ? "No real final speed: the object stops before covering that distance." : "v\u2082 = \u221a(v\u2081\u00b2 + 2F\u0394d/m) = <strong>" + Math.sqrt(s).toFixed(3) + " m/s</strong>";
+  } else {
+    const s = v2*v2 - 2*F*d/m;
+    line = s < 0 ? "No real initial speed for those values." : "v\u2081 = \u221a(v\u2082\u00b2 \u2212 2F\u0394d/m) = <strong>" + Math.sqrt(s).toFixed(3) + " m/s</strong>";
+  }
+  out.innerHTML = '<div class="res-line">' + line + '</div>';
+});
+
+function renderG() {
+  const m = Number(document.getElementById('gMass').value);
+  const h = Number(document.getElementById('gHeight').value);
+  document.getElementById('gMassLabel').textContent = m.toFixed(1) + " kg";
+  document.getElementById('gHeightLabel').textContent = h + " m";
+  document.getElementById('gOut').textContent = fmt(m * G * h);
+  const v = Math.sqrt(2 * G * h);
+  document.getElementById('gSpeed').textContent = v.toFixed(1) + " m/s";
+  document.getElementById('gKmh').textContent = (v * 3.6).toFixed(0) + " km/h";
+}
+['gMass','gHeight'].forEach(id => document.getElementById(id).addEventListener('input', renderG));
+renderG();
+</script>
+
+</body>
+</html>

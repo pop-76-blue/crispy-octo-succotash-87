@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conservation of Energy - SPH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root {
+    --accent: #1a5f8a;
+    --accent-dark: #123f5c;
+    --accent-tint: #e6f0f6;
+  }
+  .slider-block { margin: 12px 0; }
+  .slider-block label { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .slider-block input[type=range] { width: 100%; }
+  .bars { display: flex; gap: 14px; align-items: flex-end; justify-content: center; height: 210px; margin: 16px 0 6px; padding: 0 10px; border-bottom: 2px solid var(--ink-soft); }
+  .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 90px; height: 100%; }
+  .bar { width: 100%; border-radius: 4px 4px 0 0; min-height: 2px; transition: height 0.1s ease; }
+  .bar.k { background: #1a6b3a; }
+  .bar.g { background: var(--accent); }
+  .bar.t { background: #b5452e; }
+  .bar.m { background: var(--accent-dark); }
+  .bar-val { font-family: var(--mono); font-size: 12px; margin-bottom: 4px; }
+  .bar-names { display: flex; gap: 14px; justify-content: center; padding: 0 10px; font-size: 12.5px; color: var(--ink-soft); }
+  .bar-names div { width: 90px; text-align: center; }
+  .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  @media (max-width: 650px) { .readout-grid { grid-template-columns: 1fr; } }
+  .readout-box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .readout-box .num { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--accent-dark); }
+  .readout-box .lbl { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .warn { text-align:center; color:#a83232; font-weight:600; min-height: 22px; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Home</a>
+  <a href="../index.html">SPH3U</a>
+  <span class="crumb-current">Conservation of Energy</span>
+</div>
+
+<div class="wrap">
+  <h1>5.3 Types of Energy &amp; the Law of Conservation of Energy</h1>
+  <p class="subtitle">Energy changes form, but the total never changes.</p>
+
+  <div class="panel">
+    <p><strong>Law of Conservation of Energy:</strong> energy can't be created or destroyed &mdash; only
+    transformed from one form to another or transferred between objects. In a <em>closed system with no
+    friction or other losses</em>, mechanical energy is conserved:</p>
+    <p style="text-align:center; font-family: var(--mono); font-size:17px;">E<sub>K1</sub> + E<sub>g1</sub> = E<sub>K2</sub> + E<sub>g2</sub></p>
+    <p>or &frac12;mv<sub>1</sub>&sup2; + mgh<sub>1</sub> = &frac12;mv<sub>2</sub>&sup2; + mgh<sub>2</sub>. Notice the mass cancels, so the
+    speed at a given height doesn't depend on mass.</p>
+    <p>If friction acts, some mechanical energy is converted into thermal energy (heat):
+    E<sub>K1</sub> + E<sub>g1</sub> = E<sub>K2</sub> + E<sub>g2</sub> + E<sub>thermal</sub>. The <em>total</em> energy is
+    still conserved &mdash; the mechanical part just shrinks.</p>
+  </div>
+
+  <h2>Try it: Energy Bars</h2>
+  <div class="demo">
+    <p>An object starts at height h<sub>1</sub> with some initial speed. Move it to a new height and watch the energy
+    shift between kinetic and potential. Add "energy lost to friction" to see mechanical energy shrink.</p>
+
+    <div class="slider-block"><label><span>Mass</span> <span id="mLabel">15 kg</span></label><input type="range" id="mSlider" min="1" max="50" value="15" step="1"></div>
+    <div class="slider-block"><label><span>Starting height h&#8321;</span> <span id="h1Label">20 m</span></label><input type="range" id="h1Slider" min="0" max="50" value="20" step="1"></div>
+    <div class="slider-block"><label><span>Starting speed v&#8321;</span> <span id="v1Label">0 m/s</span></label><input type="range" id="v1Slider" min="0" max="25" value="0" step="1"></div>
+    <div class="slider-block"><label><span>Energy lost to friction so far</span> <span id="lossLabel">0 J</span></label><input type="range" id="lossSlider" min="0" max="5000" value="0" step="50"></div>
+    <div class="slider-block"><label><span>Current height h&#8322;</span> <span id="h2Label">0 m</span></label><input type="range" id="h2Slider" min="0" max="50" value="0" step="1"></div>
+
+    <div class="bars">
+      <div class="bar-col"><div class="bar-val" id="kVal"></div><div class="bar k" id="kBar"></div></div>
+      <div class="bar-col"><div class="bar-val" id="gVal"></div><div class="bar g" id="gBar"></div></div>
+      <div class="bar-col"><div class="bar-val" id="tVal"></div><div class="bar t" id="tBar"></div></div>
+      <div class="bar-col"><div class="bar-val" id="totVal"></div><div class="bar m" id="totBar"></div></div>
+    </div>
+    <div class="bar-names"><div>Kinetic</div><div>Gravitational potential</div><div>Thermal (lost)</div><div>Total energy</div></div>
+
+    <div class="warn" id="warnBox"></div>
+    <div class="readout-grid">
+      <div class="readout-box"><div class="num" id="speedOut">0 m/s</div><div class="lbl">Speed at the current height</div></div>
+      <div class="readout-box"><div class="num" id="mechOut">0 J</div><div class="lbl">Mechanical energy (E<sub>K</sub> + E<sub>g</sub>) now</div></div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Try this:</strong> With friction at 0, a 15 kg object starts at rest at 20 m. Before moving the
+    height slider to 0, predict its speed at the bottom (use E<sub>g1</sub> = E<sub>K2</sub>). Then change the mass &mdash; does the speed
+    change? Finally add 750 J of friction loss and predict the new speed at the bottom before checking.
+  </div>
+
+  <div class="panel">
+    <p>Textbook practice for this section: use the practice questions in section 5.3, and the
+    class "conservation of energy" practice sheet.</p>
+  </div>
+
+  <p class="page-foot">SPH3U Study Hub</p>
+</div>
+
+<script>
+const G = 9.8, MAX_BAR_PX = 190;
+function render() {
+  const m = Number(document.getElementById('mSlider').value);
+  const h1 = Number(document.getElementById('h1Slider').value);
+  const v1 = Number(document.getElementById('v1Slider').value);
+  const loss = Number(document.getElementById('lossSlider').value);
+  const h2 = Number(document.getElementById('h2Slider').value);
+  document.getElementById('mLabel').textContent = m + " kg";
+  document.getElementById('h1Label').textContent = h1 + " m";
+  document.getElementById('v1Label').textContent = v1 + " m/s";
+  document.getElementById('lossLabel').textContent = loss + " J";
+  document.getElementById('h2Label').textContent = h2 + " m";
+
+  const total = m * G * h1 + 0.5 * m * v1 * v1;
+  const Eg2 = m * G * h2;
+  let Ek2 = total - Eg2 - loss;
+  const warn = document.getElementById('warnBox');
+  if (Ek2 < 0) {
+    warn.textContent = "Not enough energy to reach this height \u2014 the object never gets there.";
+    Ek2 = 0;
+  } else warn.textContent = "";
+
+  const scale = Math.max(total, Eg2, 1);
+  const px = e => Math.max(2, (e / scale) * MAX_BAR_PX);
+  const setBar = (id, valId, e) => {
+    document.getElementById(id).style.height = px(e) + "px";
+    document.getElementById(valId).textContent = Math.round(e).toLocaleString('en-US') + " J";
+  };
+  setBar('kBar', 'kVal', Ek2);
+  setBar('gBar', 'gVal', Eg2);
+  setBar('tBar', 'tVal', loss);
+  setBar('totBar', 'totVal', total);
+
+  document.getElementById('speedOut').textContent = Math.sqrt(2 * Ek2 / m).toFixed(2) + " m/s";
+  document.getElementById('mechOut').textContent = Math.round(Ek2 + Eg2).toLocaleString('en-US') + " J";
+}
+['mSlider','h1Slider','v1Slider','lossSlider','h2Slider'].forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+</script>
+
+</body>
+</html>
