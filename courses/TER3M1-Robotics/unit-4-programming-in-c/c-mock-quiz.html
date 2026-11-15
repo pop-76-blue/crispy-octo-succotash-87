@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Programming Mock Quiz</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  p code, li code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  .q-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px; margin:16px 0; }
+  .q-card.right { border-color:#2e7d32; }
+  .q-card.wrong { border-color:#b3261e; }
+  .q-num { font-family:var(--sans); font-size:12px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.03em; display:flex; justify-content:space-between; }
+  .q-prompt { font-family:var(--sans); font-size:16px; margin:6px 0 12px; }
+  pre.qcode { background:#1e2430; color:#f1f1ee; font-family:var(--mono); font-size:13.5px; padding:10px 14px; border-radius:var(--radius); overflow-x:auto; line-height:1.5; margin:0 0 12px; }
+  .q-options { display:flex; flex-direction:column; gap:8px; margin-bottom:6px; }
+  .q-option { font-family:var(--sans); font-size:14.5px; text-align:left; padding:9px 14px; border:1px solid var(--line); border-radius:5px; background:var(--surface); cursor:pointer; color:var(--ink); white-space:pre; }
+  .q-option[data-sel="1"] { border-color:var(--accent); background:var(--accent-tint); }
+  .q-option[data-state="correct"] { background:#e3f3e3; border-color:#2e7d32; }
+  .q-option[data-state="incorrect"] { background:#fbe6e6; border-color:#b3261e; }
+  .q-option:disabled { cursor:default; }
+  .typed { font-family:var(--mono); font-size:15px; padding:7px 10px; border:1px solid var(--line); border-radius:5px; width:100%; max-width:420px; background:var(--surface); color:var(--ink); }
+  textarea.typed { max-width:none; min-height:74px; font-family:var(--sans); font-size:14.5px; }
+  .explanation { font-family:var(--sans); font-size:13.5px; color:var(--ink-soft); background:var(--accent-tint); border-radius:5px; padding:10px 14px; margin-top:10px; }
+  .explanation .verdict { font-weight:700; }
+  .explanation .verdict.ok { color:#2e7d32; } .explanation .verdict.no { color:#b3261e; }
+  .keys { font-family:var(--sans); font-size:14px; margin:8px 0 0; }
+  .keys label { display:flex; gap:8px; align-items:flex-start; margin:6px 0; cursor:pointer; }
+  .score-bar { position:sticky; top:0; background:var(--surface); border-bottom:1px solid var(--line); padding:10px 20px; font-family:var(--sans); font-size:14px; text-align:center; z-index:5; }
+  .btn { font-family:var(--sans); font-size:14px; padding:8px 18px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:5px; cursor:pointer; }
+  .btn.ghost { background:var(--surface); color:var(--accent-dark); }
+  .actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+  .result { text-align:center; font-family:var(--sans); background:var(--accent-tint); border-radius:var(--radius); padding:16px; margin:16px 0; }
+  .result .big { font-size:34px; font-weight:700; color:var(--accent-dark); }
+  .hist { font-family:var(--sans); font-size:13px; color:var(--ink-soft); text-align:center; }
+  .by-topic { font-family:var(--sans); font-size:13.5px; margin-top:8px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">C Programming Mock Quiz</span>
+  </div>
+  <div class="score-bar" id="bar">Answered: <strong id="ans">0</strong>/9 questions</div>
+
+  <div class="wrap">
+    <h1>C Programming Mock Quiz</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; 10 marks &middot; multiple choice, true/false and short answer &middot; printf(), variables, types, constants, conditions and counter loops</p>
+
+    <div class="callout" style="margin-bottom:10px;">
+      <strong>How it works:</strong> every time you start, the quiz draws a different set of 9 questions worth 10 marks from a bank of about 70, in the same format as the real quiz: 4 multiple choice (1 mark each), 2 true/false (1 each), 2 short answers where you type what a program prints (1 each) and 1 written explanation (2 marks, marked by you against the key points). Answer everything, press <em>Submit</em>, then read the explanations. Try to do it without the <a href="c-study-guide.html">study guide</a> first. Every &ldquo;what is printed&rdquo; answer was checked by compiling the code with a real compiler.
+    </div>
+    <p class="hist" id="hist"></p>
+
+    <div id="quiz"></div>
+
+    <div class="actions">
+      <button class="btn" id="submitBtn">Submit quiz</button>
+      <button class="btn ghost" id="newBtn">New set of questions</button>
+    </div>
+    <div id="result"></div>
+    <p class="hist"><a href="#" id="clearHist">Clear my saved scores</a></p>
+  </div>
+
+  <script>
+/* Question bank. t: mc | tf | out (typed printed output) | num (typed number) | written (2 marks, self-marked).
+   run:true means the code is compiled with gcc in testing and its real output must equal the correct answer. */
+const BANK = [
+ /* ---- printf, compiling, main() (slides 3-10) ---- */
+ { t:'mc', topic:'printf', prompt:'Which command compiles a C source file named lab1.c?', options:['gcc lab1.c','./lab1.c','run lab1','./a.out'], correct:0, explain:'gcc is the compiler. It translates the source file into the binary file a.out.' },
+ { t:'mc', topic:'printf', prompt:'After a program has compiled without errors, how do you run it?', options:['./a.out','gcc a.out','lab1.c','compile ./a.out'], correct:0, explain:'The compiler creates the binary file a.out in the current directory, and ./a.out runs it.' },
+ { t:'mc', topic:'printf', prompt:'What does return 0; at the end of main() do?', options:['Prints a zero','Tells the operating system the program ended normally','Stops the compiler','Repeats main()'], correct:1, explain:'The zero is sent to the operating system. A different value would signal an abnormal ending.' },
+ { t:'mc', topic:'printf', run:true, prompt:'What is printed?', code:'printf("%x", 255);', options:['ff','FF','255','0xff'], correct:0, explain:'%x prints a whole number in hexadecimal. 255 = 15 × 16 + 15, and 15 is f.' },
+ { t:'mc', topic:'printf', run:true, prompt:'What is printed? (the | marks the end of the output)', code:'printf("%5d|", 42);', options:['42|','   42|','42   |','5 42|'], correct:1, explain:'%5d right-justifies the number in a field 5 characters wide, so 42 gets three blanks in front.' },
+ { t:'mc', topic:'printf', run:true, prompt:'What is printed?', code:'printf("%0.1f", 2.46);', options:['2.4','2.5','2.46','2'], correct:1, explain:'%0.1f rounds to one decimal place: 2.46 rounds to 2.5.' },
+ { t:'mc', topic:'printf', run:true, prompt:'What is printed?', code:'printf("%c%c", 72, 105);', options:['72105','Hi','hI','H105'], correct:1, explain:'%c prints the character with that ASCII code: 72 is H and 105 is i.' },
+ { t:'mc', topic:'printf', run:true, prompt:'What is printed?', code:'printf("%o", 8);', options:['8','10','20','1000'], correct:1, explain:'%o prints in octal. 8 = 1 × 8 + 0, so 10.' },
+ { t:'mc', topic:'printf', prompt:'What does \\t do inside the text of a printf()?', options:['Starts a new line','Moves to the next tab position','Prints a backslash','Prints the letter t'], correct:1, explain:'\\t moves the cursor to the next tab position (positions 1, 5, 9, 13, 17, …). \\n is the one that starts a new line.' },
+ { t:'tf', topic:'printf', prompt:'True or False: all C programs start running at the main() function.', correct:0, explain:'True. main() is where every program begins.' },
+ { t:'tf', topic:'printf', prompt:'True or False: the command ./a.out compiles the source code.', correct:1, explain:'False. ./a.out runs the program that gcc already compiled.' },
+ { t:'tf', topic:'printf', prompt:'True or False: #include <stdio.h> is needed to use printf().', correct:0, explain:'True. stdio.h is the standard input/output library where printf() and scanf() live.' },
+ { t:'out', topic:'printf', run:true, prompt:'Type exactly what is printed.', code:'printf("%s %d", "Total:", 2 * 3 + 4);', answer:'Total: 10', explain:'The expression is evaluated first: 2 × 3 + 4 = 10. The space in the format sits between the two values.' },
+ { t:'out', topic:'printf', run:true, prompt:'Type exactly what is printed.', code:'printf("%d %x %o", 10, 10, 10);', answer:'10 a 12', explain:'10 in decimal is 10, in hexadecimal is a, and in octal is 12 (1 × 8 + 2).' },
+ { t:'written', topic:'printf', prompt:'Describe how you compile and run a C program saved in a file called hello.c.', keys:['Compile with gcc hello.c, which translates the source code into a binary file named a.out.','Run the program with ./a.out.'], explain:'Two steps: compile (gcc hello.c) then run (./a.out).' },
+
+ /* ---- variables, assignment, scanf (slides 13-16) ---- */
+ { t:'mc', topic:'vars', run:true, prompt:'What is printed?', code:'int count = 12;\ncount = count + 3;\nprintf("%d", count);', options:['12','15','123','count + 3'], correct:1, explain:'The right side is evaluated first (12 + 3 = 15) and then stored back in count.' },
+ { t:'mc', topic:'vars', run:true, prompt:'What is printed?', code:'double d = 9 / 4;\nprintf("%.2f", d);', options:['2.25','2.00','2','2.50'], correct:1, explain:'9 and 4 are both whole numbers, so 9 / 4 is whole-number division and gives 2. The 2 is stored in the double and printed with 2 decimals: 2.00.' },
+ { t:'mc', topic:'vars', prompt:'Why is there an & in scanf("%d", &age)?', options:['It means AND','It gives scanf() the address in memory of age so it can store the value there','It makes the input optional','It converts the input to a float'], correct:1, explain:'&age means "the address of age". scanf() needs to know where to put the value it reads.' },
+ { t:'mc', topic:'vars', prompt:'Which statement correctly reads a decimal number into a double variable named x?', options:['scanf("%lf", &x);','scanf("%d", &x);','scanf("%lf", x);','scanf("%c", &x);'], correct:0, explain:'A double needs %lf in scanf(), and the variable needs the & in front.' },
+ { t:'mc', topic:'vars', prompt:'What does the statement count = count + 1; do?', options:['Nothing: count can never equal count + 1','Adds 1 to count and stores the result back in count','Prints count + 1','Compares count with count + 1'], correct:1, explain:'The single = is the assignment operator: it stores the value of the right side in the variable on the left.' },
+ { t:'mc', topic:'vars', prompt:'Which declaration creates a variable that holds a single character?', options:['char letter;','string letter;','letter char;','single letter;'], correct:0, explain:'The type comes first, then the name: char letter;' },
+ { t:'tf', topic:'vars', prompt:'True or False: in C, the statement count = 20; compares count with 20.', correct:1, explain:'False. One equal sign assigns. Comparing for equality takes two (==).' },
+ { t:'tf', topic:'vars', prompt:'True or False: in standard C, variables must be declared before they are used, at the beginning of the function.', correct:0, explain:'True. The declaration gives the compiler the name, the type, and an optional starting value.' },
+ { t:'out', topic:'vars', run:true, prompt:'Type exactly what is printed.', code:'int a = 5;\nint b = a * 2;\na = b - 3;\nprintf("%d %d", a, b);', answer:'7 10', explain:'b becomes 10. Then a becomes 10 − 3 = 7. b is unchanged.' },
+ { t:'out', topic:'vars', run:true, prompt:'Type exactly what is printed.', code:'float f = 3.0;\nprintf("%.1f", f / 2);', answer:'1.5', explain:'f is a decimal number, so f / 2 is 1.5 (not whole-number division).' },
+ { t:'out', topic:'vars', run:true, prompt:'Type exactly what is printed.', code:'int x = 9;\nint y = 2;\nprintf("%d", x / y);', answer:'4', explain:'Both are whole numbers, so the division drops the remainder: 9 / 2 = 4.' },
+ { t:'written', topic:'vars', prompt:'scanf("%d", &n) is given the input 2.5. What is stored in n, and why?', keys:['n gets the whole number 2.','The %d code reads only a whole number, so scanf() stops at the decimal point (and leaves .5 unread).'], explain:'%d only reads what looks like a whole number.' },
+ { t:'written', topic:'vars', prompt:'Why does double d = 7 / 2; store 3 and not 3.5?', keys:['7 and 2 are both whole numbers, so the division is whole-number division and drops the remainder, giving 3.','The 3 is then stored in the double (the result is calculated before it is stored). Writing 7.0 / 2 would give 3.5.'], explain:'The type of the operands decides the kind of division, not the type of the variable.' },
+
+ /* ---- data types (slide 21) ---- */
+ { t:'mc', topic:'types', prompt:'How many bits do an int and a double use in this course?', options:['16 and 32','32 and 32','32 and 64','64 and 64'], correct:2, explain:'An int uses 32 bits and a double uses 64 bits.' },
+ { t:'mc', topic:'types', prompt:'Which type is the best choice for values from -40000 to 40000?', options:['short','unsigned short','int','char'], correct:2, explain:'A signed short stops at 32767, so it is too small. An int holds about ±2 billion.' },
+ { t:'mc', topic:'types', prompt:'Which type is the best choice for values from 0 to 60000?', options:['short','unsigned short','char','float'], correct:1, explain:'unsigned short holds 0 to 65535. A signed short only goes up to 32767.' },
+ { t:'mc', topic:'types', prompt:'In C, which value counts as false?', options:['0','-1','1','any negative number'], correct:0, explain:'0 is false. Every other value, including negative numbers, is true.' },
+ { t:'num', topic:'types', prompt:'What is the largest value an unsigned short can hold? Type the number.', answer:'65535', explain:'16 bits: 2^16 − 1 = 65535.' },
+ { t:'num', topic:'types', prompt:'How many different characters can a char hold? Type the number.', answer:'256', explain:'A char has 8 bits, and 2^8 = 256.' },
+ { t:'num', topic:'types', prompt:'What is the largest value a (signed) short can hold? Type the number.', answer:'32767', explain:'16 bits with one used for the sign: 2^15 − 1 = 32767.' },
+ { t:'tf', topic:'types', prompt:'True or False: a double uses more memory than a float.', correct:0, explain:'True. A double uses 64 bits and a float uses 32 bits.' },
+ { t:'tf', topic:'types', prompt:'True or False: a signed short can hold the value 40000.', correct:1, explain:'False. The largest signed short is 32767.' },
+
+ /* ---- symbolic constants (slide 25) ---- */
+ { t:'mc', topic:'const', prompt:'Which line correctly defines a symbolic constant for 3.14?', options:['#define PI = 3.14;','#define PI 3.14','define PI 3.14','#define pi = 3.14'], correct:1, explain:'#define, then the name, then the value, with no equal sign and no semicolon.' },
+ { t:'mc', topic:'const', prompt:'Which statement about symbolic constants is true?', options:['They are normally defined before main() and written in upper case','They end with a semicolon','Their value is changed with scanf()','They are declared with the type double'], correct:0, explain:'By convention symbolic constants are defined before main() with upper case names.' },
+ { t:'mc', topic:'const', run:true, prompt:'What is printed?', code:'#define SIDE 4\nprintf("%d", SIDE * SIDE);', options:['8','16','44','SIDE * SIDE'], correct:1, explain:'SIDE is replaced by 4, so 4 × 4 = 16.' },
+ { t:'tf', topic:'const', prompt:'True or False: a symbolic constant can be given a new value while the program is running.', correct:1, explain:'False. Its value is fixed.' },
+ { t:'tf', topic:'const', prompt:'True or False: #define PI 3.14; (with a semicolon) is the correct way to write a symbolic constant.', correct:1, explain:'False. There is no semicolon (and no equal sign) after a #define.' },
+ { t:'out', topic:'const', run:true, prompt:'Type exactly what is printed.', code:'#define RATE 5\nint hours = 8;\nprintf("%d", hours * RATE);', answer:'40', explain:'RATE is replaced by 5, so 8 × 5 = 40.' },
+
+ /* ---- conditions (slides 29, 35, 38) ---- */
+ { t:'mc', topic:'cond', run:true, prompt:'What is printed?', code:'int mark = 50;\nif (mark >= 50) {\n    printf("Credit granted");\n}\nelse {\n    printf("Credit not granted");\n}', options:['Credit granted','Credit not granted','nothing is printed','both messages'], correct:0, explain:'50 >= 50 is true, so the code under if runs and the else block is skipped.' },
+ { t:'mc', topic:'cond', run:true, prompt:'What is printed?', code:'int x = 4;\nint y = -1;\nif (x > 0 && y > 0) {\n    printf("A");\n}\nelse {\n    printf("B");\n}', options:['A','B','AB','nothing is printed'], correct:1, explain:'&& needs both parts to be true. y > 0 is false, so the else block runs.' },
+ { t:'mc', topic:'cond', run:true, prompt:'What is printed?', code:'int age = 15;\nint canadian = 1;\nif (age >= 16 || canadian != 0) {\n    printf("yes");\n}\nelse {\n    printf("no");\n}', options:['no','yes','yesno','an error'], correct:1, explain:'|| needs only one part to be true. canadian != 0 is true, so the condition is true.' },
+ { t:'mc', topic:'cond', run:true, prompt:'What is printed?', code:'int x = 5;\nif (x = 0) {\n    printf("A");\n}\nelse {\n    printf("B");\n}', options:['A','B','AB','nothing is printed'], correct:1, explain:'One equal sign assigns: x becomes 0, and the value of the condition is 0, which counts as false. So the else block runs.' },
+ { t:'mc', topic:'cond', run:true, prompt:'What is printed?', code:'int n1 = 5;\nint n2 = 5;\nif (n1 > n2) {\n    printf("first");\n}\nelse if (n1 < n2) {\n    printf("second");\n}\nelse {\n    printf("equal");\n}', options:['first','second','equal','firstsecondequal'], correct:2, explain:'Neither n1 > n2 nor n1 < n2 is true, so the final else runs.' },
+ { t:'mc', topic:'cond', prompt:'Which condition is true when mark is greater than 50 and less than 60?', options:['mark > 50 && mark < 60','mark > 50 || mark < 60','mark > 50 && < 60','50 < mark < 60'], correct:0, explain:'Each side of && needs a full comparison, and both must be true.' },
+ { t:'mc', topic:'cond', prompt:'In an if … else if … else chain, how many of the blocks can run?', options:['All of them','At most one: the first whose condition is true (or the else)','Exactly two','Only the last one'], correct:1, explain:'The conditions are checked in order. Once one is true, its block runs and the rest are skipped.' },
+ { t:'mc', topic:'cond', run:true, prompt:'What is printed?', code:'int a = 3;\nint b = 8;\nif (a > b || b > 5 && a > 5) {\n    printf("yes");\n}\nelse {\n    printf("no");\n}', options:['yes','no','yesno','nothing is printed'], correct:1, explain:'&& is evaluated before ||. b > 5 && a > 5 is true AND false = false, and a > b is false too, so false OR false = false.' },
+ { t:'tf', topic:'cond', prompt:'True or False: in C, if (-3) runs its code, because any value other than 0 counts as true.', correct:0, explain:'True. 0 is false and everything else is true.' },
+ { t:'tf', topic:'cond', prompt:'True or False: in C, ! means NOT.', correct:0, explain:'True: && is AND, || is OR, and ! is NOT.' },
+ { t:'out', topic:'cond', run:true, prompt:'Type exactly what is printed.', code:'int t = 15;\nif (t < 0) {\n    printf("freezing");\n}\nelse if (t < 20) {\n    printf("cool");\n}\nelse {\n    printf("warm");\n}', answer:'cool', explain:'15 < 0 is false. 15 < 20 is true, so "cool" prints and the else is skipped.' },
+ { t:'written', topic:'cond', prompt:'Explain the difference between = and == in C, and what goes wrong if you write if (x = 5).', keys:['= is the assignment operator (stores a value in a variable), while == compares two values for equality.','if (x = 5) stores 5 in x, and 5 is not zero so the condition is always true.'], explain:'= assigns, == compares.' },
+
+ /* ---- counter loops (slides 43-47) ---- */
+ { t:'mc', topic:'loops', run:true, prompt:'How many times does the loop body run? What is printed?', code:'int n = 0;\nfor (int i = 1; i <= 6; i++) {\n    n = n + 1;\n}\nprintf("%d", n);', options:['5','6','7','1'], correct:1, explain:'i takes the values 1, 2, 3, 4, 5, 6. With <= the limit is included, so there are 6 passes.' },
+ { t:'mc', topic:'loops', run:true, prompt:'What is printed?', code:'int s = 0;\nfor (int i = 1; i <= 4; i++) {\n    s = s + i;\n}\nprintf("%d", s);', options:['4','10','24','5'], correct:1, explain:'s becomes 1, 3, 6, 10: it adds each value of i.' },
+ { t:'mc', topic:'loops', run:true, prompt:'What is printed?', code:'for (int i = 0; i <= 3; i++) {\n    printf("%d", i);\n}', options:['012','0123','123','1234'], correct:1, explain:'i goes from 0 to 3 and 3 is included because the condition uses <=.' },
+ { t:'mc', topic:'loops', run:true, prompt:'What is printed?', code:'for (int i = 3; i > 0; i--) {\n    printf("%d", i);\n}', options:['321','3210','123','210'], correct:0, explain:'i counts down from 3. When i becomes 0, the condition 0 > 0 is false, so 0 is not printed.' },
+ { t:'mc', topic:'loops', run:true, prompt:'What is printed?', code:'int i;\nfor (i = 0; i < 4; i++) {\n}\nprintf("%d", i);', options:['3','4','0','nothing is printed'], correct:1, explain:'The loop ends when the condition i < 4 is false, which happens when i is 4. Because i was declared before the loop, it is still available and holds 4.' },
+ { t:'mc', topic:'loops', prompt:'What are the three parts of a for statement header, in the order they are written?', options:['Condition, start, change','Start, condition, change','Start, change, condition','Change, condition, start'], correct:1, explain:'for (start; condition; change). The start runs once, the condition is checked before every pass, and the change runs after every pass.' },
+ { t:'mc', topic:'loops', prompt:'What happens with for (i = 10; i > 0; i++) { … }?', options:['It runs 10 times','It runs 0 times','It never ends (an infinite loop)','It is a compile error'], correct:2, explain:'i moves away from the limit, so i > 0 stays true forever.' },
+ { t:'mc', topic:'loops', prompt:'What is needed to use pow() in a program?', options:['#include <math.h> and compiling with gcc table.c -lm','Compiling with gcc table.c -pow','#include <pow.h>','Nothing extra'], correct:0, explain:'pow() is declared in math.h, and -lm links the math library. pow() returns a double.' },
+ { t:'tf', topic:'loops', prompt:'True or False: a variable declared in a for header, as in for (int i = 0; …), can still be used after the loop.', correct:1, explain:'False. Its scope is the loop. Declare the variable before the loop if you need it afterwards.' },
+ { t:'tf', topic:'loops', prompt:'True or False: for (int i = 0; i < 10; i++) runs its body 10 times.', correct:0, explain:'True: i = 0, 1, …, 9.' },
+ { t:'tf', topic:'loops', prompt:'True or False: the change part of a for loop runs before the body on the first pass.', correct:1, explain:'False. The order is start (once), then condition, body, change, condition, body, change, …' },
+ { t:'out', topic:'loops', run:true, prompt:'Type exactly what is printed (numbers separated by single spaces).', code:'for (int i = 0; i < 5; i++) {\n    printf("%d ", i);\n}', answer:'0 1 2 3 4', explain:'i goes 0 to 4. 5 is not printed because 5 < 5 is false.' },
+ { t:'out', topic:'loops', run:true, prompt:'Type exactly what is printed (numbers separated by single spaces).', code:'for (int i = 2; i <= 10; i += 4) {\n    printf("%d ", i);\n}', answer:'2 6 10', explain:'i is 2, then 6, then 10 (10 <= 10 is true), then 14 which ends the loop.' },
+ { t:'out', topic:'loops', run:true, prompt:'Type exactly what is printed (numbers separated by single spaces).', code:'for (int i = 1; i <= 3; i++) {\n    printf("%d ", i * i);\n}', answer:'1 4 9', explain:'The body prints the square of i on each pass: 1, 4, 9.' },
+ { t:'num', topic:'loops', run:true, prompt:'What is printed? Type the number.', code:'int i;\nfor (i = 10; i > 0; i = i - 3) {\n}\nprintf("%d", i);', answer:'-2', explain:'i goes 10, 7, 4, 1, and then −2, which makes i > 0 false. The loop ends and i holds −2.' },
+ { t:'written', topic:'loops', prompt:'Name the three parts of a for loop header and say when each one runs.', keys:['Start (initialization): runs once, before the first pass. Condition: checked before every pass, and the loop ends when it is false.','Change: runs after every pass of the body, then the program goes back to the condition.'], explain:'start once; condition before each pass; change after each pass.' },
+ { t:'written', topic:'loops', prompt:'A program uses for (int i = 0; i < 5; i++) and then tries to print i after the loop. What happens, and how do you fix it?', keys:['A variable declared in the for header only exists inside the loop (its scope), so using it after the loop is a compile error (i is undeclared).','Fix it by declaring the variable before the loop (int i;) and starting it in the header (for (i = 0; …)).'], explain:'Scope: declare it before the loop to use it afterwards.' }
+];
+
+    const $ = id => document.getElementById(id);
+    const KEY = 'ter3m1-c-mock-quiz';
+    const TOPIC_NAMES = { printf: 'printf() and compiling', vars: 'variables and scanf()', types: 'data types', const: 'symbolic constants', cond: 'conditions', loops: 'counter loops' };
+    let hist = []; try { hist = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(hist)) hist = []; } catch (e) { hist = []; }
+    const saveHist = () => { try { localStorage.setItem(KEY, JSON.stringify(hist.slice(-10))); } catch (e) {} };
+    const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    let quiz = null;
+    function draw() {
+      const count = {}; const chosen = [];
+      function pick(types, n, forced) {
+        const got = [];
+        const takenTopics = new Set();
+        for (let k = 0; k < n; k++) {
+          let pool = shuffle(BANK.filter(q => types.includes(q.t) && !chosen.includes(q) && !takenTopics.has(q.topic)));
+          if (k === 0 && forced) { const f = pool.filter(q => q.topic === forced); if (f.length) pool = f; }
+          if (!pool.length) pool = shuffle(BANK.filter(q => types.includes(q.t) && !chosen.includes(q)));
+          pool.sort((a, b) => (count[a.topic] || 0) - (count[b.topic] || 0));
+          const q = pool[0]; chosen.push(q); got.push(q); takenTopics.add(q.topic); count[q.topic] = (count[q.topic] || 0) + 1;
+        }
+        return got;
+      }
+      const typed = pick(['out', 'num'], 2, 'loops');
+      const mc = pick(['mc'], 4, 'loops');
+      const tf = pick(['tf'], 2);
+      const wr = pick(['written'], 1);
+      const items = [...shuffle(mc), ...shuffle(tf), ...shuffle(typed), ...wr].map(q => {
+        const it = { q, marks: q.t === 'written' ? 2 : 1, picked: null, typed: '', keys: [false, false], got: 0 };
+        if (q.t === 'mc') { const idx = shuffle([0, 1, 2, 3]); it.options = idx.map(i => q.options[i]); it.correct = idx.indexOf(q.correct); }
+        else if (q.t === 'tf') { it.options = ['True', 'False']; it.correct = q.correct; }
+        return it;
+      });
+      quiz = { items, submitted: false };
+    }
+
+    function answered(it) { const t = it.q.t; if (t === 'mc' || t === 'tf') return it.picked !== null; return it.typed.trim() !== ''; }
+    const norm = s => s.trim().replace(/\s+/g, ' ').toLowerCase();
+    function mark(it) {
+      const t = it.q.t;
+      if (t === 'mc' || t === 'tf') return it.picked === it.correct ? 1 : 0;
+      if (t === 'out' || t === 'num') return norm(it.typed) === norm(it.q.answer) ? 1 : 0;
+      return it.keys.filter(Boolean).length;
+    }
+    function total() { return quiz.items.reduce((s, it) => s + mark(it), 0); }
+    function updateBar() {
+      if (!quiz.submitted) { $('ans').parentElement.innerHTML = `Answered: <strong id="ans">${quiz.items.filter(answered).length}</strong>/${quiz.items.length} questions`; }
+      else $('bar').innerHTML = `Score: <strong>${total()} / 10</strong>`;
+    }
+    const LABEL = { mc: 'Multiple choice', tf: 'True / False', out: 'Short answer', num: 'Short answer', written: 'Written answer' };
+
+    function render() {
+      const box = $('quiz'); box.innerHTML = '';
+      quiz.items.forEach((it, n) => {
+        const q = it.q, sub = quiz.submitted;
+        const card = document.createElement('div'); card.className = 'q-card';
+        const m = sub ? mark(it) : 0;
+        if (sub) card.classList.add(m === it.marks ? 'right' : (m === 0 ? 'wrong' : 'right'));
+        card.innerHTML = `<div class="q-num"><span>${LABEL[q.t]}</span><span>${it.marks} mark${it.marks > 1 ? 's' : ''}${sub ? ' &middot; you got ' + m : ''}</span></div><div class="q-prompt">${n + 1}. ${esc(q.prompt)}</div>`;
+        if (q.code) { const pre = document.createElement('pre'); pre.className = 'qcode'; pre.textContent = q.code; card.appendChild(pre); }
+        if (q.t === 'mc' || q.t === 'tf') {
+          const od = document.createElement('div'); od.className = 'q-options';
+          it.options.forEach((o, oi) => {
+            const b = document.createElement('button'); b.className = 'q-option'; b.textContent = o; b.disabled = sub;
+            if (!sub && it.picked === oi) b.dataset.sel = '1';
+            if (sub) { if (oi === it.correct) b.dataset.state = 'correct'; else if (oi === it.picked) b.dataset.state = 'incorrect'; }
+            b.addEventListener('click', () => { it.picked = oi; render(); updateBar(); });
+            od.appendChild(b);
+          });
+          card.appendChild(od);
+        } else if (q.t === 'out' || q.t === 'num') {
+          const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'typed'; inp.value = it.typed; inp.disabled = sub; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('aria-label', 'Your answer');
+          inp.addEventListener('input', () => { it.typed = inp.value; updateBar(); });
+          card.appendChild(inp);
+        } else {
+          const ta = document.createElement('textarea'); ta.className = 'typed'; ta.value = it.typed; ta.disabled = sub; ta.setAttribute('aria-label', 'Your answer');
+          ta.addEventListener('input', () => { it.typed = ta.value; updateBar(); });
+          card.appendChild(ta);
+        }
+        if (sub) {
+          const ex = document.createElement('div'); ex.className = 'explanation';
+          if (q.t === 'written') {
+            ex.innerHTML = `<div class="verdict">Mark your own answer: tick each key point you included.</div>`;
+            const kd = document.createElement('div'); kd.className = 'keys';
+            q.keys.forEach((k, ki) => { const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = it.keys[ki]; c.addEventListener('change', () => { it.keys[ki] = c.checked; updateBar(); recordScore(); renderResult(); const mm = mark(it); card.querySelector('.q-num span:last-child').innerHTML = `${it.marks} marks &middot; you got ${mm}`; }); l.appendChild(c); l.appendChild(document.createTextNode(' ' + k)); kd.appendChild(l); });
+            ex.appendChild(kd);
+            const p = document.createElement('div'); p.style.marginTop = '8px'; p.textContent = q.explain; ex.appendChild(p);
+          } else {
+            const ok = m === 1;
+            let ans = ''; if (q.t === 'out' || q.t === 'num') ans = ok ? '' : ` The answer is <code>${esc(q.answer)}</code>.`;
+            ex.innerHTML = `<span class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'Correct.' : (answered(it) ? 'Not quite.' : 'Not answered.')}</span>${ans} ${esc(q.explain)}`;
+          }
+          card.appendChild(ex);
+        }
+        box.appendChild(card);
+      });
+      $('submitBtn').style.display = quiz.submitted ? 'none' : '';
+    }
+
+    function recordScore() { if (hist.length && quiz.recorded) hist[hist.length - 1] = total(); else { hist.push(total()); quiz.recorded = true; } saveHist(); renderHist(); }
+    function renderHist() { $('hist').textContent = hist.length ? 'Your recent scores (oldest to newest): ' + hist.join(', ') + ' out of 10' : ''; }
+    function renderResult() {
+      const r = $('result'); if (!quiz.submitted) { r.innerHTML = ''; return; }
+      const t = total(); const miss = {};
+      quiz.items.forEach(it => { if (mark(it) < it.marks) miss[it.q.topic] = true; });
+      const names = Object.keys(miss).map(k => TOPIC_NAMES[k]);
+      const msg = t >= 9 ? 'Excellent.' : t >= 7 ? 'Solid. Check the explanations below.' : t >= 5 ? 'Getting there. Review the topics below and try a new set.' : 'Go through the study guide, then try a new set.';
+      r.innerHTML = `<div class="result"><div class="big">${t} / 10</div><div>${msg}</div>${names.length ? `<div class="by-topic">Review: ${names.join(', ')}</div>` : ''}${quiz.items.some(i => i.q.t === 'written') ? '<div class="by-topic">The written answer is marked by you: tick the key points you included.</div>' : ''}</div>`;
+    }
+    $('submitBtn').addEventListener('click', () => { quiz.submitted = true; render(); updateBar(); recordScore(); renderResult(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    function fresh() { draw(); $('bar').innerHTML = 'Answered: <strong id="ans">0</strong>/' + quiz.items.length + ' questions'; render(); renderResult(); renderHist(); window.scrollTo({ top: 0 }); }
+    $('newBtn').addEventListener('click', fresh);
+    $('clearHist').addEventListener('click', e => { e.preventDefault(); hist = []; saveHist(); if (quiz) quiz.recorded = false; renderHist(); });
+    draw(); render(); renderHist();
+  </script>
+</body>
+</html>

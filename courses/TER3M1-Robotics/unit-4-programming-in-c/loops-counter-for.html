@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter Loops: the for Statement</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  p code, td code, li code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  .center { text-align:center; }
+  .hint { text-align:center; font-family:var(--sans); font-size:13.5px; color:var(--ink-soft); }
+  pre.code { background:#1e2430; color:#d6dbe6; font-family:var(--mono); font-size:13.5px; padding:12px 16px; border-radius:var(--radius); overflow-x:auto; line-height:1.6; margin:10px 0; white-space:pre; }
+  pre.code .p1 { background:#2f4a3a; border-radius:3px; padding:0 3px; }
+  pre.code .p2 { background:#4a3f22; border-radius:3px; padding:0 3px; }
+  pre.code .p3 { background:#3b3a5c; border-radius:3px; padding:0 3px; }
+  .parts { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin:12px 0; font-family:var(--sans); font-size:14px; }
+  .parts div { background:var(--accent-tint); border-radius:var(--radius); padding:10px 12px; border-left:4px solid var(--accent); }
+  .parts b { display:block; margin-bottom:3px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:10px 0; }
+  .chip { font-family:var(--sans); font-size:13px; padding:5px 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); cursor:pointer; }
+  .chip:hover { border-color:var(--accent); }
+  .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .hdr { display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; font-family:var(--mono); font-size:15px; margin:12px 0; }
+  .hdr input[type="text"], .field input[type="text"], .field select { font-family:var(--mono); font-size:15px; padding:6px 8px; border:1px solid var(--line); border-radius:5px; text-align:center; background:var(--surface); color:var(--ink); }
+  .hdr input[type="text"] { width:120px; }
+  .hdr .lab { font-family:var(--sans); font-size:11.5px; color:var(--ink-soft); display:block; text-align:center; }
+  .hdr .grp { text-align:center; }
+  .field { display:flex; justify-content:center; align-items:center; gap:14px; flex-wrap:wrap; margin:10px 0; font-family:var(--sans); font-size:14px; }
+  .field input[type="text"] { width:70px; }
+  .term { background:#1e2430; color:#d8f3dc; font-family:var(--mono); font-size:14px; padding:12px 14px; border-radius:var(--radius); min-height:46px; max-height:260px; overflow:auto; line-height:1.5; white-space:pre; }
+  .err { text-align:center; color:#b3261e; font-family:var(--sans); font-size:13.5px; min-height:18px; }
+  .scroll-x { overflow-x:auto; }
+  table.steps { width:100%; border-collapse:collapse; margin:10px 0; font-size:14px; }
+  table.steps th, table.steps td { border:1px solid var(--line); padding:6px 10px; text-align:center; }
+  table.steps th { background:var(--accent-tint); font-family:var(--sans); }
+  table.steps td.mono { font-family:var(--mono); white-space:pre; text-align:left; }
+  table.steps tr.stop td { background:#fbe6e6; }
+  table.steps td.T { color:#2e7d32; font-weight:700; } table.steps td.F { color:#b3261e; font-weight:700; }
+  .note { font-family:var(--sans); font-size:13.5px; color:#8a5a00; background:#fff4d6; border-radius:var(--radius); padding:8px 12px; margin:8px 0; }
+  .verdict { text-align:center; font-family:var(--sans); font-size:15px; margin:8px 0; }
+  .two { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; }
+  .errbox { background:#2b1d1f; color:#f4c7c3; font-family:var(--mono); font-size:13px; padding:10px 14px; border-radius:var(--radius); white-space:pre; overflow-x:auto; line-height:1.5; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:14px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:7px 11px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">Counter Loops (for)</span>
+  </div>
+
+  <div class="wrap">
+    <h1>Counter Loops: the for Statement</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; Repeating code a known number of times (slides 43&ndash;47)</p>
+
+    <div class="panel">
+      <p>A <strong>loop</strong> repeats a block of code. A <strong>counter loop</strong> uses a variable that counts, and the loop runs until the counter reaches a limit. In C the counter loop is the <code>for</code> statement:</p>
+<pre class="code"><span class="p1">for (int i = 0;</span> <span class="p2">i &lt; 10;</span> <span class="p3">i++)</span> {
+    printf("%d\n", i);
+}</pre>
+      <div class="parts">
+        <div style="border-left-color:#3f7a58;"><b>1. Start (initialization)</b>Runs <em>once</em>, before anything else. Here it creates <code>i</code> and gives it the value 0.</div>
+        <div style="border-left-color:#b08a1e;"><b>2. Condition</b>Checked <em>before every pass</em>, including the first. If it is true, the body runs. If it is false, the loop ends.</div>
+        <div style="border-left-color:#5a58a6;"><b>3. Change</b>Runs <em>after every pass</em> of the body. <code>i++</code> adds 1 to <code>i</code>. Then the program goes back to the condition.</div>
+      </div>
+      <ul style="font-family:var(--sans); font-size:14.5px;">
+        <li>The order is: start &rarr; (condition &rarr; body &rarr; change) &rarr; (condition &rarr; body &rarr; change) &rarr; &hellip; &rarr; condition is false &rarr; the code after the loop.</li>
+        <li>The three parts in the round brackets are separated by <strong>semicolons</strong>, and the code that repeats goes in <strong>curly braces</strong>, indented.</li>
+        <li>The loop above prints 0 to 9: when <code>i</code> becomes 10 the condition <code>10 &lt; 10</code> is false, so 10 is never printed.</li>
+        <li><code>i++</code> means &ldquo;add 1 to i&rdquo; and <code>i--</code> means &ldquo;subtract 1 from i&rdquo;. For other steps use <code>i += 5</code> (same as <code>i = i + 5</code>).</li>
+      </ul>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Trace a for loop</h3>
+      <p class="hint">Pick a preset or type your own three parts. The table shows every pass: the value of <code>i</code> when the condition is checked, the result of the check, what the body printed, and the value of <code>i</code> after the change.</p>
+      <div class="chips" id="presets"></div>
+      <div class="hdr">
+        <span>for (</span><span id="intPre" style="display:none;">int&nbsp;</span>
+        <span class="grp"><input type="text" id="fInit" value="i = 0" autocomplete="off" spellcheck="false"><span class="lab">start</span></span><span>;</span>
+        <span class="grp"><input type="text" id="fCond" value="i &lt; 10" autocomplete="off" spellcheck="false"><span class="lab">condition</span></span><span>;</span>
+        <span class="grp"><input type="text" id="fChange" value="i++" autocomplete="off" spellcheck="false"><span class="lab">change</span></span><span>)</span>
+      </div>
+      <div class="field">
+        <label>body: <select id="fBody"></select></label>
+        <label><input type="checkbox" id="fDecl"> declare <code>i</code> inside the loop header (as on slide 43)</label>
+      </div>
+      <div class="err" id="loopErr"></div>
+      <pre class="code" id="loopCode"></pre>
+      <div class="verdict" id="loopVerdict"></div>
+      <div class="scroll-x"><table class="steps" id="loopTable"></table></div>
+      <div class="hint" style="margin-top:10px;">Output of the program</div>
+      <div class="term" id="loopOut"></div>
+      <div id="loopNote"></div>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Where does the variable live? (scope)</h2>
+      <p>When the counter is declared in the header, as in <code>for (int i = 0; &hellip;)</code>, it exists <strong>only inside the loop</strong>. This is called the <strong>scope</strong> of the variable. Using it after the loop is a compile error:</p>
+      <div class="two">
+        <div>
+<pre class="code">int main() {
+    for (int i = 0; i &lt; 3; i++) {
+        printf("%d\n", i);
+    }
+    printf("%d\n", i);   // error
+    return 0;
+}</pre>
+          <div class="errbox">error: 'i' undeclared (first use in this function)</div>
+        </div>
+        <div>
+<pre class="code">int main() {
+    int i;
+    for (i = 0; i &lt; 3; i++) {
+        printf("%d\n", i);
+    }
+    printf("%d\n", i);   // fine
+    return 0;
+}</pre>
+          <div class="term" style="min-height:0;">0
+1
+2
+3</div>
+        </div>
+      </div>
+      <p style="margin-top:12px;">If you need the counter <em>after</em> the loop, declare it before the loop (declarations go at the start of <code>main()</code>) and initialize it in the header. Notice the last value: the loop ends when the condition is false, so the counter is left one step <em>past</em> the last pass. Try it in the tracer: untick the &ldquo;declare inside the header&rdquo; box and look at the last line of the output.</p>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Choosing the three parts</h2>
+      <table class="compare">
+        <tr><th>You want&hellip;</th><th>Start</th><th>Condition</th><th>Change</th></tr>
+        <tr><td>1, 2, 3, &hellip; up to and including 10</td><td><code>i = 1</code></td><td><code>i &lt;= 10</code></td><td><code>i++</code></td></tr>
+        <tr><td>0, 1, 2, &hellip; 9 (ten passes)</td><td><code>i = 0</code></td><td><code>i &lt; 10</code></td><td><code>i++</code></td></tr>
+        <tr><td>counting down from 10 to 1</td><td><code>i = 10</code></td><td><code>i &gt; 0</code> (or <code>i &gt;= 1</code>)</td><td><code>i--</code></td></tr>
+        <tr><td>every 3rd number from 3 to 30</td><td><code>i = 3</code></td><td><code>i &lt;= 30</code></td><td><code>i += 3</code></td></tr>
+        <tr><td>doubling: 1, 2, 4, 8, &hellip;</td><td><code>i = 1</code></td><td><code>i &lt; 100</code></td><td><code>i *= 2</code></td></tr>
+      </table>
+      <p style="font-family:var(--sans); font-size:14.5px;"><strong>How many passes?</strong> For <code>i = a; i &lt; b; i++</code> the body runs <code>b &minus; a</code> times. With <code>&lt;=</code> it runs one more time. Getting this wrong by one is called an <strong>off-by-one error</strong>, the most common loop mistake.</p>
+      <p style="font-family:var(--sans); font-size:14.5px;"><strong>Printing a list with separators.</strong> A list such as &ldquo;1, 2, 3&rdquo; has one separator fewer than it has items. Two common ways to handle that: loop one fewer time and print the last item after the loop, or print a separator <em>before</em> every item except the first (use an <code>if</code> in the body). Think about which one you prefer, then test it with your own numbers.</p>
+    </div>
+
+    <div class="demo">
+      <h3 class="center">Tables of values with pow()</h3>
+      <p class="hint">A loop is a natural way to print a table: each pass prints one row. To raise a number to a power use <code>pow(x, n)</code> from the math library.</p>
+      <div class="field">
+        <label>x from <input type="text" id="pFrom" value="-3" inputmode="numeric" autocomplete="off"></label>
+        <label>to <input type="text" id="pTo" value="3" inputmode="numeric" autocomplete="off"></label>
+        <label>power n: <select id="pPow"><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>decimals: <select id="pDec"><option>0</option><option selected>2</option><option>4</option></select></label>
+      </div>
+      <div class="err" id="powErr"></div>
+      <pre class="code" id="powCode"></pre>
+      <div class="hint">Compile with: <code>gcc table.c -lm</code></div>
+      <div class="term" id="powOut"></div>
+      <ul style="font-family:var(--sans); font-size:14.5px; margin-top:12px;">
+        <li><code>#include &lt;math.h&gt;</code> is needed for <code>pow()</code>, and the compiler needs <code>-lm</code> at the end of the command to link the math library. Without it you get <em>undefined reference to `pow'</em>.</li>
+        <li><code>pow()</code> returns a <strong>double</strong>, so print it with <code>%f</code> (for example <code>%10.2f</code>), not <code>%d</code>.</li>
+        <li>The loop counter <code>x</code> is an <code>int</code>, so it is printed with <code>%d</code>. The width in <code>%4d</code> and <code>%10.2f</code> lines the columns up.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2 style="border:none;padding:0;margin:0 0 10px;">Common mistakes</h2>
+      <table class="compare">
+        <tr><th>Mistake</th><th>What happens</th></tr>
+        <tr><td><code>for (i = 0; i &lt;= 10; i++)</code> when you wanted ten passes</td><td>The body runs 11 times (0 to 10). Off-by-one: use <code>&lt;</code>.</td></tr>
+        <tr><td><code>for (i = 10; i &gt; 0; i++)</code></td><td>The counter moves <em>away</em> from the limit, so the condition stays true. The loop never ends (an infinite loop). Try it in the tracer.</td></tr>
+        <tr><td><code>for (i = 0; i &lt; 10; i++);</code> (semicolon after the brackets)</td><td>The semicolon is the whole body, so the loop does nothing 10 times and the braces below run just once.</td></tr>
+        <tr><td><code>for (i = 0; i &lt; 10, i++)</code> (comma instead of semicolon)</td><td>Compile error: the parts must be separated by semicolons.</td></tr>
+        <tr><td>Using the counter after the loop when it was declared in the header</td><td>Compile error: <em>'i' undeclared</em>. Declare it before the loop instead.</td></tr>
+        <tr><td><code>i == 0</code> in the start part</td><td>That is a comparison, not an assignment, so <code>i</code> never gets its starting value. Use <code>i = 0</code>.</td></tr>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Before using the tracer, predict the output of <code>for (i = 2; i &lt; 20; i += 6)</code> with the body &ldquo;print i&rdquo;: which numbers are printed, and what is the value of <code>i</code> after the loop? Then check. Next, change the condition to <code>i &lt;= 20</code> and predict again. Finally, make an infinite loop on purpose with <code>i--</code> and explain why the condition never becomes false.
+      <br><br>Then write, on paper, a loop for each of the five rows of the table above, including the exact output of the first three passes, and check yourself in the tracer.
+    </div>
+  </div>
+
+  <script>
+function exactFixed(x, p) { // |x| formatted with p decimals using the exact binary value, ties to even (like glibc)
+  const neg = x < 0 || Object.is(x, -0);
+  const dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, Math.abs(x));
+  const hi = dv.getUint32(0), lo = dv.getUint32(4), eb = (hi >>> 20) & 0x7ff;
+  let mant = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo), e;
+  if (eb === 0) e = -1074; else { mant |= (1n << 52n); e = eb - 1075; }
+  const scale = 10n ** BigInt(p); let N;
+  if (e >= 0) N = (mant << BigInt(e)) * scale;
+  else {
+    const num = mant * scale, den = 1n << BigInt(-e); let q = num / den; const r2 = (num % den) * 2n;
+    if (r2 > den || (r2 === den && (q & 1n) === 1n)) q += 1n; N = q;
+  }
+  let s = N.toString();
+  if (p > 0) { while (s.length <= p) s = '0' + s; s = s.slice(0, s.length - p) + '.' + s.slice(s.length - p); }
+  return (neg ? '-' : '') + s;
+}
+function parseCString(src, i) { // src[i] is the opening quote; returns {value, next}
+  let out = ''; i++;
+  while (i < src.length && src[i] !== '"') {
+    if (src[i] === '\\') {
+      const c = src[i + 1]; i += 2;
+      const map = { n: '\n', t: '\t', r: '\r', '\\': '\\', '"': '"', "'": "'", '0': '\0', a: '\x07', b: '\b' };
+      if (c in map) out += map[c]; else throw new Error('Unknown escape sequence \\' + c);
+    } else out += src[i++];
+  }
+  if (src[i] !== '"') throw new Error('A string is missing its closing quotation mark.');
+  return { value: out, next: i + 1 };
+}
+function padField(sign, digits, spec, allowZero) {
+  let body = sign + digits;
+  if (spec.width && body.length < spec.width) {
+    const fill = spec.width - body.length;
+    if (spec.flags.includes('-')) body += ' '.repeat(fill);
+    else if (spec.flags.includes('0') && allowZero) body = sign + '0'.repeat(fill) + digits;
+    else body = ' '.repeat(fill) + body;
+  }
+  return body;
+}
+function formatOne(spec, arg, warn) {
+  const conv = spec.conv, f = spec.flags;
+  const signFor = neg => neg ? '-' : (f.includes('+') ? '+' : (f.includes(' ') ? ' ' : ''));
+  if (conv === 'c') {
+    if (arg.kind !== 'int') { warn('%c expects a character or integer code.'); return '?'; }
+    const ch = String.fromCharCode(arg.v & 255); return padField('', ch, spec, false);
+  }
+  if (conv === 's') {
+    if (arg.kind !== 'str') { warn('%s expects a string in quotes; using it with a number would crash a real program.'); return '?'; }
+    let s = arg.v; if (spec.prec !== null) s = s.slice(0, spec.prec); return padField('', s, spec, false);
+  }
+  if (conv === 'f' || conv === 'F') {
+    if (arg.kind === 'str') { warn('%f expects a number.'); return '?'; }
+    if (arg.kind === 'int') { warn('%f expects a decimal (floating point) value but got an integer; a real program prints unpredictable output. Write the value with a decimal point.'); return '?'; }
+    const v = arg.v;
+    if (!isFinite(v)) return padField(signFor(v < 0), isNaN(v) ? 'nan' : 'inf', spec, false);
+    const p = spec.prec === null ? 6 : spec.prec; let d = exactFixed(v, p); let neg = false;
+    if (d[0] === '-') { neg = true; d = d.slice(1); }
+    if (f.includes('#') && p === 0) d += '.';
+    return padField(signFor(neg), d, spec, true);
+  }
+  if ('diuxXo'.includes(conv)) {
+    if (arg.kind === 'str') { warn('%' + conv + ' expects an integer.'); return '?'; }
+    if (arg.kind === 'dbl') { warn('%' + conv + ' expects an integer but got a decimal number; a real program prints unpredictable output.'); return '?'; }
+    const longMode = spec.len === 'l' || spec.len === 'll';
+    let v = arg.v, digits, sign = '', prefix = '';
+    if (conv === 'd' || conv === 'i') {
+      v = longMode ? v : (v | 0); sign = signFor(v < 0); digits = Math.abs(v).toString();
+    } else {
+      let u = longMode ? BigInt.asUintN(64, BigInt(v)) : BigInt(v >>> 0);
+      if (conv === 'u') digits = u.toString();
+      else if (conv === 'o') { digits = u.toString(8); if (f.includes('#') && digits[0] !== '0') digits = '0' + digits; }
+      else { digits = u.toString(16); if (conv === 'X') digits = digits.toUpperCase(); if (f.includes('#') && u !== 0n) prefix = conv === 'X' ? '0X' : '0x'; }
+    }
+    if (spec.prec !== null) { if (spec.prec === 0 && digits === '0') digits = ''; while (digits.length < spec.prec) digits = '0' + digits; }
+    const zeroOK = spec.prec === null;
+    return padField(sign + prefix, digits, spec, zeroOK);
+  }
+  warn('The format code %' + conv + ' is not covered here.'); return '?';
+}
+function cPrintf(fmt, args, warn) {
+  let out = '', ai = 0, i = 0;
+  while (i < fmt.length) {
+    const c = fmt[i];
+    if (c !== '%') { out += c; i++; continue; }
+    const m = /^%([-+ #0]*)(\d*)(?:\.(\d*))?(hh|h|ll|l|L|z)?([a-zA-Z%])/.exec(fmt.slice(i));
+    if (!m) { warn('A % in the format is not followed by a valid code.'); out += '%'; i++; continue; }
+    i += m[0].length;
+    if (m[5] === '%') { out += '%'; continue; }
+    const spec = { flags: m[1] || '', width: m[2] ? Number(m[2]) : 0, prec: m[3] === undefined ? null : (m[3] === '' ? 0 : Number(m[3])), len: m[4] || '', conv: m[5] };
+    if (ai >= args.length) { warn('The format has more codes than values; a real program would print unpredictable output for %' + spec.conv + '.'); out += '?'; continue; }
+    out += formatOne(spec, args[ai++], warn);
+  }
+  if (ai < args.length) warn('There are more values than % codes; the extra values are ignored.');
+  return out;
+}
+/* ---- typed expressions and statements ---- */
+const TYPES = { char: 'i', short: 'i', int: 'i', long: 'i', float: 'd', double: 'd' };
+function wrapTo(type, unsigned, v) {
+  if (TYPES[type] === 'd') return type === 'float' ? Math.fround(v) : v;
+  v = Math.trunc(v);
+  const bits = { char: 8, short: 16, int: 32, long: 64 }[type];
+  if (bits === 64) return unsigned ? Number(BigInt.asUintN(64, BigInt(v))) : Number(BigInt.asIntN(64, BigInt(v)));
+  return unsigned ? Number(BigInt.asUintN(bits, BigInt(v))) : Number(BigInt.asIntN(bits, BigInt(v)));
+}
+function evalExpr(src, vars) {
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+    let m;
+    if ((m = /^0[xX][0-9a-fA-F]+/.exec(src.slice(i)))) { toks.push({ k: 'n', v: parseInt(m[0], 16), t: 'i' }); i += m[0].length; continue; }
+    if ((m = /^(\d+\.\d*|\.\d+|\d+)([eE][+-]?\d+)?/.exec(src.slice(i)))) { const isF = /[.eE]/.test(m[0]); toks.push({ k: 'n', v: Number(m[0]), t: isF ? 'd' : 'i' }); i += m[0].length; continue; }
+    if (c === "'") { const e = /^'(\\.|[^\\'])'/.exec(src.slice(i)); if (!e) throw new Error('A character in single quotes should look like \'A\'.'); const ch = e[1]; const map = { '\\n': 10, '\\t': 9, '\\0': 0, "\\'": 39, '\\\\': 92 }; toks.push({ k: 'n', v: ch in map ? map[ch] : ch.charCodeAt(0), t: 'i' }); i += e[0].length; continue; }
+    if ((m = /^[A-Za-z_]\w*/.exec(src.slice(i)))) {
+      const nm = m[0];
+      if (!(nm in vars)) throw new Error('The variable "' + nm + '" has not been declared.');
+      if (vars[nm].uninit) throw new Error('The variable "' + nm + '" is used before it is given a value.');
+      toks.push({ k: 'n', v: vars[nm].value, t: TYPES[vars[nm].type] }); i += nm.length; continue;
+    }
+    if ('+-*/%()'.includes(c)) { toks.push({ k: c }); i++; continue; }
+    throw new Error('Unexpected character "' + c + '" in an expression.');
+  }
+  let p = 0;
+  const peek = () => toks[p];
+  function prim() {
+    const t = toks[p];
+    if (!t) throw new Error('The expression ends too early.');
+    if (t.k === 'n') { p++; return { v: t.v, t: t.t }; }
+    if (t.k === '(') { p++; const r = add(); if (!toks[p] || toks[p].k !== ')') throw new Error('A closing bracket is missing.'); p++; return r; }
+    throw new Error('An operand was expected here.');
+  }
+  function unary() { const t = peek(); if (t && (t.k === '-' || t.k === '+')) { p++; const r = unary(); return { v: t.k === '-' ? -r.v : r.v, t: r.t }; } return prim(); }
+  function mul() {
+    let l = unary();
+    while (peek() && '*/%'.includes(peek().k)) {
+      const op = toks[p++].k, r = unary(), isD = l.t === 'd' || r.t === 'd';
+      if (op === '*') l = { v: l.v * r.v, t: isD ? 'd' : 'i' };
+      else if (op === '/') { if (!isD && r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = isD ? { v: l.v / r.v, t: 'd' } : { v: Math.trunc(l.v / r.v), t: 'i' }; }
+      else { if (isD) throw new Error('The % (remainder) operator needs integers.'); if (r.v === 0) throw new Error('Division by zero \u2014 a real program would crash here.'); l = { v: l.v % r.v, t: 'i' }; }
+    }
+    return l;
+  }
+  function add() {
+    let l = mul();
+    while (peek() && (peek().k === '+' || peek().k === '-')) { const op = toks[p++].k, r = mul(), isD = l.t === 'd' || r.t === 'd'; l = { v: op === '+' ? l.v + r.v : l.v - r.v, t: isD ? 'd' : 'i' }; }
+    return l;
+  }
+  if (!toks.length) throw new Error('An expression is missing.');
+  const res = add();
+  if (p < toks.length) throw new Error('Unexpected "' + (toks[p].k === 'n' ? toks[p].v : toks[p].k) + '" in an expression.');
+  return res;
+}
+
+/* ---- Counter-loop tracer: for (init; condition; change) with a few fixed bodies (needs evalExpr/wrapTo from the printf module) ---- */
+const LOOP_BODIES = {
+  print:   { label: 'print i on its own line',            code: ['printf("%d\\n", i);'] },
+  square:  { label: 'print i and i * i',                  code: ['printf("%d %d\\n", i, i * i);'] },
+  sum:     { label: 'add i to a running total (sum)',     code: ['sum = sum + i;'], needsSum: true, after: ['printf("sum = %d\\n", sum);'] },
+  even:    { label: 'print i only when it is even',       code: ['if (i % 2 == 0) {', '    printf("%d\\n", i);', '}'] },
+  across:  { label: 'print i followed by a space',        code: ['printf("%d ", i);'], after: ['printf("\\n");'] }
+};
+const LOOP_MAX = 1000, LOOP_SHOW = 40;
+function loopEval(src, vars) { return evalExpr(src, vars).v; }
+function loopCond(src, vars) {
+  const orParts = src.split('||');
+  return orParts.some(op => op.split('&&').every(part => {
+    const m = /^(.*?)(<=|>=|==|!=|<|>)(.*)$/.exec(part);
+    if (!m) throw new Error('A condition needs a comparison such as i < 10. Use two equal signs (==) to test equality.');
+    const a = loopEval(m[1], vars), b = loopEval(m[3], vars);
+    switch (m[2]) { case '<': return a < b; case '>': return a > b; case '<=': return a <= b; case '>=': return a >= b; case '==': return a === b; default: return a !== b; }
+  }));
+}
+function loopParseChange(src) {
+  const s = src.trim();
+  let m;
+  if ((m = /^(?:i\s*(\+\+|--)|(\+\+|--)\s*i)$/.exec(s))) { const d = (m[1] || m[2]) === '++' ? 1 : -1; return vars => vars.i.value + d; }
+  if ((m = /^i\s*(\+=|-=|\*=|\/=)\s*(.+)$/.exec(s))) { const op = m[1][0], rhs = m[2]; return vars => loopEval('i ' + op + ' (' + rhs + ')', vars); }
+  if ((m = /^i\s*=\s*(.+)$/.exec(s)) && !/^=/.test(m[1])) { const rhs = m[1]; return vars => loopEval(rhs, vars); }
+  throw new Error('The change step should update i, for example i++, i--, i += 5 or i = i * 2.');
+}
+function loopRun(cfg) {
+  const body = LOOP_BODIES[cfg.body];
+  const initM = /^\s*(?:int\s+)?i\s*=\s*(.+?)\s*$/.exec(cfg.init);
+  if (!initM) throw new Error('The start step should give i a value, for example i = 0.');
+  const change = loopParseChange(cfg.change);
+  if (!cfg.cond.trim()) throw new Error('The condition is empty.');
+  const vars = { i: { type: 'int', value: 0 }, sum: { type: 'int', value: 0 } };
+  vars.i.value = wrapTo('int', false, loopEval(initM[1], vars));
+  const rows = []; let out = '', capped = false, passes = 0;
+  for (;;) {
+    const iAt = vars.i.value, c = loopCond(cfg.cond, vars);
+    if (!c) { rows.push({ pass: null, i: iAt, cond: false, printed: '', next: null }); break; }
+    if (passes >= LOOP_MAX) { capped = true; break; }
+    passes++;
+    let printed = '';
+    if (cfg.body === 'print') printed = iAt + '\n';
+    else if (cfg.body === 'square') printed = iAt + ' ' + wrapTo('int', false, iAt * iAt) + '\n';
+    else if (cfg.body === 'sum') vars.sum.value = wrapTo('int', false, vars.sum.value + iAt);
+    else if (cfg.body === 'even') { if (iAt % 2 === 0) printed = iAt + '\n'; }
+    else if (cfg.body === 'across') printed = iAt + ' ';
+    out += printed;
+    vars.i.value = wrapTo('int', false, change(vars));
+    rows.push({ pass: passes, i: iAt, cond: true, printed, next: vars.i.value, sum: vars.sum.value });
+  }
+  if (!capped) {
+    if (cfg.body === 'sum') out += 'sum = ' + vars.sum.value + '\n';
+    if (cfg.body === 'across') out += '\n';
+    if (!cfg.declInHeader) out += 'i after the loop: ' + vars.i.value + '\n';
+  }
+  return { rows, out, capped, passes, finalI: vars.i.value, sum: vars.sum.value, code: loopCode(cfg) };
+}
+function loopCode(cfg) {
+  const body = LOOP_BODIES[cfg.body];
+  const init = cfg.init.trim().replace(/^int\s+/, '');
+  const L = ['#include <stdio.h>', 'int main() {'];
+  if (body.needsSum) L.push('    int sum = 0;');
+  if (!cfg.declInHeader) L.push('    int i;');
+  L.push('    for (' + (cfg.declInHeader ? 'int ' : '') + init + '; ' + cfg.cond.trim() + '; ' + cfg.change.trim() + ') {');
+  body.code.forEach(l => L.push('        ' + l));
+  L.push('    }');
+  (body.after || []).forEach(l => L.push('    ' + l));
+  if (!cfg.declInHeader) L.push('    printf("i after the loop: %d\\n", i);');
+  L.push('    return 0;', '}');
+  return L;
+}
+
+    const $ = id => document.getElementById(id);
+    const PRESETS = [
+      { name: 'count 0 to 9 (slide 43)', init: 'i = 0', cond: 'i < 10', change: 'i++', body: 'print', decl: true },
+      { name: '1 to 10', init: 'i = 1', cond: 'i <= 10', change: 'i++', body: 'across', decl: true },
+      { name: 'count down', init: 'i = 10', cond: 'i > 0', change: 'i--', body: 'across', decl: true },
+      { name: 'steps of 5', init: 'i = 0', cond: 'i <= 30', change: 'i += 5', body: 'print', decl: true },
+      { name: 'squares', init: 'i = -3', cond: 'i <= 3', change: 'i++', body: 'square', decl: true },
+      { name: 'running total 1..10', init: 'i = 1', cond: 'i <= 10', change: 'i++', body: 'sum', decl: true },
+      { name: 'only evens', init: 'i = 0', cond: 'i < 12', change: 'i++', body: 'even', decl: true },
+      { name: 'i after the loop', init: 'i = 0', cond: 'i < 5', change: 'i++', body: 'across', decl: false },
+      { name: 'doubling', init: 'i = 1', cond: 'i < 100', change: 'i *= 2', body: 'across', decl: true },
+      { name: 'infinite loop!', init: 'i = 10', cond: 'i > 0', change: 'i++', body: 'print', decl: true }
+    ];
+    let curPreset = 0;
+    Object.keys(LOOP_BODIES).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = LOOP_BODIES[k].label; $('fBody').appendChild(o); });
+    PRESETS.forEach((p, idx) => { const b = document.createElement('button'); b.className = 'chip'; b.textContent = p.name; b.addEventListener('click', () => { curPreset = idx; $('fInit').value = p.init; $('fCond').value = p.cond; $('fChange').value = p.change; $('fBody').value = p.body; $('fDecl').checked = p.decl; runLoopUI(); }); $('presets').appendChild(b); });
+
+    function runLoopUI() {
+      const cfg = { init: $('fInit').value, cond: $('fCond').value, change: $('fChange').value, body: $('fBody').value, declInHeader: $('fDecl').checked };
+      $('intPre').style.display = cfg.declInHeader ? '' : 'none';
+      const same = PRESETS.map((p, i) => p.init === cfg.init && p.cond === cfg.cond && p.change === cfg.change && p.body === cfg.body && p.decl === cfg.declInHeader);
+      document.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('on', same[i]));
+      let r;
+      try { r = loopRun(cfg); } catch (e) { $('loopErr').textContent = e.message; return; }
+      $('loopErr').textContent = '';
+      $('loopCode').textContent = r.code.join('\n');
+      const t = $('loopTable'); t.innerHTML = '';
+      const hasSum = cfg.body === 'sum';
+      const head = '<tr><th>pass</th><th>i when checked</th><th>condition</th><th>true?</th>' + (hasSum ? '<th>sum after body</th>' : '<th>body prints</th>') + '<th>i after change</th></tr>';
+      let html = head;
+      r.rows.slice(0, LOOP_SHOW).forEach(row => {
+        if (row.pass === null) html += `<tr class="stop"><td>&mdash;</td><td class="mono">${row.i}</td><td class="mono">${esc(cfg.cond.trim())}</td><td class="F">false</td><td colspan="2">loop ends</td></tr>`;
+        else html += `<tr><td>${row.pass}</td><td class="mono">${row.i}</td><td class="mono">${esc(cfg.cond.trim())}</td><td class="T">true</td>` + (hasSum ? `<td class="mono">${row.sum}</td>` : `<td class="mono">${esc(row.printed.replace(/\n/g, '↵')) || '&ndash;'}</td>`) + `<td class="mono">${row.next}</td></tr>`;
+      });
+      t.innerHTML = html;
+      const shown = Math.min(r.passes, LOOP_SHOW);
+      if (r.capped) $('loopVerdict').innerHTML = `<strong style="color:#b3261e;">Infinite loop.</strong> The condition is still true after ${LOOP_MAX} passes. A real program would keep running until you press Ctrl+C.`;
+      else $('loopVerdict').innerHTML = `The body ran <strong>${r.passes}</strong> time${r.passes === 1 ? '' : 's'}. The loop ended when <code>${esc(cfg.cond.trim())}</code> became false, with <code>i</code> = <strong>${r.finalI}</strong>.`;
+      $('loopOut').textContent = r.capped ? r.out.split('\n').slice(0, 30).join('\n') + '\n… (keeps going)' : r.out;
+      let note = '';
+      if (r.passes > LOOP_SHOW) note += `The table shows the first ${LOOP_SHOW} of ${r.passes} passes. `;
+      if (r.passes === 0 && !r.capped) note += 'The condition was false the first time it was checked, so the body never ran.';
+      $('loopNote').innerHTML = note ? `<div class="note">${note}</div>` : '';
+    }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    ['fInit', 'fCond', 'fChange'].forEach(id => $(id).addEventListener('input', runLoopUI));
+    $('fBody').addEventListener('change', runLoopUI); $('fDecl').addEventListener('change', runLoopUI);
+
+    function runPow() {
+      const a = $('pFrom').value.trim(), b = $('pTo').value.trim();
+      if (!/^-?\d+$/.test(a) || !/^-?\d+$/.test(b)) { $('powErr').textContent = 'Enter whole numbers for the range.'; return; }
+      const lo = Number(a), hi = Number(b), n = Number($('pPow').value), d = Number($('pDec').value);
+      if (hi < lo) { $('powErr').textContent = 'The loop would run zero times because the start is already past the end.'; $('powOut').textContent = ''; }
+      else if (hi - lo > 40) { $('powErr').textContent = 'Keep the range to at most 41 values.'; return; }
+      else $('powErr').textContent = '';
+      const fmt = '%4d %' + (d === 0 ? '12' : '14') + '.' + d + 'f\\n';
+      $('powCode').textContent = ['#include <stdio.h>', '#include <math.h>', 'int main() {', '    int x;', `    for (x = ${lo}; x <= ${hi}; x++) {`, `        printf("${fmt}", x, pow(x, ${n}));`, '    }', '    return 0;', '}'].join('\n');
+      let out = '';
+      for (let x = lo; x <= hi; x++) out += cPrintf(fmt.replace(/\\n/g, '\n'), [{ kind: 'int', v: x }, { kind: 'dbl', v: Math.pow(x, n) }], () => {});
+      $('powOut').textContent = out;
+    }
+    ['pFrom', 'pTo'].forEach(id => $(id).addEventListener('input', runPow)); $('pPow').addEventListener('change', runPow); $('pDec').addEventListener('change', runPow);
+    $('fBody').value = 'print'; $('fDecl').checked = true;
+    runLoopUI(); runPow();
+  </script>
+</body>
+</html>

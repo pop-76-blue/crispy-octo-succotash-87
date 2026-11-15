@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C Programming Study Guide</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#8a6d1a; --accent-dark:#6b5313; --accent-tint:#f6f0dc; }
+  p code, td code, li code, h3 code { font-family:var(--mono); background:var(--accent-tint); padding:1px 5px; border-radius:3px; font-size:13px; }
+  pre.code { background:#1e2430; color:#d6dbe6; font-family:var(--mono); font-size:13.5px; padding:12px 16px; border-radius:var(--radius); overflow-x:auto; line-height:1.55; margin:10px 0; white-space:pre; }
+  .term { background:#1e2430; color:#d8f3dc; font-family:var(--mono); font-size:13.5px; padding:10px 14px; border-radius:var(--radius); overflow-x:auto; line-height:1.5; white-space:pre; margin:8px 0; }
+  .term .typed { color:#7cc4ff; }
+  table.compare { width:100%; border-collapse:collapse; font-family:var(--sans); font-size:14px; margin:12px 0; }
+  table.compare th, table.compare td { border:1px solid var(--line); padding:6px 10px; text-align:left; vertical-align:top; }
+  table.compare th { background:var(--accent-tint); }
+  .scroll-x { overflow-x:auto; }
+  .sec-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .sec-head h2 { border:none; padding:0; margin:0 0 8px; }
+  .slides { font-family:var(--sans); font-size:12.5px; color:var(--ink-soft); }
+  .done { font-family:var(--sans); font-size:13px; white-space:nowrap; }
+  ul.tight { font-family:var(--sans); font-size:14.5px; margin:8px 0; }
+  ul.tight li { margin:4px 0; }
+  .glance { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px; font-family:var(--sans); font-size:14px; margin:12px 0; }
+  .glance div { background:var(--accent-tint); border-radius:var(--radius); padding:10px 12px; }
+  .glance b { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent-dark); margin-bottom:3px; }
+  .toolrow { display:flex; flex-wrap:wrap; gap:8px; font-family:var(--sans); font-size:14px; }
+  .toolrow a { border:1px solid var(--line); border-radius:6px; padding:6px 12px; background:var(--surface); text-decoration:none; color:var(--accent-dark); }
+  .btn { font-family:var(--sans); font-size:13.5px; padding:6px 14px; border:1px solid var(--accent); background:var(--accent); color:#fff; border-radius:5px; cursor:pointer; }
+  .btn.ghost { background:var(--surface); color:var(--accent-dark); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:10px; margin:12px 0; }
+  .fc { text-align:left; font-family:var(--sans); font-size:14px; padding:12px 14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); cursor:pointer; min-height:92px; color:var(--ink); }
+  .fc .a { display:none; margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); color:var(--accent-dark); }
+  .fc.open .a { display:block; }
+  .fc.known { border-color:#2e7d32; background:#eef7ee; }
+  .fc .k { display:none; margin-top:8px; font-size:12.5px; }
+  .fc.open .k { display:block; }
+  .fc .q::before { content:"Q  "; color:var(--ink-soft); font-size:11.5px; }
+  .bug { font-family:var(--sans); font-size:14px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px 14px; margin:10px 0; }
+  .bug pre { margin:6px 0; }
+  .bug details summary { cursor:pointer; color:var(--accent-dark); }
+  .progress { font-family:var(--sans); font-size:14px; text-align:center; margin:6px 0; }
+  @media print {
+    .topbar, .toolrow, .btn, .done, .noprint { display:none !important; }
+    .fc .a { display:block !important; }
+    .fc { break-inside:avoid; }
+    .panel { break-inside:avoid; box-shadow:none; }
+    body { background:#fff; }
+    .bug details { display:block; }
+    .bug details > * { display:block; }
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../index.html">&larr; TER3M1</a>
+    <span class="crumb-current">C Programming Study Guide</span>
+  </div>
+
+  <div class="wrap">
+    <h1>C Programming Study Guide</h1>
+    <p class="subtitle">Unit 4 &nbsp;&middot;&nbsp; Everything for the upcoming quiz in one place: slides 3&ndash;10, 13&ndash;16, 21, 25, 29, 35, 38 and the counter loop (slides 43&ndash;47)</p>
+
+    <div class="panel">
+      <div class="glance">
+        <div><b>Covers</b>All the C material through the counter <code>for</code> loop, up to and including the most recent classwork.</div>
+        <div><b>Format</b>Multiple choice, true/false and short answer, out of 10 marks.</div>
+        <div><b>Readings</b>Slides 3&ndash;10, 13&ndash;16, 21, 25, 29, 35 and 38, plus the loops on slides 43&ndash;47.</div>
+        <div><b>Lab 19</b>A correct <em>hand-written</em> solution is worth 2 marks toward the quiz (full marks only). Work it out yourself; this guide explains the tools you need but does not give the answer.</div>
+      </div>
+      <p class="progress noprint"><strong id="reviewed">0</strong> of <span id="reviewTotal">0</span> sections marked as reviewed &nbsp;&middot;&nbsp; <button class="btn ghost" id="printBtn">Print this guide</button></p>
+      <div class="toolrow noprint">
+        <a href="c-mock-quiz.html">Take the 10-mark mock quiz</a>
+        <a href="unit4-c-quiz-prep.html">Practice questions</a>
+        <a href="c-first-program-and-printf.html">printf() explorer</a>
+        <a href="variables-types-scanf-constants.html">Variables &amp; scanf()</a>
+        <a href="conditions-if-else-switch.html">Conditions tracer</a>
+        <a href="loops-counter-for.html">Loop tracer</a>
+      </div>
+    </div>
+
+    <div class="panel" data-sec="s1">
+      <div class="sec-head"><h2>1. Your first program, compiling and printf()</h2><span class="slides">slides 3&ndash;10 &nbsp; <label class="done"><input type="checkbox" class="rev" data-sec="s1"> reviewed</label></span></div>
+<pre class="code">#include &lt;stdio.h&gt;
+int main() {
+    printf("Hello how are you?\n");
+    return 0;
+}</pre>
+      <ul class="tight">
+        <li><strong><code>main()</code></strong>: every C program starts running here. All our code goes inside its braces, indented one tab. Code we write is called <strong>source code</strong>.</li>
+        <li><strong>Compiling</strong> translates source code into binary code, because computers can only run binary. Source files end in <code>.c</code>.</li>
+        <li>Compile in the Terminal with <code>gcc &lt;filename&gt;</code>, for example <code>gcc hello.c</code>. If there are no errors, a binary file named <code>a.out</code> appears in the directory.</li>
+        <li>Run it with <code>./a.out</code>.</li>
+        <li><code>#include &lt;stdio.h&gt;</code> brings in the <strong>standard input/output library</strong>, which provides commands such as <code>printf()</code> and <code>scanf()</code>.</li>
+        <li><code>printf()</code>: text goes in quotes. <code>\n</code> adds a new line at the end of the text, so the next prompt (or next <code>printf()</code>) starts on a new line.</li>
+        <li><code>return 0;</code> sends a zero to the operating system, meaning the program ended normally. A different code signals an abnormal ending, and it can be examined to find the problem.</li>
+      </ul>
+      <h3 style="margin-top:16px;">Format sequences</h3>
+      <p style="font-family:var(--sans); font-size:14.5px;">To print numbers, or a mix of text and numbers, use a <strong>format sequence</strong> in quotes followed by the values, separated by commas. Each code starts with <code>%</code> and is matched, in order, with one value.</p>
+      <div class="scroll-x"><table class="compare">
+        <tr><th>code</th><th>meaning</th><th>example</th><th>output</th></tr>
+        <tr><td><code>%d</code>, <code>%i</code></td><td>decimal integer</td><td><code>printf("%d", 23)</code></td><td>23</td></tr>
+        <tr><td><code>%x</code></td><td>hexadecimal integer</td><td><code>printf("%x", 65)</code></td><td>41</td></tr>
+        <tr><td><code>%o</code></td><td>octal integer</td><td><code>printf("%o", 65)</code></td><td>101</td></tr>
+        <tr><td><code>%u</code></td><td>unsigned decimal integer</td><td><code>printf("%u", 0xC0A80782)</code></td><td>3232237442</td></tr>
+        <tr><td><code>%f</code></td><td>floating point, 32 bit</td><td><code>printf("%0.2f", 34.768)</code></td><td>34.77</td></tr>
+        <tr><td><code>%lf</code></td><td>floating point, 64 bit</td><td><code>printf("%18.2lf", 3.1)</code></td><td>right-justified in 18 characters</td></tr>
+        <tr><td><code>%c</code></td><td>one character (from its ASCII code)</td><td><code>printf("%c", 68)</code></td><td>D</td></tr>
+        <tr><td><code>%s</code></td><td>string</td><td><code>printf("%s", "Hello")</code></td><td>Hello</td></tr>
+        <tr><td><code>\n</code></td><td>new line</td><td><code>printf("%s\n", "Hello")</code></td><td>Hello, then the cursor moves down</td></tr>
+        <tr><td><code>\t</code></td><td>move to the next tab position (positions 1, 5, 9, 13, 17, &hellip;)</td><td><code>printf("%s\t%d", "Count:", 23)</code></td><td>Count:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;23</td></tr>
+      </table></div>
+      <p style="font-family:var(--sans); font-size:14.5px;"><strong>Reading <code>%W.Pf</code>:</strong> the number before the point is the <em>field width</em> (the value is right-justified in that many characters), and the number after it is how many <em>decimals</em> to round to. <code>%0.2f</code> has no minimum width, so the number just starts at the left. <code>%5d</code> right-justifies a whole number in 5 characters.</p>
+      <p style="font-family:var(--sans); font-size:14.5px;"><strong>Watch out:</strong> the table on slide 10 shows the output of <code>printf("%18.2f", 3.1)</code> as <code>3.1</code>, but a real program prints <code>3.10</code>, because <code>.2</code> means exactly two decimals. Trust the compiler.</p>
+      <p style="font-family:var(--sans); font-size:14.5px;">Expressions are evaluated before they are printed: <code>printf("%s %d\n", "Total:", 3 * 4 + 1);</code> prints <code>Total: 13</code>.</p>
+    </div>
+
+    <div class="panel" data-sec="s2">
+      <div class="sec-head"><h2>2. Variables, assignment and scanf()</h2><span class="slides">slides 13&ndash;16 &nbsp; <label class="done"><input type="checkbox" class="rev" data-sec="s2"> reviewed</label></span></div>
+      <ul class="tight">
+        <li>A <strong>variable</strong> is a placeholder that keeps a value in memory. C is <strong>typed</strong> (you say whether it holds text or numbers) and variables must be <strong>declared</strong>: name, type, and an optional initial value.</li>
+        <li>In standard C, declarations go at the <strong>beginning of the function</strong>, such as <code>main()</code>.</li>
+        <li>Declarations: <code>int count;</code> &nbsp; <code>unsigned int level;</code> &nbsp; <code>float temperature;</code> (32 bits) &nbsp; <code>double temperature;</code> (64 bits) &nbsp; <code>char letter;</code></li>
+        <li>The <strong>assignment operator</strong> is a single <code>=</code>. It stores the value on the right in the variable on the left. It is <em>not</em> the equality of math: <code>count = count + 1;</code> means &ldquo;read count, add 1, store the result back in count&rdquo;.</li>
+        <li>Putting a value in a variable inside the program is called <strong>hard coding</strong>.</li>
+      </ul>
+<pre class="code">int count;
+double temperature;
+count = 12;
+printf("%d\n", count);              // 12
+count = 20;
+printf("%d\n", count);              // 20
+count = count + 1;
+printf("%d\n", count);              // 21
+temperature = -32.5;
+printf("%4.2f\n", temperature);     // -32.50
+temperature = -32.5 * 2 - 5;
+printf("%4.2f\n", temperature);     // -70.00</pre>
+      <h3 style="margin-top:16px;">Input with scanf()</h3>
+      <p style="font-family:var(--sans); font-size:14.5px;">When you do not know the value when you write the program, ask the user for it. <code>scanf()</code> takes a format code that matches the variable&rsquo;s type, and the variable name with an <strong>&amp;</strong> in front (the <em>address</em> in memory where the value will be stored). Its return value (here <code>error</code>) says whether the input could be read.</p>
+<pre class="code">#include &lt;stdio.h&gt;
+int main() {
+    float price;
+    int   slices;
+    int   error;
+    printf("%s ", "Price of one slice of pizza:");
+    error = scanf("%f", &amp;price);
+    printf("%s ", "Number of slices?");
+    error = scanf("%d", &amp;slices);
+    printf("%s %0.2f\n", "Final price: $", (price * slices) * 1.13);
+    return 0;
+}</pre>
+<div class="term">Price of one slice of pizza: <span class="typed">2.5</span>
+Number of slices? <span class="typed">3</span>
+Final price: $ 8.47</div>
+      <ul class="tight">
+        <li><code>%d</code> reads an <code>int</code>, <code>%f</code> reads a <code>float</code>, and a <code>double</code> needs <code>%lf</code> in <code>scanf()</code>.</li>
+        <li>If you type <code>2.5</code> for a <code>%d</code>, <code>scanf()</code> stops at the decimal point: the variable gets <code>2</code>.</li>
+        <li>Whole-number division drops the remainder: <code>7 / 2</code> is <code>3</code>, even if you store it in a <code>double</code> (it prints <code>3.00</code>). Write <code>7.0 / 2</code> to get 3.5.</li>
+      </ul>
+    </div>
+
+    <div class="panel" data-sec="s3">
+      <div class="sec-head"><h2>3. Data types</h2><span class="slides">slide 21 &nbsp; <label class="done"><input type="checkbox" class="rev" data-sec="s3"> reviewed</label></span></div>
+      <div class="scroll-x"><table class="compare">
+        <tr><th>declaration</th><th>kind</th><th>what it can hold</th></tr>
+        <tr><td><code>char</code></td><td>signed single character, 8 bits</td><td>256 different characters</td></tr>
+        <tr><td><code>short</code></td><td>signed integer, 16 bits</td><td>&minus;32768 to 32767</td></tr>
+        <tr><td><code>unsigned short</code></td><td>unsigned integer, 16 bits</td><td>0 to 65535</td></tr>
+        <tr><td><code>int</code></td><td>signed integer, 32 bits</td><td>&minus;2<sup>31</sup> to 2<sup>31</sup> &minus; 1</td></tr>
+        <tr><td><code>unsigned int</code></td><td>unsigned integer, 32 bits</td><td>0 to 2<sup>32</sup> &minus; 1</td></tr>
+        <tr><td><code>long</code></td><td>signed integer, 64 bits</td><td>&minus;2<sup>63</sup> to 2<sup>63</sup> &minus; 1</td></tr>
+        <tr><td><code>unsigned long</code></td><td>unsigned integer, 64 bits</td><td>0 to 2<sup>64</sup> &minus; 1</td></tr>
+        <tr><td><code>float</code></td><td>floating point, 32 bits</td><td>&minus;3.4E38 to 3.4E38, 6&ndash;7 decimals of precision</td></tr>
+        <tr><td><code>double</code></td><td>floating point, 64 bits</td><td>&minus;1.8E308 to 1.8E308, 15&ndash;17 decimals of precision</td></tr>
+        <tr><td><code>short</code>, <code>int</code>, <code>long</code></td><td>boolean</td><td>0 is false, anything else is true</td></tr>
+      </table></div>
+      <ul class="tight">
+        <li>Integers and floating point values are assumed <strong>signed</strong> unless you write <code>unsigned</code>.</li>
+        <li>An <em>n</em>-bit signed integer holds &minus;2<sup><em>n</em>&minus;1</sup> to 2<sup><em>n</em>&minus;1</sup> &minus; 1; unsigned holds 0 to 2<sup><em>n</em></sup> &minus; 1. (Unit 1: this is just binary place values.)</li>
+        <li>Pick the smallest type that is big enough: 0 to 65535 fits <code>unsigned short</code> but not <code>short</code>.</li>
+      </ul>
+    </div>
+
+    <div class="panel" data-sec="s4">
+      <div class="sec-head"><h2>4. Symbolic constants</h2><span class="slides">slide 25 &nbsp; <label class="done"><input type="checkbox" class="rev" data-sec="s4"> reviewed</label></span></div>
+<pre class="code">#include &lt;stdio.h&gt;
+#define PI 3.14
+int main() {
+    float radius;
+    printf("radius: ");
+    scanf("%f", &amp;radius);
+    printf("%s %0.2f %s\n", "area:", PI * radius * radius, "square units");
+    return 0;
+}</pre>
+<div class="term">radius: <span class="typed">2</span>
+area: 12.56 square units</div>
+      <ul class="tight">
+        <li>A <strong>symbolic constant</strong> is a name the programmer creates so that actual numbers do not appear in the code (<code>PI</code> instead of <code>3.14</code>).</li>
+        <li>Syntax: <code>#define NAME value</code>. There is <strong>no semicolon</strong> and <strong>no equal sign</strong>.</li>
+        <li>Defined <strong>before</strong> <code>main()</code>. Names are <strong>always upper case</strong>. The value cannot be changed while the program runs.</li>
+        <li>If the value ever needs to change, you change it in one place.</li>
+      </ul>
+    </div>
+
+    <div class="panel" data-sec="s5">
+      <div class="sec-head"><h2>5. Conditions: if, else, &amp;&amp; || !, and multi-way if</h2><span class="slides">slides 29, 35, 38 &nbsp; <label class="done"><input type="checkbox" class="rev" data-sec="s5"> reviewed</label></span></div>
+<pre class="code">#define PASS 50
+...
+int mark = -1;
+printf("mark: ");
+int err = scanf("%d", &amp;mark);
+if (mark &gt;= PASS) {
+    printf("Credit granted");
+}
+else {
+    printf("Credit not granted");
+}</pre>
+      <ul class="tight">
+        <li>The condition after <code>if</code> goes in <strong>round brackets</strong>. If it is true, the lines in the <strong>braces</strong> run. If it is false, they are skipped, and an optional <code>else</code> block runs instead. Indent the code inside the braces.</li>
+        <li><strong>Equality</strong> is tested with <strong>two</strong> equal signs: <code>mark == 100</code>. One equal sign assigns: <code>if (mark = 100)</code> stores 100 in <code>mark</code> and counts as true (100 is not 0).</li>
+        <li>Truth in C: <code>0</code> is false and <em>any other value</em> is true, including negative numbers.</li>
+      </ul>
+      <table class="compare">
+        <tr><th>C</th><th>meaning</th><th>example</th></tr>
+        <tr><td><code>&amp;&amp;</code></td><td>AND (both must be true)</td><td><code>if (mark &gt; 50 &amp;&amp; mark &lt; 60)</code></td></tr>
+        <tr><td><code>||</code></td><td>OR (at least one true)</td><td><code>if (age &gt;= 16 || canadian != 0)</code></td></tr>
+        <tr><td><code>!</code></td><td>NOT (reverses)</td><td><code>if (xCoordinate != 5)</code> uses <code>!=</code>, &ldquo;not equal&rdquo;</td></tr>
+      </table>
+      <ul class="tight">
+        <li>Each side of <code>&amp;&amp;</code> or <code>||</code> must be a complete condition. <code>mark &gt; 50 &amp;&amp; &lt; 60</code> is wrong; write <code>mark &gt; 50 &amp;&amp; mark &lt; 60</code>.</li>
+        <li>Order of operations: NOT first, then AND, then OR (the same rule as Unit 2 logic). Use brackets when in doubt.</li>
+        <li>Comparison operators: <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>==</code> <code>!=</code>.</li>
+      </ul>
+      <h3 style="margin-top:16px;">Multi-way if</h3>
+      <p style="font-family:var(--sans); font-size:14.5px;">When there are more than two <strong>mutually exclusive</strong> cases (the larger of two numbers has three: first bigger, second bigger, equal), chain the conditions. They are checked in order, <strong>only the first true one runs</strong>, and the final <code>else</code> catches everything else.</p>
+<pre class="code">if (n1 &gt; n2) {
+    printf("%d %s\n", n1, "is the larger number");
+}
+else if (n1 &lt; n2) {
+    printf("%d %s\n", n2, "is the larger number");
+}
+else {
+    printf("numbers are equal\n");
+}</pre>
+      <p style="font-family:var(--sans); font-size:14.5px;">With <code>n1 = 3</code> and <code>n2 = 7</code> this prints <code>7 is the larger number</code>.</p>
+      <h3 style="margin-top:16px;">Building a multi-way if for a range problem</h3>
+      <p style="font-family:var(--sans); font-size:14.5px;">Tools you need for problems that sort a number into ranges (like Lab 19): test one range at a time from one end, so the order of the conditions does part of the work; keep a final <code>else</code> for values that fit nowhere; and think about the <em>edges</em> of every range, which side includes the boundary value (<code>&lt;</code> or <code>&lt;=</code>), and what an out-of-range value should do. Then test one value inside each range and one at each boundary. <a href="conditions-if-else-switch.html">The conditions tracer</a> lets you check your thinking on similar programs.</p>
+      <p style="font-family:var(--sans); font-size:14.5px;"><strong><code>switch</code></strong> is the other way to choose between many cases: it compares one <code>char</code>, <code>short</code> or <code>int</code> against <code>case</code> values; without <code>break</code> it keeps running into the next cases.</p>
+    </div>
+
+    <div class="panel" data-sec="s6">
+      <div class="sec-head"><h2>6. The counter loop: for</h2><span class="slides">slides 43&ndash;47 &nbsp; <label class="done"><input type="checkbox" class="rev" data-sec="s6"> reviewed</label></span></div>
+<pre class="code">for (int i = 0; i &lt; 10; i++) {
+    printf("%d\n", i);       // prints 0 1 2 ... 9, one per line
+}</pre>
+      <ul class="tight">
+        <li>The header has <strong>three parts</strong> separated by semicolons: <strong>start</strong> (runs once), <strong>condition</strong> (checked before every pass; false ends the loop), <strong>change</strong> (runs after every pass).</li>
+        <li>Passes for <code>i = a; i &lt; b; i++</code>: <code>b &minus; a</code>. With <code>&lt;=</code> there is one more (watch for off-by-one errors).</li>
+        <li><strong>Scope:</strong> a variable declared in the header exists only inside the loop. If you need it afterwards, declare it before the loop and initialize it in the header. After the loop ends, it holds the first value that made the condition false (10 in the example).</li>
+        <li>Counting down: <code>i--</code> with <code>i &gt; 0</code> or <code>i &gt;= 1</code>. Steps: <code>i += 5</code>. Moving the counter the wrong way gives an <strong>infinite loop</strong>.</li>
+        <li>Tables: one <code>printf()</code> in the body prints one row. Use field widths (<code>%4d</code>, <code>%10.2f</code>) to line the columns up. Use <code>\t</code> for tab alignment.</li>
+        <li><code>pow(x, n)</code> raises x to the power n. It needs <code>#include &lt;math.h&gt;</code>, you compile with <code>gcc table.c -lm</code>, and it returns a <strong>double</strong>, so print it with <code>%f</code>.</li>
+        <li>For a list like &ldquo;a, b, c&rdquo;, there is one fewer separator than items.</li>
+      </ul>
+      <p style="font-family:var(--sans); font-size:14.5px;">Practice with the <a href="loops-counter-for.html">loop tracer</a>: it shows the value of the counter on every pass.</p>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head"><h2>Spot the bug</h2><span class="slides noprint">click to reveal the fix</span></div>
+      <div class="bug">
+<pre class="code">int count = 5;
+printf("%d", count)</pre>
+        <details><summary>What is wrong?</summary>The semicolon is missing at the end of the <code>printf()</code> statement. The compiler reports an error and no <code>a.out</code> is created.</details>
+      </div>
+      <div class="bug">
+<pre class="code">int age;
+scanf("%d", age);</pre>
+        <details><summary>What is wrong?</summary>There is no <code>&amp;</code> in front of <code>age</code>. <code>scanf()</code> needs the address of the variable: <code>&amp;age</code>.</details>
+      </div>
+      <div class="bug">
+<pre class="code">#define MAX = 100;</pre>
+        <details><summary>What is wrong?</summary>A symbolic constant has no equal sign and no semicolon: <code>#define MAX 100</code>.</details>
+      </div>
+      <div class="bug">
+<pre class="code">if (mark = 50) {
+    printf("Half");
+}</pre>
+        <details><summary>What is wrong?</summary>One equal sign assigns 50 to <code>mark</code>, and the condition is then always true. Use <code>==</code> to compare.</details>
+      </div>
+      <div class="bug">
+<pre class="code">if (x &gt; 0 &amp;&amp; &lt; 10) {</pre>
+        <details><summary>What is wrong?</summary>Each side of <code>&amp;&amp;</code> needs a full comparison: <code>x &gt; 0 &amp;&amp; x &lt; 10</code>.</details>
+      </div>
+      <div class="bug">
+<pre class="code">for (int i = 0; i &lt; 5; i++);
+{
+    printf("%d\n", i);
+}</pre>
+        <details><summary>What is wrong?</summary>The semicolon after the header is an empty body, and the variable <code>i</code> is not in scope in the braces. Remove the semicolon.</details>
+      </div>
+      <div class="bug">
+<pre class="code">double r;
+r = 7 / 2;
+printf("%.1f", r);</pre>
+        <details><summary>What is wrong?</summary>Nothing is a syntax error, but the output is <code>3.0</code>, not <code>3.5</code>: 7 / 2 is whole-number division. Write <code>7.0 / 2</code>.</details>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head"><h2>Quick-check cards</h2><span class="slides noprint">click a card to see the answer</span></div>
+      <p class="noprint" style="font-family:var(--sans); font-size:14px;">Say the answer out loud first, then click to check. Mark the ones you know, and keep going until every card is green. <strong id="known">0</strong> of <span id="cardTotal">0</span> known &nbsp; <button class="btn ghost" id="shuffleBtn">Shuffle</button> &nbsp; <button class="btn ghost" id="resetBtn">Reset</button></p>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="callout">
+      <strong>Try this:</strong> Close this page and write on a blank sheet, from memory, (1) the three commands to create, compile and run a C program, (2) a program that asks for a radius with <code>scanf()</code> and prints the area using a symbolic constant, and (3) a <code>for</code> loop that prints a table of numbers and their squares. Then compare with the sections above, and finish with the <a href="c-mock-quiz.html">mock quiz</a>.
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const CARDS = [
+      ['Which command compiles hello.c?', '<code>gcc hello.c</code> (creates the binary file <code>a.out</code>).'],
+      ['How do you run the compiled program?', '<code>./a.out</code>'],
+      ['What is #include &lt;stdio.h&gt; for?', 'It brings in the standard input/output library that <code>printf()</code> and <code>scanf()</code> need.'],
+      ['What does <code>\\n</code> do inside printf()?', 'It adds a new line after the text.'],
+      ['What does <code>return 0;</code> tell the operating system?', 'The program ended normally.'],
+      ['Which printf() code prints an integer in hexadecimal? In octal?', '<code>%x</code> and <code>%o</code>.'],
+      ['What is printed by <code>printf("%c", 68);</code>?', 'D (ASCII 68).'],
+      ['What does <code>%18.2f</code> mean?', 'Right-justified in a field 18 characters wide, rounded to 2 decimals.'],
+      ['What does <code>\\t</code> do?', 'Moves the cursor to the next tab position.'],
+      ['What is the difference between declaring and assigning a variable?', 'Declaring says the name and type (<code>int count;</code>). Assigning stores a value (<code>count = 12;</code>).'],
+      ['What does one equal sign mean in C? Two?', '<code>=</code> assigns a value. <code>==</code> compares for equality.'],
+      ['Why does scanf() need the &amp; in <code>&amp;age</code>?', 'It needs the address in memory of the variable so it can store the value there.'],
+      ['Which scanf() code reads a double?', '<code>%lf</code> (and <code>%d</code> for int, <code>%f</code> for float).'],
+      ['What does <code>double d = 7 / 2;</code> store?', '3, because both numbers are whole, so the division drops the remainder (printed as 3.00).'],
+      ['How many bits do char, short, int, long, float and double use?', '8, 16, 32, 64, 32, 64.'],
+      ['What are the largest short and the largest unsigned short?', '32767 and 65535.'],
+      ['Write a symbolic constant for 3.14.', '<code>#define PI 3.14</code>: before main(), upper case, no = and no semicolon.'],
+      ['Can a symbolic constant change while the program runs?', 'No.'],
+      ['What do <code>&amp;&amp;</code>, <code>||</code>, <code>!</code> mean?', 'AND, OR, NOT.'],
+      ['Does <code>if (-3)</code> run its code?', 'Yes. 0 is false and every other value, including negatives, is true.'],
+      ['In an if / else if / else chain, how many blocks can run?', 'At most one: the first whose condition is true, or the final else.'],
+      ['Name the three parts in a for header.', 'Start (once), condition (before each pass), change (after each pass).'],
+      ['How many times does <code>for (i = 0; i &lt; 10; i++)</code> run the body? And with <code>&lt;=</code>?', '10 times, and 11 times.'],
+      ['Can you use a variable declared in the for header after the loop?', 'No, its scope is the loop. Declare it before the loop to use it after.'],
+      ['What do you need to use pow()?', '<code>#include &lt;math.h&gt;</code> and compile with <code>-lm</code>. It returns a double.']
+    ];
+    const KEY = 'ter3m1-c-guide';
+    let st = { rev: {}, known: {} };
+    try { const r = localStorage.getItem(KEY); if (r) st = Object.assign(st, JSON.parse(r)); } catch (e) {}
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+    let order = CARDS.map((c, i) => i);
+    function renderCards() {
+      const box = $('cards'); box.innerHTML = '';
+      order.forEach(i => {
+        const d = document.createElement('div'); d.className = 'fc' + (st.known[i] ? ' known' : ''); d.tabIndex = 0; d.setAttribute('role', 'button');
+        d.innerHTML = `<div class="q">${CARDS[i][0]}</div><div class="a">${CARDS[i][1]}</div><div class="k"><button class="btn ghost">${st.known[i] ? 'Unmark' : 'I knew it'}</button></div>`;
+        const toggle = () => d.classList.toggle('open');
+        d.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') { st.known[i] = !st.known[i]; save(); renderCards(); return; } toggle(); });
+        d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+        box.appendChild(d);
+      });
+      $('known').textContent = Object.values(st.known).filter(Boolean).length; $('cardTotal').textContent = CARDS.length;
+    }
+    $('shuffleBtn').addEventListener('click', () => { for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } renderCards(); });
+    $('resetBtn').addEventListener('click', () => { st.known = {}; save(); order = CARDS.map((c, i) => i); renderCards(); });
+    const revs = document.querySelectorAll('.rev');
+    function updRev() { $('reviewed').textContent = Array.from(revs).filter(c => c.checked).length; $('reviewTotal').textContent = revs.length; }
+    revs.forEach(c => { c.checked = !!st.rev[c.dataset.sec]; c.addEventListener('change', () => { st.rev[c.dataset.sec] = c.checked; save(); updRev(); }); });
+    $('printBtn').addEventListener('click', () => window.print());
+    updRev(); renderCards();
+  </script>
+</body>
+</html>

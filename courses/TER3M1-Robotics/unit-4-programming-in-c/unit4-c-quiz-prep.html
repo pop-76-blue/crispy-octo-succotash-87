@@ -104,9 +104,9 @@
 
   <div class="wrap">
     <h1>C Programming — Quiz Prep</h1>
-    <p class="subtitle">Unit 4 &middot; main(), printf(), variables, scanf(), data types, symbolic constants, and conditions (slides 1&ndash;42)</p>
+    <p class="subtitle">Unit 4 &middot; main(), printf(), variables, scanf(), data types, symbolic constants, conditions and counter loops (slides 1&ndash;47)</p>
 
-    <div class="callout" style="margin-bottom:20px;"><strong>How to use this:</strong> these questions cover the C material through conditions (if, if-else, switch, compound conditions, multi-way if). Loops and later topics are not included. Every &ldquo;what is printed?&rdquo; answer was checked by compiling and running the code, so you can trust the answers. Practice the printf() and scanf() questions in the <a href="c-first-program-and-printf.html">printf() explorer</a> and the <a href="conditions-if-else-switch.html">conditions tracer</a>, and always compile real programs in Ubuntu.</div>
+    <div class="callout" style="margin-bottom:20px;"><strong>How to use this:</strong> these questions cover the C material through the counter for loop (questions 34&ndash;41 are about loops). The slides after the for loop, such as while and do while, are not included. Every &ldquo;what is printed?&rdquo; answer was checked by compiling and running the code, so you can trust the answers. Practice the printf() and scanf() questions in the <a href="c-first-program-and-printf.html">printf() explorer</a> the <a href="conditions-if-else-switch.html">conditions tracer</a> and the <a href="loops-counter-for.html">loop tracer</a>. For a timed practice run, try the <a href="c-mock-quiz.html">10-mark mock quiz</a>. Always compile real programs in Ubuntu.</div>
 
     <div id="questionList"></div>
 
@@ -484,6 +484,91 @@
   "type": "written",
   "prompt": "33. Written answer: a switch statement has cases 1, 2 and 3 and no break statements. The value is 1. Why are more than one message printed?",
   "sample": "Without break, the program does not leave the switch after case 1. It keeps running the lines of the following cases (and default), even though they do not match, until the end of the switch."
+ },
+ {
+  "type": "mc",
+  "prompt": "34. What are the three parts of a for statement header, in the order they are written?",
+  "options": [
+   "Condition, start, change",
+   "Change, start, condition",
+   "Start, change, condition",
+   "Start, condition, change"
+  ],
+  "correct": 3,
+  "explanation": "for (start; condition; change). The start runs once, the condition is checked before every pass (false ends the loop), and the change runs after every pass."
+ },
+ {
+  "type": "mc",
+  "prompt": "35. What is printed?",
+  "code": "for (int i = 0; i < 5; i++) {\n    printf(\"%d \", i);\n}",
+  "options": [
+   "1 2 3 4 5",
+   "0 1 2 3 4",
+   "0 1 2 3 4 5",
+   "1 2 3 4"
+  ],
+  "correct": 1,
+  "explanation": "i starts at 0 and the loop continues while i < 5, so 5 itself is never printed."
+ },
+ {
+  "type": "mc",
+  "prompt": "36. What is printed?",
+  "code": "int s = 0;\nfor (int i = 1; i <= 4; i++) {\n    s = s + i;\n}\nprintf(\"%d\", s);",
+  "options": [
+   "4",
+   "24",
+   "10",
+   "5"
+  ],
+  "correct": 2,
+  "explanation": "s becomes 1, then 3, then 6, then 10: the loop adds each value of i (1 + 2 + 3 + 4)."
+ },
+ {
+  "type": "mc",
+  "prompt": "37. What does a program need in order to use pow(x, 3)?",
+  "options": [
+   "#include <math.h>, and compiling with gcc table.c -lm",
+   "#include <pow.h>",
+   "Compiling with gcc table.c -pow",
+   "Nothing extra: pow() is built in like printf()"
+  ],
+  "correct": 0,
+  "explanation": "pow() is declared in math.h, and -lm links the math library when compiling. pow() returns a double, so print it with %f."
+ },
+ {
+  "type": "mc",
+  "prompt": "38. What is printed?",
+  "code": "for (int i = 0; i <= 20; i += 5) {\n    printf(\"%d \", i);\n}",
+  "options": [
+   "0 5 10 15",
+   "0 5 10 15 20",
+   "5 10 15 20",
+   "0 5 10 15 20 25"
+  ],
+  "correct": 1,
+  "explanation": "i is 0, 5, 10, 15, 20. Because the condition is <=, 20 is included. Then i becomes 25 and the loop ends."
+ },
+ {
+  "type": "tf",
+  "prompt": "39. True or False: a variable declared in the header, as in for (int i = 0; i < 5; i++), can still be used after the loop ends.",
+  "options": [
+   "True",
+   "False"
+  ],
+  "correct": 1,
+  "explanation": "False. Its scope is the loop only. If you need it afterwards, declare it before the loop and start it in the header."
+ },
+ {
+  "type": "calc",
+  "prompt": "40. How many times does the body of this loop run? Type the number.",
+  "code": "int i;\nfor (i = 3; i < 12; i += 3) {\n    // body\n}",
+  "answer": "3",
+  "explanation": "i is 3, 6, 9, and then 12, which makes i < 12 false. So the body runs 3 times."
+ },
+ {
+  "type": "written",
+  "prompt": "41. Written answer: what is an infinite loop? Give an example of a for header that causes one, and explain why.",
+  "sample": "An infinite loop never ends because its condition never becomes false. Example: for (i = 10; i > 0; i++). The counter moves away from the limit (i goes up, but the condition needs it to get smaller than 1), so i > 0 stays true forever."
  }
 ];
 
