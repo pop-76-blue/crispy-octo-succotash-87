@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Prep: Unit 2 — SCH3U</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent: #1c6e5e; --accent-dark: #124a3f; --accent-tint: #e3f2ee; }
+  .tile.done { opacity: 0.75; }
+  .donebtn { margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="../../../index.html">Study Hub</a>
+  <a href="../index.html">SCH3U — Chemistry</a>
+  <span class="crumb-current">Quiz Prep: Unit 2</span>
+</div>
+
+<div class="wrap">
+  <h1>Quiz Prep — Unit 2 (Lessons 5–8): 7-Day Plan</h1>
+  <p class="subtitle">Bonding &amp; Lewis structures, shape &amp; polarity, IMF &amp; crystal structures and chemical reactions (including molecular / total ionic / net ionic equations), built up gradually. Every day mixes lessons.</p>
+
+  <div class="callout">
+    <strong>How to use each day (about 30–45 minutes):</strong>
+    <ol style="margin:6px 0 0; padding-left:20px; line-height:1.8;">
+      <li><strong>Learn</strong> (10 min) — read the short notes and say the key ideas out loud.</li>
+      <li><strong>Warm-up recall</strong> (5 min) — answer questions from earlier days <em>before</em> peeking.</li>
+      <li><strong>Practice</strong> (15–20 min) — multiple-choice set, then the written questions on paper.</li>
+      <li>Write every miss in a list. Next day, redo those first.</li>
+    </ol>
+    The plan goes simple &rarr; complex, and earlier days keep coming back in the warm-ups so it sticks.
+  </div>
+
+  <h2>The 7 days</h2>
+  <div class="grid">
+    <a class="tile" href="day1.html" data-day="1">
+      <div class="tile-label">Day 1</div>
+      <div class="tile-title">Lewis dot basics, bond types &amp; reading equations</div>
+      <div class="tile-desc">valence electrons, ΔEN bond types · balancing &amp; state symbols</div>
+    </a>
+    <a class="tile" href="day2.html" data-day="2">
+      <div class="tile-label">Day 2</div>
+      <div class="tile-title">Complex Lewis structures, London forces &amp; the four reaction types</div>
+      <div class="tile-desc">TVE method · London dispersion · synthesis, decomposition, displacement</div>
+    </a>
+    <a class="tile" href="day3.html" data-day="3">
+      <div class="tile-label">Day 3</div>
+      <div class="tile-title">Formal charge, resonance, shapes &amp; combustion</div>
+      <div class="tile-desc">formal charge · VSEPR (2–4 domains) · combustion, oxide + water</div>
+    </a>
+    <a class="tile" href="day4.html" data-day="4">
+      <div class="tile-label">Day 4</div>
+      <div class="tile-title">Polarity, polar forces &amp; single displacement</div>
+      <div class="tile-desc">molecular polarity · dipole-dipole, H-bonding · activity series</div>
+    </a>
+    <a class="tile" href="day5.html" data-day="5">
+      <div class="tile-label">Day 5</div>
+      <div class="tile-title">Boiling points, water, crystal types &amp; double displacement</div>
+      <div class="tile-desc">bp ranking · crystal types, allotropes · acid + carbonate, NH₄⁺ + OH⁻</div>
+    </a>
+    <a class="tile" href="day6.html" data-day="6">
+      <div class="tile-label">Day 6</div>
+      <div class="tile-title">Net ionic equations, thermal decomposition &amp; the big chain</div>
+      <div class="tile-desc">solubility · molecular / total ionic / net ionic · decomposition</div>
+    </a>
+    <a class="tile" href="day7.html" data-day="7">
+      <div class="tile-label">Day 7</div>
+      <div class="tile-title">Full practice run &amp; exam-day plan</div>
+      <div class="tile-desc">36 mixed questions · one-page summary · skills checklist</div>
+    </a>
+  </div>
+  <p style="font-size:13px; color:var(--ink-soft);" id="progressNote"></p>
+
+  <div class="callout">
+    Got extra time? Try the <a href="../unit-2-bonding-and-reactions/bonding-practice-quiz.html">Bonding Practice Quiz</a>, then revisit the topic pages:
+    <a href="../unit-2-bonding-and-reactions/lewis-structures.html">Lewis Structures</a>,
+    <a href="../unit-2-bonding-and-reactions/vsepr-shapes.html">VSEPR Shapes</a>,
+    <a href="../unit-2-bonding-and-reactions/polarity.html">Polarity</a>,
+    <a href="../unit-2-bonding-and-reactions/imf-and-crystal-structures.html">IMF &amp; Crystal Structures</a>,
+    <a href="../unit-2-bonding-and-reactions/balancing-equations.html">Balancing Equations</a>,
+    <a href="../unit-2-bonding-and-reactions/reaction-types.html">Reaction Types</a> and
+    <a href="../unit-2-bonding-and-reactions/net-ionic-equations.html">Net Ionic Equations</a>.
+  </div>
+</div>
+
+<div class="page-foot">SCH3U · Quiz Prep (Unit 2)</div>
+
+<script>
+  // Remember which days you've finished (stored only in this browser).
+  const KEY = 'sch3u-prepunit2-done';
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { done = []; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {} }
+  function paint() {
+    document.querySelectorAll('.tile[data-day]').forEach(t => {
+      const d = parseInt(t.dataset.day, 10);
+      t.classList.toggle('completed', done.includes(d));
+      t.classList.toggle('done', done.includes(d));
+    });
+    document.getElementById('progressNote').textContent = done.length + ' of 7 days marked done. (Click a tile while holding Shift to mark/unmark it.)';
+  }
+  document.querySelectorAll('.tile[data-day]').forEach(t => {
+    t.addEventListener('click', e => {
+      if (e.shiftKey) {
+        e.preventDefault();
+        const d = parseInt(t.dataset.day, 10);
+        done = done.includes(d) ? done.filter(x => x !== d) : done.concat(d);
+        save(); paint();
+      }
+    });
+  });
+  paint();
+</script>
+</body>
+</html>
