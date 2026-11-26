@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Primary Trig Ratios (4.1) — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+
+  details.ex{background:#fff;border:1px solid #ddd;border-radius:8px;padding:0.6rem 1rem;margin-bottom:0.6rem}
+  details.ex summary{cursor:pointer;font-weight:700;color:var(--accent-dark)}
+  details.ex ol{margin:0.5rem 0 0.2rem;padding-left:1.3rem} details.ex li{margin-bottom:0.3rem}
+  .eureka{background:#fff8e1;border:2px solid #e0b100;border-radius:10px;padding:1rem 1.3rem;margin:1rem 0}
+  .eureka h3{margin-top:0}
+  table.rule{border-collapse:collapse;width:100%;background:#fff;margin:0.6rem 0}
+  table.rule th,table.rule td{border:1px solid #ccc;padding:0.45rem 0.7rem;text-align:left;vertical-align:top}
+  table.rule th{background:var(--accent-tint)}
+  .bad{color:#b3311d;font-weight:600}.good{color:#1a7a3c;font-weight:600}
+  .opt{display:block;width:100%;text-align:left;margin:0.35rem 0;border:2px solid var(--accent);background:#fff;border-radius:8px;padding:0.5rem 0.8rem;cursor:pointer;font-size:0.98rem}
+  .opt:hover{background:var(--accent-tint)} .opt.right{background:#e4f3e9;border-color:#1a7a3c} .opt.wrong{background:#fbe9e6;border-color:#b3311d}
+  .fb{display:none;background:var(--accent-tint);border-radius:6px;padding:0.6rem 0.9rem;margin-top:0.4rem}.fb.shown{display:block}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">4.1 Primary Trig Ratios</span>
+  </div>
+  <div class="wrap">
+    <h1>Primary Trig Ratios (4.1)</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 4 &middot; Lesson 4.1</p>
+
+    <div class="callout">Right triangles only. Put the calculator in <b>DEGREE</b> mode first. This page: the procedure, a live triangle, four worked examples.</div>
+    <div class="panel"><h2>The procedure: finding a side</h2>
+    <ol class="procedure-list"><li>Mark the <b>angle of interest</b>. Label <b>hypotenuse</b> (across from the right angle), <b>opposite</b> (across from the angle), <b>adjacent</b> (touches the angle, not the hypotenuse).</li>
+    <li>Circle the side you <b>know</b> and the side you <b>want</b>. Pick the ratio that contains both: <b>SOH</b> (O,H) &middot; <b>CAH</b> (A,H) &middot; <b>TOA</b> (O,A).</li>
+    <li>Write the formula, substitute, solve. If the unknown is on the bottom, swap it with the trig value.</li>
+    <li>Round sides to 1 decimal.</li></ol>
+    <h2>The procedure: finding an angle</h2>
+    <ol class="procedure-list"><li>Label the two sides you have, pick the ratio.</li><li>Write e.g. sin &theta; = O/H, then use the <b>inverse</b> (2nd/Shift, sin<sup>-1</sup>) on the fraction.</li><li>Round angles to the nearest degree.</li></ol></div>
+    <div class="panel tool"><h2>Live triangle: SOH CAH TOA</h2><div class="demo-grid"><div class="controls-col">
+      <div class="slider-row"><label>Angle &theta; <output id="o1">35</output>&deg;</label><input type="range" id="th" min="5" max="85" value="35"></div>
+      <div class="slider-row"><label>Hypotenuse <output id="o2">10</output></label><input type="range" id="hy" min="4" max="14" step="0.5" value="10"></div>
+      <div class="readout" id="ro"></div></div>
+      <div class="canvas-col"><canvas id="cv" class="graph" width="460" height="320"></canvas></div></div></div>
+    <div class="panel"><h2>Worked examples</h2><details class="ex"><summary>Example 1: find a side (angle known, hypotenuse known)</summary><p><b>Right triangle, &theta; = 60&deg;, hypotenuse = 225 ft. Find the side opposite &theta;.</b></p><ol><li>Label: the side we want is <b>opposite</b>; the side we know is the <b>hypotenuse</b>.</li><li>Opposite and hypotenuse &rarr; use <b>sin</b> (SOH).</li><li>sin 60&deg; = x / 225</li><li>x = 225 &times; sin 60&deg;</li><li>x = <b>194.9 ft</b></li></ol></details><details class="ex"><summary>Example 2: the unknown is in the denominator</summary><p><b>Right triangle, &theta; = 74&deg;, adjacent side = 40 cm. Find the hypotenuse h.</b></p><ol><li>Known: <b>adjacent</b>. Wanted: <b>hypotenuse</b> &rarr; <b>cos</b> (CAH).</li><li>cos 74&deg; = 40 / h</li><li>Swap h and cos 74&deg;: h = 40 / cos 74&deg;</li><li>h = <b>145.1 cm</b></li></ol></details><details class="ex"><summary>Example 3: find an angle</summary><p><b>Right triangle with opposite side 8 in and hypotenuse 13 in. Find &theta;.</b></p><ol><li>Opposite and hypotenuse &rarr; <b>sin</b>.</li><li>sin &theta; = 8/13</li><li>&theta; = sin<sup>-1</sup>(8/13)</li><li>&theta; = <b>38&deg;</b> (nearest degree)</li></ol></details><details class="ex"><summary>Example 4: angle of depression (lighthouse)</summary><p><b>From the top of a lighthouse the angle of depression to a ship is 60&deg;. The ship is 51 m from the base. How tall is the tower?</b></p><ol><li>Sketch: a horizontal line from the top, the line of sight down to the ship, and the right triangle with the tower as one leg.</li><li>The angle of depression is measured from the <b>horizontal</b>, and by alternate angles equals the angle <b>at the ship</b> (60&deg;).</li><li>From the ship: height is <b>opposite</b>, 51 m is <b>adjacent</b> &rarr; <b>tan</b>.</li><li>tan 60&deg; = h / 51</li><li>h = 51 tan 60&deg; = <b>88 m</b></li></ol></details>
+    <h3>Angle of elevation vs depression</h3><p>Both are measured from the <b>horizontal</b>: elevation = looking up, depression = looking down. The depression angle at the top equals the elevation angle at the bottom (alternate angles), so you can always move the angle to the bottom corner of the triangle.</p></div>
+    <div class="panel"><h2>Try this</h2><p>Before moving the sliders, predict: if &theta; goes up and the hypotenuse stays the same, does the <b>opposite</b> side get longer or shorter? What about the <b>adjacent</b>? Then check. Next, set &theta; = 45&deg; and say why sin and cos are equal.</p></div>
+    <div class="panel"><h2>Go deeper</h2><ul><li><a href="https://www.jensenmath.ca/" target="_blank" rel="noopener">Jensen Math (Grade 11 Functions, trigonometry lessons and videos)</a></li><li><a href="https://www.khanacademy.org/math/trigonometry" target="_blank" rel="noopener">Khan Academy: Trigonometry</a></li></ul></div>
+
+  </div>
+<script>
+const th=document.getElementById('th'),hy=document.getElementById('hy'),cv=document.getElementById('cv'),c=cv.getContext('2d');
+function draw(){const a=+th.value,h=+hy.value;document.getElementById('o1').textContent=a;document.getElementById('o2').textContent=h;
+const r=a*Math.PI/180,adj=h*Math.cos(r),opp=h*Math.sin(r),s=Math.min(380/14,260/14),X0=40,Y0=280;
+c.clearRect(0,0,460,320);const P=[X0,Y0],Q=[X0+adj*s,Y0],T=[X0+adj*s,Y0-opp*s];
+c.lineWidth=3;c.strokeStyle='#3b4f94';c.beginPath();c.moveTo(...P);c.lineTo(...Q);c.lineTo(...T);c.closePath();c.stroke();
+c.strokeStyle='#555';c.lineWidth=1;c.strokeRect(Q[0]-12,Q[1]-12,12,12);
+c.font='15px sans-serif';c.fillStyle='#b3311d';c.fillText('hypotenuse',(P[0]+T[0])/2-70,(P[1]+T[1])/2-8);
+c.fillStyle='#1a7a3c';c.fillText('opposite',Q[0]+6,(Q[1]+T[1])/2);c.fillStyle='#8a5a00';c.fillText('adjacent',(P[0]+Q[0])/2-25,Y0+20);
+c.fillStyle='#000';c.fillText('θ',P[0]+28,P[1]-6);c.beginPath();c.arc(P[0],P[1],24,-r,0);c.strokeStyle='#000';c.stroke();
+document.getElementById('ro').innerHTML=`<div><span class="k">opposite</span>${opp.toFixed(2)}</div><div><span class="k">adjacent</span>${adj.toFixed(2)}</div><div><span class="k">sin θ = O/H</span>${(opp/h).toFixed(4)}</div><div><span class="k">cos θ = A/H</span>${(adj/h).toFixed(4)}</div><div><span class="k">tan θ = O/A</span>${(opp/adj).toFixed(4)}</div>`;}
+th.oninput=hy.oninput=draw;draw();</script>
+</body>
+</html>

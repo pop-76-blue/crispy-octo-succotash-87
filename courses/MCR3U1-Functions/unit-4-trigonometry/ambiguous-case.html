@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambiguous Case of the Sine Law (4.3): Extra Help — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+
+  details.ex{background:#fff;border:1px solid #ddd;border-radius:8px;padding:0.6rem 1rem;margin-bottom:0.6rem}
+  details.ex summary{cursor:pointer;font-weight:700;color:var(--accent-dark)}
+  details.ex ol{margin:0.5rem 0 0.2rem;padding-left:1.3rem} details.ex li{margin-bottom:0.3rem}
+  .eureka{background:#fff8e1;border:2px solid #e0b100;border-radius:10px;padding:1rem 1.3rem;margin:1rem 0}
+  .eureka h3{margin-top:0}
+  table.rule{border-collapse:collapse;width:100%;background:#fff;margin:0.6rem 0}
+  table.rule th,table.rule td{border:1px solid #ccc;padding:0.45rem 0.7rem;text-align:left;vertical-align:top}
+  table.rule th{background:var(--accent-tint)}
+  .bad{color:#b3311d;font-weight:600}.good{color:#1a7a3c;font-weight:600}
+  .opt{display:block;width:100%;text-align:left;margin:0.35rem 0;border:2px solid var(--accent);background:#fff;border-radius:8px;padding:0.5rem 0.8rem;cursor:pointer;font-size:0.98rem}
+  .opt:hover{background:var(--accent-tint)} .opt.right{background:#e4f3e9;border-color:#1a7a3c} .opt.wrong{background:#fbe9e6;border-color:#b3311d}
+  .fb{display:none;background:var(--accent-tint);border-radius:6px;padding:0.6rem 0.9rem;margin-top:0.4rem}.fb.shown{display:block}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">4.3 Extra Help</span>
+  </div>
+  <div class="wrap">
+    <h1>Ambiguous Case of the Sine Law (4.3): Extra Help</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 4 &middot; Lesson 4.3, extra help</p>
+
+    <div class="callout"><b>Extra help for lesson 4.3.</b> The ambiguous case is only about one situation: you know an <b>angle</b>, the side <b>next to it</b>, and the side <b>across from it</b> (SSA). Every other case gives exactly one triangle. Work through this page top to bottom: idea, live demo, procedure, examples, practice.</div>
+    <div class="eureka"><h3>The big idea: a swinging arm</h3>
+    <p>Draw the angle A. Put side <b>b</b> along one arm, ending at C. Now side <b>a</b> is like a stick of fixed length, pinned at C, that has to reach down and touch the bottom arm of the angle. Where it touches is the point B.</p>
+    <p>That stick can behave in different ways depending on how long it is:</p>
+    <ul><li><b>Too short:</b> it never reaches the bottom line. No triangle.</li>
+    <li><b>Exactly the height:</b> it just touches, straight down. One right triangle.</li>
+    <li><b>Long enough to reach, but shorter than b:</b> it can touch the line in <b>two</b> places, like a pendulum swinging either side of the vertical. Two triangles.</li>
+    <li><b>Longer than b:</b> one touch point is behind the angle, so it does not count. One triangle.</li></ul>
+    <p>The line that decides everything is the <b>height</b> from C to the base: <b>h = b sin A</b>. Compare <b>a</b> to <b>h</b> (and to <b>b</b>). That is all of 4.3.</p></div>
+    <div class="panel tool"><h2>Swing the arm</h2><p>Angle A and side b are fixed by the sliders. Change <b>a</b> and watch the arm (red) swing. Green dots are valid places for B.</p>
+    <div class="demo-grid"><div class="controls-col">
+    <div class="slider-row"><label>Angle A <output id="oA">40</output>&deg;</label><input type="range" id="sA" min="10" max="150" value="40"></div>
+    <div class="slider-row"><label>Side b <output id="ob">10</output></label><input type="range" id="sb" min="4" max="14" step="0.5" value="10"></div>
+    <div class="slider-row"><label>Side a <output id="oa">7</output></label><input type="range" id="sa" min="1" max="18" step="0.1" value="7"></div>
+    <div class="readout" id="rd"></div></div>
+    <div class="canvas-col"><canvas id="cv" class="graph" width="520" height="340"></canvas></div></div></div>
+    <div class="panel"><h2>The procedure</h2>
+    <ol class="procedure-list"><li><b>Sketch.</b> Mark angle A, the side next to it (b) and the side across from it (a).</li>
+    <li><b>Is A acute or obtuse?</b></li>
+    <li><b>Acute:</b> find the height h = b sin A, then use the table.</li>
+    <li><b>Obtuse:</b> no height needed. Just compare a and b.</li>
+    <li><b>If there is a triangle,</b> use the sine law to find the angle B: sin B = b sin A / a.</li>
+    <li><b>If there are two,</b> the second angle is B&prime; = 180&deg; &minus; B. Check it fits: A + B&prime; must be less than 180&deg;.</li>
+    <li>Find C = 180&deg; &minus; A &minus; B (do it for each triangle).</li></ol>
+    <table class="rule"><tr><th>Angle A</th><th>Compare</th><th>Triangles</th></tr>
+    <tr><td rowspan="4">Acute (&lt; 90&deg;)</td><td>a &lt; h</td><td class="bad">0</td></tr><tr><td>a = h</td><td>1 (right triangle)</td></tr><tr><td>h &lt; a &lt; b</td><td class="good">2</td></tr><tr><td>a &ge; b</td><td>1</td></tr>
+    <tr><td rowspan="2">Obtuse (&gt; 90&deg;)</td><td>a &le; b</td><td class="bad">0</td></tr><tr><td>a &gt; b</td><td>1</td></tr></table>
+    <p><b>Memory trick:</b> two triangles needs an <i>acute</i> angle and <i>a in between h and b</i>. Anything else is 0 or 1.</p></div>
+    <div class="panel"><h2>Common mistakes</h2><ul>
+    <li>Using the wrong two sides. <b>b</b> is the side <i>touching</i> A (not the hypotenuse of anything), <b>a</b> is across from A.</li>
+    <li>Forgetting the second triangle. If your calculator gives B = 33.9&deg;, ask: is a &lt; b with an acute angle? Then 146.1&deg; may also work.</li>
+    <li>Accepting B&prime; when A + B&prime; &ge; 180&deg;. That one is impossible.</li>
+    <li>Comparing a to h when A is obtuse. For obtuse angles only a vs b matters.</li></ul></div>
+    <div class="panel"><h2>All eight worksheet questions, step by step</h2><details class="ex"><summary>Worksheet a: ONE triangle</summary><p><b>&Delta;ABC: A = 42&deg;, a = 30 cm, b = 25 cm</b></p><ol><li>Sketch angle 42&deg; with the side <b>next to it</b> (b = 25) and the side <b>across</b> from it (a = 30). The angle is acute.</li><li>Height: h = b sin A = 25 sin 42&deg; = <b>16.7 cm</b>.</li><li>a = 30 &ge; b = 25: one of the two spots would fall behind the angle, so only one fits. <span class="good">One triangle.</span></li><li>Sine law: sin B / 25 = sin 42&deg; / 30 &rarr; sin B = 25 sin 42&deg; / 30 = 0.5576, B = 33.9&deg;.</li><li>C = 180 &minus; 42 &minus; 33.9 = 104.1&deg;.</li></ol></details><details class="ex"><summary>Worksheet b: TWO triangles</summary><p><b>&Delta;ABC: B = 27&deg;, b = 25 cm, c = 30 cm</b></p><ol><li>Sketch angle 27&deg; with the side <b>next to it</b> (b = 30) and the side <b>across</b> from it (a = 25). The angle is acute.</li><li>Height: h = b sin A = 30 sin 27&deg; = <b>13.6 cm</b>.</li><li>h = 13.6 &lt; a = 25 &lt; b = 30: the arm reaches the base and can swing to two spots. <span class="good">Two triangles.</span></li><li>Sine law: sin B / 30 = sin 27&deg; / 25 &rarr; sin B = 30 sin 27&deg; / 25 = 0.5448, B = 33.0&deg;.</li><li>C = 180 &minus; 27 &minus; 33.0 = 120.0&deg;.</li><li>Second triangle: B&prime; = 180 &minus; 33.0 = 147.0&deg;, C&prime; = 180 &minus; 27 &minus; 147.0 = 6.0&deg;.</li></ol></details><details class="ex"><summary>Worksheet c: ONE triangle</summary><p><b>&Delta;PQR: P = 30&deg;, p = 24 cm, q = 48 cm</b></p><ol><li>Sketch angle 30&deg; with the side <b>next to it</b> (b = 48) and the side <b>across</b> from it (a = 24). The angle is acute.</li><li>Height: h = b sin A = 48 sin 30&deg; = <b>24.0 cm</b>.</li><li>a = h: the arm just touches the base at a right angle. <span class="good">One (right) triangle.</span></li><li>Right triangle: the other angles are 90&deg; and 60.0&deg;.</li></ol></details><details class="ex"><summary>Worksheet d: TWO triangles</summary><p><b>&Delta;KLM: M = 37.3&deg;, m = 85 cm, l = 90 cm</b></p><ol><li>Sketch angle 37.3&deg; with the side <b>next to it</b> (b = 90) and the side <b>across</b> from it (a = 85). The angle is acute.</li><li>Height: h = b sin A = 90 sin 37.3&deg; = <b>54.5 cm</b>.</li><li>h = 54.5 &lt; a = 85 &lt; b = 90: the arm reaches the base and can swing to two spots. <span class="good">Two triangles.</span></li><li>Sine law: sin B / 90 = sin 37.3&deg; / 85 &rarr; sin B = 90 sin 37.3&deg; / 85 = 0.6416, B = 39.9&deg;.</li><li>C = 180 &minus; 37.3 &minus; 39.9 = 102.8&deg;.</li><li>Second triangle: B&prime; = 180 &minus; 39.9 = 140.1&deg;, C&prime; = 180 &minus; 37.3 &minus; 140.1 = 2.6&deg;.</li></ol></details><details class="ex"><summary>Worksheet e: NO triangle</summary><p><b>&Delta;UVW: W = 38.7&deg;, w = 10 cm, v = 25 cm</b></p><ol><li>Sketch angle 38.7&deg; with the side <b>next to it</b> (b = 25) and the side <b>across</b> from it (a = 10). The angle is acute.</li><li>Height: h = b sin A = 25 sin 38.7&deg; = <b>15.6 cm</b>.</li><li>a = 10 &lt; h = 15.6: the arm is too short to reach the base. <span class="bad">No triangle.</span></li></ol></details><details class="ex"><summary>Worksheet f: TWO triangles</summary><p><b>&Delta;ABC: B = 48&deg;, b = 12.6 m, c = 15.6 m</b></p><ol><li>Sketch angle 48&deg; with the side <b>next to it</b> (b = 15.6) and the side <b>across</b> from it (a = 12.6). The angle is acute.</li><li>Height: h = b sin A = 15.6 sin 48&deg; = <b>11.6 m</b>.</li><li>h = 11.6 &lt; a = 12.6 &lt; b = 15.6: the arm reaches the base and can swing to two spots. <span class="good">Two triangles.</span></li><li>Sine law: sin B / 15.6 = sin 48&deg; / 12.6 &rarr; sin B = 15.6 sin 48&deg; / 12.6 = 0.9201, B = 66.9&deg;.</li><li>C = 180 &minus; 48 &minus; 66.9 = 65.1&deg;.</li><li>Second triangle: B&prime; = 180 &minus; 66.9 = 113.1&deg;, C&prime; = 180 &minus; 48 &minus; 113.1 = 18.9&deg;.</li></ol></details><details class="ex"><summary>Worksheet g: ONE triangle</summary><p><b>&Delta;XYZ: X = 122&deg;, x = 40 cm, z = 20 cm</b></p><ol><li>Sketch angle 122&deg; with the side <b>next to it</b> (b = 20) and the side <b>across</b> from it (a = 40). The angle is obtuse.</li><li>Obtuse angle: compare only a and b.</li><li>a = 40 &gt; b = 20: <span class="good">the side across the big angle is longest, one triangle.</span></li><li>Sine law: sin B / 20 = sin 122&deg; / 40 &rarr; sin B = 20 sin 122&deg; / 40 = 0.4240, B = 25.1&deg;.</li><li>C = 180 &minus; 122 &minus; 25.1 = 32.9&deg;.</li></ol></details><details class="ex"><summary>Worksheet h: NO triangle</summary><p><b>&Delta;DEF: E = 144&deg;, e = 10.5 m, f = 12.5 m</b></p><ol><li>Sketch angle 144&deg; with the side <b>next to it</b> (b = 12.5) and the side <b>across</b> from it (a = 10.5). The angle is obtuse.</li><li>Obtuse angle: compare only a and b.</li><li>a = 10.5 &le; b = 12.5: <span class="bad">the side across an obtuse angle must be the longest, so no triangle.</span></li></ol></details></div>
+    <div class="panel tool"><h2>Check yourself: unlimited practice</h2><p>Decide how many triangles, click your answer, then see the full solution.</p>
+    <div id="pq" class="problem-box"></div>
+    <button class="opt" data-n="0">No triangle</button><button class="opt" data-n="1">One triangle</button><button class="opt" data-n="2">Two triangles</button>
+    <div class="fb" id="pfb"></div><p><button class="choice-btn" id="nx">Next problem</button> <span id="sc" class="progress-label"></span></p></div>
+    <div class="panel"><h2>Try this</h2><p>Set A = 40&deg; and b = 10 in the demo. Before touching the a slider, calculate h = 10 sin 40&deg; by hand. Predict the three values of a where the answer changes (when a equals h, and when a equals b). Then slide a to confirm. Last, change A to 120&deg;: why does the "two triangles" case disappear?</p></div>
+<div class="panel"><h2>Go deeper</h2><ul><li><a href="https://www.jensenmath.ca/" target="_blank" rel="noopener">Jensen Math (Grade 11 Functions, trigonometry lessons and videos)</a></li><li><a href="https://www.cemc.uwaterloo.ca/resources/" target="_blank" rel="noopener">CEMC courseware</a></li></ul></div>
+  </div>
+<script>
+const R=Math.PI/180,D=180/Math.PI;
+function classify(A,a,b){const h=b*Math.sin(A*R);let n;if(A<90){if(a<h-1e-9)n=0;else if(Math.abs(a-h)<1e-9)n=1;else if(a<b)n=2;else n=1}else n=a>b?1:0;return {h,n}}
+function solveB(A,a,b){const{h,n}=classify(A,a,b);const out=[];if(!n)return{h,n,out};
+ if(A<90&&Math.abs(a-h)<1e-9){out.push([90,180-A-90]);return{h,n,out}}
+ const B=Math.asin(b*Math.sin(A*R)/a)*D;out.push([B,180-A-B]);if(n==2)out.push([180-B,180-A-(180-B)]);return{h,n,out}}
+const sA=document.getElementById('sA'),sb=document.getElementById('sb'),sa=document.getElementById('sa'),cv=document.getElementById('cv'),c=cv.getContext('2d');
+function draw(){const A=+sA.value,b=+sb.value,a=+sa.value;oA.textContent=A;ob.textContent=b;oa.textContent=a;
+ const s=18,X0=50,Y0=290,r=A*R,Cx=b*Math.cos(r),Cy=b*Math.sin(r);const px=x=>X0+x*s,py=y=>Y0-y*s;
+ c.clearRect(0,0,520,340);c.lineWidth=2;c.strokeStyle='#999';c.beginPath();c.moveTo(px(-4),py(0));c.lineTo(px(26),py(0));c.stroke();
+ c.strokeStyle='#3b4f94';c.lineWidth=3;c.beginPath();c.moveTo(px(0),py(0));c.lineTo(px(Cx),py(Cy));c.stroke();
+ c.setLineDash([5,4]);c.strokeStyle='#888';c.lineWidth=1.5;c.beginPath();c.moveTo(px(Cx),py(Cy));c.lineTo(px(Cx),py(0));c.stroke();c.setLineDash([]);
+ c.strokeStyle='rgba(179,49,29,.35)';c.beginPath();c.arc(px(Cx),py(Cy),a*s,0,Math.PI*2);c.stroke();
+ const h=Cy,d=a*a-h*h,pts=[];if(d>=-1e-9){const q=Math.sqrt(Math.max(d,0));[Cx-q,Cx+q].forEach(x=>{if(x>1e-6)pts.push(x)});if(q<1e-6&&pts.length>1)pts.length=1}
+ const uniq=pts.filter((x,i)=>pts.indexOf(x)===i);
+ uniq.forEach((x,i)=>{c.strokeStyle='#b3311d';c.lineWidth=3;c.beginPath();c.moveTo(px(Cx),py(Cy));c.lineTo(px(x),py(0));c.stroke();c.fillStyle='#1a7a3c';c.beginPath();c.arc(px(x),py(0),6,0,7);c.fill();c.fillStyle='#000';c.font='14px sans-serif';c.fillText('B'+(uniq.length>1?(i+1):''),px(x)-6,py(0)+20)});
+ c.fillStyle='#000';c.font='15px sans-serif';c.fillText('A',px(0)-14,py(0)+16);c.fillText('C',px(Cx)-4,py(Cy)-10);c.fillText('b',px(Cx/2)-14,py(Cy/2)-8);
+ c.fillStyle='#555';c.fillText('h',px(Cx)+6,py(Cy/2));
+ const r2=solveB(A,a,b);let t=`<div><span class="k">height h = b sin A</span>${r2.h.toFixed(2)}</div><div><span class="k">a vs h and b</span>a ${a<r2.h-1e-9?'&lt;':Math.abs(a-r2.h)<1e-9?'=':'&gt;'} h, a ${a<b?'&lt;':a>b?'&gt;':'='} b</div><div><span class="k">triangles</span><b>${r2.n}</b></div>`;
+ r2.out.forEach((o,i)=>{t+=`<div><span class="k">triangle ${i+1}</span>B = ${o[0].toFixed(1)}°, C = ${o[1].toFixed(1)}°</div>`});
+ rd.innerHTML=t;}
+sA.oninput=sb.oninput=sa.oninput=draw;draw();
+// practice
+let cur=null,tot=0,ok=0;
+const rnd=(lo,hi)=>Math.round((lo+Math.random()*(hi-lo))*10)/10;
+function newQ(){let A,a,b;const kind=Math.floor(Math.random()*4);A=Math.round(25+Math.random()*30);b=Math.round(10+Math.random()*20);
+ const h=b*Math.sin(A*R);
+ if(kind==0){a=rnd(h*0.5,h*0.9)}else if(kind==1){a=rnd(h*1.05,b*0.95)}else if(kind==2){a=rnd(b*1.05,b*1.6)}else{A=Math.round(100+Math.random()*50);a=Math.random()<.5?rnd(b*0.4,b*0.95):rnd(b*1.05,b*1.8)}
+ a=Math.round(a);if(A<90&&Math.abs(a-h)<0.3)a+=1;if(A>=90&&a==b)a+=1;
+ cur={A,a,b};document.getElementById('pq').innerHTML=`In &Delta;ABC, angle A = ${A}&deg;, side a = ${a} cm, side b = ${b} cm. How many triangles?`;
+ const f=document.getElementById('pfb');f.className='fb';f.innerHTML='';document.querySelectorAll('.opt').forEach(o=>{o.className='opt';o.disabled=false});}
+document.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const{A,a,b}=cur,r=solveB(A,a,b),pick=+o.dataset.n;tot++;if(pick==r.n)ok++;
+ document.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.n==r.n)x.classList.add('right')});if(pick!=r.n)o.classList.add('wrong');
+ let t=A<90?`h = ${b} sin ${A}&deg; = ${r.h.toFixed(1)}. Compare a = ${a}: `+(a<r.h?'a &lt; h, so none.':a<b?'h &lt; a &lt; b, so two.':'a &ge; b, so one.'):`Obtuse: a = ${a} ${a>b?'&gt;':'&le;'} b = ${b}, so ${a>b?'one':'none'}.`;
+ r.out.forEach((x,i)=>t+=`<br>Triangle ${i+1}: B = ${x[0].toFixed(1)}&deg;, C = ${x[1].toFixed(1)}&deg;`);
+ const f=document.getElementById('pfb');f.innerHTML=(pick==r.n?'<b class="good">Correct.</b> ':'<b class="bad">Not quite.</b> ')+t;f.className='fb shown';document.getElementById('sc').textContent=ok+' / '+tot+' correct';});
+document.getElementById('nx').onclick=newQ;newQ();</script>
+</body>
+</html>

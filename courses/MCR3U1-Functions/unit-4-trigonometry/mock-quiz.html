@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock Quiz: 4.1 to 4.3 — MCR3U1</title>
+<link rel="stylesheet" href="../../../shared/base.css">
+<style>
+  :root { --accent:#3b4f94; --accent-dark:#2b3a70; --accent-tint:#e8ebf6; }
+  .panel > h2:first-child { border-top:none; margin-top:0; padding-top:0; }
+  .frac { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; margin:0 0.15em; line-height:1.25; }
+  .frac > span:first-child { border-bottom:1.5px solid currentColor; padding:0 0.25em 1px; }
+  .frac > span:last-child { padding:1px 0.25em 0; }
+  .procedure-list { background:#fff; border:1px solid #ddd; border-radius:8px; padding:1rem 1.3rem 1rem 2.3rem; margin:0.75rem 0; }
+  .procedure-list li { margin-bottom:0.4rem; }
+  .choice-row { display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.75rem 0 1rem; }
+  .choice-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:8px;
+    padding:0.45rem 0.9rem; font-size:0.92rem; font-weight:600; cursor:pointer; }
+  .choice-btn:hover { background:var(--accent-tint); }
+  .choice-btn.active { background:var(--accent); color:#fff; }
+  .choice-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  .step { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.55rem; opacity:0.3; transition:opacity 0.2s; }
+  .step.shown { opacity:1; }
+  .step .tag { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.03em; color:var(--accent-dark); font-weight:700; }
+  .problem-box { background:var(--accent-tint); border-radius:8px; padding:0.8rem 1.1rem; margin-bottom:0.8rem; font-weight:600; }
+  .final { font-weight:700; color:var(--accent-dark); }
+  .demo-grid { display:flex; flex-wrap:wrap; gap:1.5rem; }
+  .controls-col { flex:1; min-width:270px; }
+  .canvas-col { flex:2; min-width:320px; text-align:center; }
+  .slider-row { margin-bottom:1rem; }
+  .slider-row label { display:flex; justify-content:space-between; font-weight:600; margin-bottom:0.25rem; }
+  .slider-row output { color:var(--accent-dark); font-variant-numeric:tabular-nums; }
+  .slider-row input[type=range] { width:100%; accent-color:var(--accent); }
+  .readout { background:#fff; border:1px solid #ddd; border-radius:8px; padding:0.9rem 1.1rem; margin-top:1rem; }
+  .readout div { padding:0.25rem 0; }
+  .readout .k { color:var(--accent-dark); font-weight:600; display:inline-block; min-width:8.5rem; }
+  canvas.graph { background:#fff; border:1px solid #ddd; border-radius:8px; max-width:100%; }
+  .tool input[type=number], .tool input[type=text], .tool select { border:1px solid #bbb; border-radius:6px; padding:0.4rem 0.6rem; font-size:1rem; }
+  .tool input[type=number] { width:5rem; }
+  .topic-card { background:#fff; border:1px solid #ddd; border-left:4px solid var(--accent); border-radius:8px; padding:1rem 1.3rem; margin-bottom:1.1rem; }
+  .topic-card h2 { border-top:none; padding-top:0; margin-top:0; }
+  .topic-card ol, .topic-card ul { margin:0.4rem 0 0.6rem; padding-left:1.3rem; }
+  .topic-card .example { background:var(--accent-tint); border-radius:6px; padding:0.6rem 0.9rem; margin-top:0.5rem; font-size:0.95rem; }
+  .topic-card .go-deeper { margin-top:0.6rem; font-size:0.9rem; }
+  .toc { display:flex; flex-wrap:wrap; gap:0.5rem; margin:1rem 0 1.5rem; }
+  .toc a { text-decoration:none; border:1px solid var(--accent); color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; font-size:0.9rem; font-weight:600; }
+  .toc a:hover { background:var(--accent-tint); }
+  .progress-bar-wrap { background:#eee; border-radius:8px; height:10px; overflow:hidden; margin:0.5rem 0 1.25rem; }
+  .progress-bar-fill { background:var(--accent); height:100%; width:0%; transition:width 0.2s; }
+  .progress-label { font-weight:600; color:var(--accent-dark); }
+  .section-title { margin-top:2rem; }
+  .q-card { background:#fff; border:1px solid #ddd; border-left:4px solid #ddd; border-radius:10px; padding:1rem 1.2rem; margin-bottom:0.9rem; }
+  .q-card.marked-good { border-left-color:#1a7a3c; }
+  .q-card.marked-retry { border-left-color:#b3311d; }
+  .q-prompt { font-size:1.08rem; margin-bottom:0.5rem; }
+  .q-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
+  button.reveal-btn { border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:6px; padding:0.35rem 0.8rem; cursor:pointer; font-weight:600; font-size:0.9rem; }
+  button.reveal-btn:hover { background:var(--accent-tint); }
+  button.mark-btn { border:1px solid #bbb; background:#fff; border-radius:6px; padding:0.35rem 0.7rem; cursor:pointer; font-size:0.9rem; }
+  button.mark-btn.good:hover, button.mark-btn.good.active { background:#e4f3e9; border-color:#1a7a3c; color:#1a7a3c; }
+  button.mark-btn.retry:hover, button.mark-btn.retry.active { background:#fbe9e6; border-color:#b3311d; color:#b3311d; }
+  .answer-box { display:none; background:var(--accent-tint); border-radius:6px; padding:0.7rem 0.9rem; margin-top:0.6rem; line-height:1.8; }
+  .answer-box.shown { display:block; }
+  .reset-row { margin-top:2rem; }
+  button.reset-btn { background:none; border:none; color:#999; text-decoration:underline; cursor:pointer; font-size:0.85rem; padding:0; }
+
+  details.ex{background:#fff;border:1px solid #ddd;border-radius:8px;padding:0.6rem 1rem;margin-bottom:0.6rem}
+  details.ex summary{cursor:pointer;font-weight:700;color:var(--accent-dark)}
+  details.ex ol{margin:0.5rem 0 0.2rem;padding-left:1.3rem} details.ex li{margin-bottom:0.3rem}
+  .eureka{background:#fff8e1;border:2px solid #e0b100;border-radius:10px;padding:1rem 1.3rem;margin:1rem 0}
+  .eureka h3{margin-top:0}
+  table.rule{border-collapse:collapse;width:100%;background:#fff;margin:0.6rem 0}
+  table.rule th,table.rule td{border:1px solid #ccc;padding:0.45rem 0.7rem;text-align:left;vertical-align:top}
+  table.rule th{background:var(--accent-tint)}
+  .bad{color:#b3311d;font-weight:600}.good{color:#1a7a3c;font-weight:600}
+  .opt{display:block;width:100%;text-align:left;margin:0.35rem 0;border:2px solid var(--accent);background:#fff;border-radius:8px;padding:0.5rem 0.8rem;cursor:pointer;font-size:0.98rem}
+  .opt:hover{background:var(--accent-tint)} .opt.right{background:#e4f3e9;border-color:#1a7a3c} .opt.wrong{background:#fbe9e6;border-color:#b3311d}
+  .fb{display:none;background:var(--accent-tint);border-radius:6px;padding:0.6rem 0.9rem;margin-top:0.4rem}.fb.shown{display:block}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="../../../index.html">&larr; All courses</a>
+    <a href="../index.html">MCR3U1 — Functions</a>
+    <span class="crumb-current">Mock Quiz</span>
+  </div>
+  <div class="wrap">
+    <h1>Mock Quiz: 4.1 to 4.3</h1>
+    <p class="subtitle">MCR3U1 &middot; Unit 4 &middot; Upcoming quiz (lessons 4.1 to 4.3)</p>
+
+    <div class="callout">Ten multiple-choice questions on lessons 4.1 to 4.3. Pick an answer to see why. Read the explanation even when you are right: the wrong options are the usual slips.</div>
+    <div class="panel"><div id="score" class="progress-label"></div><div id="qs"></div><p><button class="choice-btn" id="again">Start over</button></p></div>
+    <div class="panel"><h2>Try this</h2><p>After finishing, pick the two questions you missed and, without looking, write the first line of the solution (the formula you would use). Then redo them in a day.</p></div>
+  </div>
+<script>const MC=[["A right triangle has an angle &theta;, a known <b>opposite</b> side and a known <b>hypotenuse</b>. Which ratio links them?", ["cos &theta;", "sin &theta;", "tan &theta;", "Sine law"], 1, "Opposite and hypotenuse is SOH, so sin."], ["Find the hypotenuse: &theta; = 52&deg;, adjacent side = 18 cm.", ["11.1 cm", "29.2 cm", "22.8 cm", "23.0 cm"], 1, "Adjacent and hypotenuse is cos: cos 52&deg; = 18/h, so h = 18/cos 52&deg; = 29.2. Multiplying (first option) is the usual slip: the unknown is on the bottom."], ["A right triangle has opposite side 9 and adjacent side 14. Find &theta; to the nearest degree.", ["33&deg;", "57&deg;", "40&deg;", "50&deg;"], 0, "Opposite and adjacent is tan: &theta; = tan<sup>-1</sup>(9/14) = 33&deg;. The second option flips the fraction."], ["From a point 30 m from the base of a tower, the angle of elevation of the top is 35&deg;. How tall is the tower?", ["21.0 m", "42.8 m", "17.2 m", "24.6 m"], 0, "Height is opposite, 30 m is adjacent: tan 35&deg; = h/30, h = 21.0 m."], ["Two sides and the angle <b>between</b> them are known (SAS). Which law first?", ["Sine law", "Cosine law", "SOH CAH TOA", "Angle sum only"], 1, "SAS means cosine law to get the third side. The sine law needs an angle and its opposite side as a pair."], ["&Delta;ABC: A = 50&deg;, B = 65&deg;, a = 12 cm. Find b.", ["14.2 cm", "10.1 cm", "8.3 cm", "16.1 cm"], 0, "b/sin 65&deg; = 12/sin 50&deg;, so b = 12 sin 65&deg;/sin 50&deg; = 14.2. The second option swaps the angles."], ["&Delta;ABC: a = 9, b = 12, C = 40&deg;. Find c.", ["7.7 cm", "59.5 cm", "15.0 cm", "19.8 cm"], 0, "c&sup2; = 9&sup2; + 12&sup2; &minus; 2(9)(12)cos 40&deg; = 59.5, then take the square root: 7.7. Do not forget the root, or flip the minus sign."], ["A triangle has sides 7, 9 and 12. The largest angle (opposite 12) is closest to:", ["96&deg;", "35&deg;", "90&deg;", "49&deg;"], 0, "cos &theta; = (7&sup2; + 9&sup2; &minus; 12&sup2;)/(2&middot;7&middot;9) = &minus;0.111, so &theta; = 96.4&deg;. The negative cosine tells you the angle is obtuse."], ["&Delta;ABC: A = 35&deg;, a = 8 cm, b = 12 cm. How many triangles?", ["0", "1", "2", "Cannot tell"], 2, "A is acute. h = 12 sin 35&deg; = 6.9. Since h &lt; a &lt; b (6.9 &lt; 8 &lt; 12), there are two triangles."], ["&Delta;ABC: A = 110&deg;, a = 9 cm, b = 15 cm. How many triangles?", ["0", "1", "2", "Cannot tell"], 0, "A is obtuse and a = 9 is not longer than b = 15. The side across an obtuse angle has to be the longest, so no triangle."]]
+;let done=0,ok=0;const qs=document.getElementById('qs'),sc=document.getElementById('score');
+function build(){done=0;ok=0;qs.innerHTML='';MC.forEach((q,i)=>{const d=document.createElement('div');d.className='q-card';d.innerHTML=`<div class="q-prompt"><b>${i+1}.</b> ${q[0]}</div>`+q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${o}</button>`).join('')+`<div class="fb" id="fb${i}"></div>`;qs.appendChild(d)});
+ qs.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,q=MC[i];done++;if(j==q[2])ok++;
+  qs.querySelectorAll(`[data-q="${i}"]`).forEach(x=>{x.disabled=true;if(+x.dataset.o==q[2])x.classList.add('right')});if(j!=q[2])b.classList.add('wrong');
+  const f=document.getElementById('fb'+i);f.innerHTML=(j==q[2]?'<b class="good">Correct. </b>':'<b class="bad">Not quite. </b>')+q[3];f.classList.add('shown');sc.textContent=ok+' / '+done+' correct'+(done==MC.length?' — finished':'');});sc.textContent='';}
+document.getElementById('again').onclick=build;build();</script>
+</body>
+</html>
